@@ -21,7 +21,9 @@ class SchoolController {
   });
 
   readonly getSchool = asyncHandler(async (req: Request, res: Response) => {
-    const school = await schoolService.getSchoolById(req.params.schoolId);
+    const school = await schoolService.getSchoolById(
+      req.params.schoolId as string,
+    );
     if (!school) throw new ApiError(404, "School not found");
     res
       .status(200)
@@ -30,7 +32,7 @@ class SchoolController {
 
   readonly updateSchool = asyncHandler(async (req: Request, res: Response) => {
     const school = await schoolService.updateSchool(
-      req.params.schoolId,
+      req.params.schoolId as string,
       req.body as IUpdateSchool,
     );
     if (!school) throw new ApiError(404, "School not found");
@@ -40,7 +42,9 @@ class SchoolController {
   });
 
   readonly deleteSchool = asyncHandler(async (req: Request, res: Response) => {
-    const deleted = await schoolService.deleteSchool(req.params.schoolId);
+    const deleted = await schoolService.deleteSchool(
+      req.params.schoolId as string,
+    );
     if (!deleted) throw new ApiError(404, "School not found");
     res
       .status(200)
@@ -49,7 +53,9 @@ class SchoolController {
 
   readonly getWorkingDays = asyncHandler(
     async (req: Request, res: Response) => {
-      const school = await schoolService.getWorkingDays(req.params.schoolId);
+      const school = await schoolService.getWorkingDays(
+        req.params.schoolId as string,
+      );
       res
         .status(200)
         .json(
@@ -61,7 +67,7 @@ class SchoolController {
   readonly updateWorkingDays = asyncHandler(
     async (req: Request, res: Response) => {
       const school = await schoolService.updateWorkingDays(
-        req.params.schoolId,
+        req.params.schoolId as string,
         req.body.workingDays,
       );
       res

@@ -60,6 +60,22 @@ const timetableEntrySelect = {
         },
     },
 };
+const SLOT_ORDER = [
+    { dayOfWeek: "asc" },
+    { period: { sequence: "asc" } },
+];
+/** Maps a create DTO to Prisma's create data (shared by create and bulk insert). */
+const toCreateData = (e) => ({
+    timetableId: e.timetableId,
+    dayOfWeek: e.dayOfWeek,
+    periodId: e.periodId,
+    assignmentId: e.assignmentId,
+    teacherId: e.teacherId,
+    classArmId: e.classArmId,
+    roomId: e.roomId || null,
+    isLocked: e.isLocked ?? false,
+    note: e.note ?? null,
+});
 export class TimetableEntryRepo {
     db;
     constructor(db = prisma) {
@@ -67,19 +83,60 @@ export class TimetableEntryRepo {
     }
     async create(data) {
         return this.db.timetableEntry.create({
-            data: {
-                timetableId: data.timetableId,
-                dayOfWeek: data.dayOfWeek,
-                periodId: data.periodId,
-                assignmentId: data.assignmentId,
-                teacherId: data.teacherId,
-                classArmId: data.classArmId,
-                roomId: data.roomId || null,
-                note: data.note ?? null,
+            data: toCreateData(data),
+            select: timetableEntrySelect,
+        });
+    }
+    async findBySlots(timetableId, slots) {
+        if (slots.length === 0)
+            return [];
+        return this.db.timetableEntry.findMany({
+            where: {
+                timetableId,
+                OR: slots.map((s) => ({
+                    dayOfWeek: s.dayOfWeek,
+                    periodId: s.periodId,
+                    classArmId: s.classArmId,
+                })),
             },
+            select: timetableEntrySelect,
+        });
+    }
+    async deleteBySlots(timetableId, slots) {
+        if (slots.length === 0)
+            return 0;
+        const { count } = await this.db.timetableEntry.deleteMany({
+            where: {
+                timetableId,
+                OR: slots.map((s) => ({
+                    dayOfWeek: s.dayOfWeek,
+                    periodId: s.periodId,
+                    classArmId: s.classArmId,
+                })),
+            },
+        });
+        return count;
+    }
+    async createMany(entries) {
+        if (entries.length === 0)
+            return [];
+        const created = await this.db.timetableEntry.createManyAndReturn({
+            data: entries.map(toCreateData),
+        });
+        return this.db.timetableEntry.findMany({
+            where: { id: { in: created.map((entry) => entry.id) } },
+            select: timetableEntrySelect,
         });
     }
     async update(entryId, data) {
+        // teacherId and classArmId are copies of the assignment's values, so
+        // refresh them whenever the assignment changes.
+        const derived = data.assignmentId !== undefined
+            ? await this.db.teachingAssignment.findUniqueOrThrow({
+                where: { id: data.assignmentId },
+                select: { teacherId: true, classArmId: true },
+            })
+            : null;
         return this.db.timetableEntry.update({
             where: { id: entryId },
             data: {
@@ -88,48 +145,98 @@ export class TimetableEntryRepo {
                 ...(data.assignmentId !== undefined && {
                     assignmentId: data.assignmentId,
                 }),
+                ...(derived && {
+                    teacherId: derived.teacherId,
+                    classArmId: derived.classArmId,
+                }),
                 ...(data.roomId !== undefined && { roomId: data.roomId || null }),
                 ...(data.note !== undefined && { note: data.note ?? null }),
             },
+            select: timetableEntrySelect,
         });
     }
     async delete(entryId) {
-        return this.db.timetableEntry.delete({ where: { id: entryId } });
+        return this.db.timetableEntry.delete({
+            where: { id: entryId },
+            select: timetableEntrySelect,
+        });
     }
     async findById(entryId) {
-        return this.db.timetableEntry.findUnique({ where: { id: entryId } });
+        return this.db.timetableEntry.findUnique({
+            where: { id: entryId },
+            select: timetableEntrySelect,
+        });
     }
     async getWeeklyEntries(timetableId) {
         return this.db.timetableEntry.findMany({
             where: { timetableId },
             select: timetableEntrySelect,
-            orderBy: [{ dayOfWeek: "asc" }, { period: { sequence: "asc" } }],
+            orderBy: SLOT_ORDER,
         });
     }
     async getClassWeeklyEntries(timetableId, classArmId) {
         return this.db.timetableEntry.findMany({
             where: { timetableId, classArmId },
+            select: timetableEntrySelect,
+            orderBy: SLOT_ORDER,
         });
     }
     async getTeacherWeeklyEntries(timetableId, teacherId) {
         return this.db.timetableEntry.findMany({
             where: { timetableId, teacherId },
+            select: timetableEntrySelect,
+            orderBy: SLOT_ORDER,
         });
     }
     async getRoomWeeklyEntries(timetableId, roomId) {
         return this.db.timetableEntry.findMany({
             where: { timetableId, roomId },
+            select: timetableEntrySelect,
+            orderBy: SLOT_ORDER,
         });
     }
     async getEntriesByDayAndPeriod(timetableId, dayOfWeek, periodId) {
         return this.db.timetableEntry.findMany({
             where: { timetableId, dayOfWeek, periodId },
+            select: timetableEntrySelect,
+        });
+    }
+    async findTeacherConflicts(timetableId, teacherId, dayOfWeek, periodId, excludeClassArmIds = []) {
+        return this.db.timetableEntry.findMany({
+            where: {
+                timetableId,
+                teacherId,
+                dayOfWeek,
+                periodId,
+                ...(excludeClassArmIds.length > 0 && {
+                    classArmId: { notIn: excludeClassArmIds },
+                }),
+            },
+            select: timetableEntrySelect,
+        });
+    }
+    async resolveAssignments(ids) {
+        return this.db.teachingAssignment.findMany({
+            where: { id: { in: ids } },
+            select: {
+                id: true,
+                teacherId: true,
+                classArmId: true,
+                periodsPerWeek: true,
+                classArm: {
+                    select: {
+                        name: true,
+                        classLevel: { select: { name: true } },
+                    },
+                },
+            },
         });
     }
     async transaction(fn) {
-        return prisma.$transaction(async (tx) => {
-            const txRepo = new TimetableEntryRepo(tx);
-            return fn(txRepo);
-        });
+        const run = (tx) => fn(new TimetableEntryRepo(tx));
+        // Already inside a transaction: reuse it instead of opening a second one.
+        if (!("$transaction" in this.db))
+            return run(this.db);
+        return this.db.$transaction((tx) => run(tx));
     }
 }

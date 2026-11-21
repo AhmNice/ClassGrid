@@ -54,3 +54,10 @@ export const UserRole = {
     ADMIN: 'ADMIN',
     TIMETABLE_OFFICER: 'TIMETABLE_OFFICER'
 };
+export const GenerationStatus = {
+    PENDING: 'PENDING',
+    RUNNING: 'RUNNING',
+    SUCCEEDED: 'SUCCEEDED',
+    FAILED: 'FAILED',
+    CANCELLED: 'CANCELLED'
+};

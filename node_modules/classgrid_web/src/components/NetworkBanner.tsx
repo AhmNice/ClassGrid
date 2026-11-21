@@ -1,6 +1,9 @@
 import { WifiLow, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNetworkStatus, type NetworkState } from "./useNetworkStatus";
+import {
+  useNetworkStatus,
+  type NetworkState,
+} from "../hooks/useNetworkStatus.ts";
 
 // A slow reading must last this long before we warn, so a brief dip in signal
 // doesn't make the banner flicker. Going offline is shown straight away.

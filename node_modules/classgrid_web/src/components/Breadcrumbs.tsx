@@ -15,7 +15,7 @@ const ROOT_LABEL = "Dashboard";
 const BREADCRUMB_OVERRIDES: Record<string, { label: string; hide?: boolean }> =
   {
     "/timetables/:id": { label: "View Timetable" },
-    "/timetables/:id/edit": { label: "Edit Timetable" },
+    "/timetable-editor/:id/edit": { label: "Edit Timetable" },
   };
 
 /** UUIDs (36 chars) and Mongo-style 24-char hex ids. */

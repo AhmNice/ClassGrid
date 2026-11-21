@@ -22,6 +22,15 @@ export class TimetableService {
     async getTimetables(query) {
         return await this.repo.findMany(query);
     }
+    async getTimetableById(id) {
+        const timetable = await this.repo.findById(id);
+        if (!timetable)
+            return null;
+        const termInfo = await this.termRepo.getTermSchoolIdSessionId(timetable.termId);
+        if (!termInfo)
+            throw new ApiError(404, "Associated academic term not found");
+        return { ...timetable, sessionId: termInfo.sessionId };
+    }
     async duplicateTimetable(id, newName) {
         const isEligible = await this.repo.isValidTargetForDuplication(id);
         if (!isEligible) {

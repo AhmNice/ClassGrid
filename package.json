@@ -8,14 +8,14 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:web": "npm run dev --workspace=@classgrid/web",
-    "dev:api": "npm run dev --workspace=@classgrid/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run dev --workspace=apps/api",
     "dev": "concurrently \"npm run dev:web\" \"npm run dev:api\"",
 
-    "test": "npm run test --workspace=@classgrid/api",
+    "test": "npm run test --workspace=apps/api",
 
-    "build:web": "npm run build --workspace=@classgrid/web",
-    "build:api": "npm run build --workspace=@classgrid/api",
+    "build:web": "npm run build --workspace=apps/web",
+    "build:api": "npm run build --workspace=apps/api",
     "build:all": "npm run build:web && npm run build:api"
   },
   "devDependencies": {

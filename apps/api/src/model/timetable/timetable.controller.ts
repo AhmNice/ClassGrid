@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "@/lib/asyncHandler.js";
 import { ApiResponse } from "@/utils/api-response.js";
+import { ApiError } from "@/utils/errorHandler.js";
 import { timetableService } from "./timetable.container.js";
 import {
   ITimetableCreate,
@@ -33,6 +34,16 @@ class TimetableController {
     res
       .status(201)
       .json(new ApiResponse(201, timetable, "Timetable created successfully"));
+  });
+
+  readonly get = asyncHandler(async (req: Request, res: Response) => {
+    const timetable = await timetableService.getTimetableById(
+      String(req.params.timetableId),
+    );
+    if (!timetable) throw new ApiError(404, "Timetable not found");
+    res
+      .status(200)
+      .json(new ApiResponse(200, timetable, "Timetable fetched successfully"));
   });
 
   readonly update = asyncHandler(async (req: Request, res: Response) => {

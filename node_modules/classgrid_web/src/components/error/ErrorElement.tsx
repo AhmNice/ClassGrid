@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Home, LayoutGrid, Lock, RotateCcw, SearchX } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Home, Lock, RotateCcw, SearchX } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { isRouteErrorResponse, Link, useNavigate, useRouteError } from "react-router-dom";
@@ -141,12 +141,7 @@ const ErrorElement = () => {
           to="/"
           className={`inline-flex items-center gap-space-sm rounded-sm ${FOCUS_RING}`}
         >
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-on-primary">
-            <LayoutGrid size={18} aria-hidden="true" />
-          </span>
-          <span className="font-heading text-base font-semibold text-on-surface">
-            ClassGrid
-          </span>
+          <img src="/Logo.png" alt="ClassGrid" className="h-9 w-auto max-w-40 object-contain" />
         </Link>
       </header>
 

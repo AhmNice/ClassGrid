@@ -10,6 +10,9 @@ import api from "../lib/axios";
 
 interface storeState {
   availabilities: ITeacherAvailability[];
+  availabilityByTeacherId: Record<string, ITeacherAvailability[]>;
+  availabilityLoadingByTeacherId: Record<string, boolean>;
+  availabilityErrorByTeacherId: Record<string, string | null>;
   loading: boolean;
   error: string | null;
 }
@@ -30,6 +33,9 @@ interface storeActions {
 
 const initialState: storeState = {
   availabilities: [],
+  availabilityByTeacherId: {},
+  availabilityLoadingByTeacherId: {},
+  availabilityErrorByTeacherId: {},
   loading: false,
   error: null,
 };
@@ -58,29 +64,76 @@ const toAvailability = (raw: any): ITeacherAvailability => ({
 
 export const useTeacherAvailabilityStore = create<
   storeState & storeActions
->((set) => ({
+>((set, get) => ({
   ...initialState,
 
   getAvailabilities: async (teacherId) => {
+    const cached = get().availabilityByTeacherId[teacherId];
+    if (cached) {
+      return {
+        success: true,
+        message: "",
+        data: [...cached],
+      };
+    }
+
     const result: RequestResponse<ITeacherAvailability[]> = {
       success: false,
       message: "",
     };
-    set({ loading: true, error: null });
+    set((state) => ({
+      loading: true,
+      error: null,
+      availabilityLoadingByTeacherId: {
+        ...state.availabilityLoadingByTeacherId,
+        [teacherId]: true,
+      },
+      availabilityErrorByTeacherId: {
+        ...state.availabilityErrorByTeacherId,
+        [teacherId]: null,
+      },
+    }));
 
     await handleRequest<ITeacherAvailability[]>({
       request: () => api.get(`${ENDPOINT}/${teacherId}/availability`),
       onSuccess: (response) => {
         const raw = Array.isArray(response.data) ? response.data : [];
         const availabilities = raw.map(toAvailability);
-        set({ availabilities, loading: false, error: null });
+        set((state) => ({
+          availabilities,
+          availabilityByTeacherId: {
+            ...state.availabilityByTeacherId,
+            [teacherId]: availabilities,
+          },
+          availabilityLoadingByTeacherId: {
+            ...state.availabilityLoadingByTeacherId,
+            [teacherId]: false,
+          },
+          availabilityErrorByTeacherId: {
+            ...state.availabilityErrorByTeacherId,
+            [teacherId]: null,
+          },
+          loading: false,
+          error: null,
+        }));
         result.success = true;
         result.message = (response.message as string) ?? "";
         result.data = availabilities;
       },
       onError: (error) => {
         const { message } = resolveError(error, FETCH_ERROR);
-        set({ error: message, loading: false });
+        set((state) => ({
+          error: message,
+          loading: false,
+          availabilityLoadingByTeacherId: {
+            ...state.availabilityLoadingByTeacherId,
+            [teacherId]: false,
+          },
+          availabilityErrorByTeacherId: {
+            ...state.availabilityErrorByTeacherId,
+            [teacherId]: message,
+          },
+        }));
         result.success = false;
         result.message = message;
       },
@@ -108,6 +161,13 @@ export const useTeacherAvailabilityStore = create<
         const created = toAvailability(response.data);
         set((state) => ({
           availabilities: [...state.availabilities, created],
+          availabilityByTeacherId: {
+            ...state.availabilityByTeacherId,
+            [data.teacherId]: [
+              ...(state.availabilityByTeacherId[data.teacherId] ?? []),
+              created,
+            ],
+          },
           loading: false,
           error: null,
         }));
@@ -140,6 +200,12 @@ export const useTeacherAvailabilityStore = create<
       onSuccess: (response) => {
         set((state) => ({
           availabilities: state.availabilities.filter((a) => a.id !== id),
+          availabilityByTeacherId: {
+            ...state.availabilityByTeacherId,
+            [teacherId]: (state.availabilityByTeacherId[teacherId] ?? []).filter(
+              (a) => a.id !== id,
+            ),
+          },
           loading: false,
           error: null,
         }));

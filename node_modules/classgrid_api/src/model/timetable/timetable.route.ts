@@ -23,6 +23,11 @@ timetableRouter.post(
   validate(createTimetableReqSchema),
   timetableController.create,
 );
+timetableRouter.get(
+  "/:timetableId",
+  validate(timetableIdReqSchema),
+  timetableController.get,
+);
 timetableRouter.patch(
   "/:timetableId",
   validate(updateTimetableReqSchema),

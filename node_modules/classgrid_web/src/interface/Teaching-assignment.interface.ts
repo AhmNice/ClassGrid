@@ -11,6 +11,40 @@ export interface TeacherSummary {
   isActive:boolean;
 }
 
+export interface ITeachingAssignment {
+  id: string;
+  sessionId: string;
+  teacherId: string;
+  subjectId: string;
+  classArmId: string;
+  isActive: boolean;
+  periodsPerWeek: number;
+  requiresDoublePeriod: boolean;
+  requiredRoomType: RoomType | null;
+  maxPeriodsPerDay: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+export interface ITeachingAssignmentDetails extends ITeachingAssignment {
+  teacher: {
+    id: string;
+    title: string | null;
+    firstName: string;
+    lastName: string;
+    staffCode: string | null;
+  };
+  subject: {
+    id: string;
+    name: string;
+    code: string | null;
+  };
+  classArm: {
+    id: string;
+    name: string;
+    classLevel: { id: string; name: string };
+  };
+}
+
 /** A subject as it appears inside a class-arm teaching-assignment response. */
 export interface SubjectWithTeachers {
   id: string;

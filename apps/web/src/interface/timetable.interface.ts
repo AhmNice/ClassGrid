@@ -15,6 +15,7 @@ export interface ITimetable {
   updatedAt: Date;
   publishedAt: Date | null;
   archivedAt: Date | null;
+  sessionId?: string;
 }
 
 export interface ITimetableListItem extends ITimetable {

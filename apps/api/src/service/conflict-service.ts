@@ -1,10 +1,13 @@
-import { ITimetableEntry } from "@/model/timetable/entry/timetable-entry.interface.js";
 import { ITimetableEntryRepo } from "@/model/timetable/entry/timetabel-entry.repo.js";
+
+type ConflictingEntry = Awaited<
+  ReturnType<ITimetableEntryRepo["getEntriesByDayAndPeriod"]>
+>[number];
 
 export interface ConflictDetail {
   type: "TEACHER_CLASH" | "ROOM_CLASH" | "CLASS_CLASH";
   message: string;
-  conflictingEntry: ITimetableEntry;
+  conflictingEntry: ConflictingEntry;
 }
 
 export class TimetableConflictService {
@@ -27,7 +30,9 @@ export class TimetableConflictService {
     // Fetch all entries for this specific day and period in the timetable
     const entriesInSlot = await this.repo.getEntriesByDayAndPeriod(
       timetableId,
-      dayOfWeek,
+      dayOfWeek as Parameters<
+        ITimetableEntryRepo["getEntriesByDayAndPeriod"]
+      >[1],
       periodId,
     );
 

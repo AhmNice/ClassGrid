@@ -7,10 +7,14 @@ export class TeachingAssignmentService {
     }
     async createTeachingAssignment(data, schoolId) {
         const cleanData = normalize(data);
-        if (!cleanData.sessionId || !cleanData.teacherId || !cleanData.subjectId || !cleanData.classArmId) {
+        if (!cleanData.sessionId ||
+            !cleanData.teacherId ||
+            !cleanData.subjectId ||
+            !cleanData.classArmId) {
             throw new ApiError(422, "Session, teacher, subject, and class arm are required");
         }
-        if (!Number.isInteger(cleanData.periodsPerWeek) || cleanData.periodsPerWeek < 1) {
+        if (!Number.isInteger(cleanData.periodsPerWeek) ||
+            cleanData.periodsPerWeek < 1) {
             throw new ApiError(422, "Periods per week must be a positive integer");
         }
         if (cleanData.maxPeriodsPerDay !== undefined &&

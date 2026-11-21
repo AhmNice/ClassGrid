@@ -5,6 +5,7 @@ import { timetableEntryController } from "./timetable-entry.controller.js";
 import {
   assignTimetableEntryRoomReqSchema,
   createTimetableEntryReqSchema,
+  saveTimetableEntriesReqSchema,
   timetableEntryClassReqSchema,
   timetableEntryIdReqSchema,
   timetableEntryRoomReqSchema,
@@ -16,6 +17,11 @@ import {
 const timetableEntryRouter = express.Router();
 timetableEntryRouter.use(protect);
 
+timetableEntryRouter.post(
+  "/bulk",
+  validate(saveTimetableEntriesReqSchema),
+  timetableEntryController.saveEntries,
+);
 timetableEntryRouter.post(
   "/:timetableId/entries",
   validate(createTimetableEntryReqSchema),

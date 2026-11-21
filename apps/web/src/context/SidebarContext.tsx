@@ -1,4 +1,10 @@
-import React, { createContext,  useState, useEffect, useContext } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 interface SidebarContextType {
   isSidebarOpen: boolean;
@@ -6,24 +12,24 @@ interface SidebarContextType {
   closeSidebar: () => void;
   openSidebar: () => void;
   isMobile: boolean;
+  isLocked: boolean;
+  forceCollapsed: (locked: boolean) => void;
 }
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 const getIsMobile = () =>
-  typeof window !== "undefined" && window.innerWidth < 1024;
+    typeof window !== "undefined" && window.innerWidth < 1024;
 
 export const SidebarProvider = ({ children }: { children: React.ReactNode }) => {
   const [isMobile, setIsMobile] = useState(getIsMobile);
-  // Start closed on mobile, open on desktop — computed once, correctly, up front.
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => !getIsMobile());
+  const [isLocked, setIsLocked] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth < 1024;
       setIsMobile((prevMobile) => {
-        // Only force the sidebar open/closed when crossing the breakpoint,
-        // not on every resize event, so a manual close/open on desktop persists.
         if (mobile !== prevMobile) {
           setIsSidebarOpen(!mobile);
         }
@@ -35,19 +41,35 @@ export const SidebarProvider = ({ children }: { children: React.ReactNode }) => 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const toggleSidebar = () => setIsSidebarOpen((open) => !open);
-  const closeSidebar = () => setIsSidebarOpen(false);
-  const openSidebar = () => setIsSidebarOpen(true);
+  // Stable identities — critical so consumers' useEffect deps don't refire.
+  const toggleSidebar = useCallback(
+      () => setIsSidebarOpen((open) => !open),
+      [],
+  );
+  const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
+  const openSidebar = useCallback(() => setIsSidebarOpen(true), []);
+  const forceCollapsed = useCallback((locked: boolean) => {
+    setIsLocked(locked);
+    if (locked) setIsSidebarOpen(false);
+  }, []);
 
   return (
-    <SidebarContext.Provider
-      value={{ isSidebarOpen, toggleSidebar, closeSidebar, openSidebar, isMobile }}
-    >
-      {children}
-    </SidebarContext.Provider>
+      <SidebarContext.Provider
+          value={{
+            isSidebarOpen,
+            toggleSidebar,
+            closeSidebar,
+            openSidebar,
+            isMobile,
+            isLocked,
+            forceCollapsed,
+          }}
+      >
+        {children}
+      </SidebarContext.Provider>
   );
 };
-// The hook intentionally shares this module with the provider's context.
+
 // eslint-disable-next-line react-refresh/only-export-components
 export const useSidebar = () => {
   const context = useContext(SidebarContext);

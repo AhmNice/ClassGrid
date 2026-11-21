@@ -28,12 +28,12 @@ import Period from "./Pages/Period";
 import Assignments from "./Pages/Assignment";
 import AssignSubjects from "./Pages/AssignSubject";
 import AssignTeachers from "./Pages/Teachers/TeacherAssignment";
-import NotImplementedPage from "./Pages/NotImplemented";
+// import NotImplementedPage from "./Pages/NotImplemented";
 import AssignTeacherSubjects from "./Pages/SubjectTeacherAssignment";
 import Timetables from "./Pages/timetable/Timetables";
-import TimetableView from "./Pages/TimetableView";
+import TimetableView from "./Pages/timetable/TimetableView.tsx";
 import TeacherAvailability from "./Pages/Teachers/TeacherAvailability";
-import TimetableEditor from "./Pages/TimetableEditor";
+import TimetableEditor from "./Pages/timetable/TimetableEditor.tsx";
 
 
 const router = createBrowserRouter(
@@ -188,10 +188,10 @@ const router = createBrowserRouter(
         }
       />
       <Route
-        path="/timetables/:id/edit"
+        path="/timetable-editor/:id/edit"
         element={
           <ProtectedRoute>
-            <NotImplementedPage />
+            <TimetableEditor />
           </ProtectedRoute>
         }
       />

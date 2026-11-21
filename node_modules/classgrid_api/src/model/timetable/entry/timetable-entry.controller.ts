@@ -5,6 +5,7 @@ import { timetableEntryService } from "./timetable-entry.container.js";
 import type {
   ITimetableEntryCreate,
   ITimetableEntryUpdate,
+  SaveEntriesPayload,
 } from "./timetable-entry.interface.js";
 
 class TimetableEntryController {
@@ -21,6 +22,37 @@ class TimetableEntryController {
       .status(201)
       .json(
         new ApiResponse(201, entry, "Timetable entry created successfully"),
+      );
+  });
+
+  /**
+   * Applies the editor's diff (added + removed slots) in one transaction.
+   * The timetable id is validated as part of the bulk payload.
+   */
+  readonly saveEntries = asyncHandler(async (req: Request, res: Response) => {
+    const body = req.body as Omit<SaveEntriesPayload, "mode">;
+    const mode = String(req.query.mode) as SaveEntriesPayload["mode"];
+
+    const result = await timetableEntryService.saveEntries({
+      mode,
+      added: (body.added ?? []).map((e) => ({
+        ...e,
+        timetableId: body.timetableId,
+      })),
+      removed: body.removed ?? [],
+      timetableId: body.timetableId,
+    });
+
+    res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          result,
+          mode === "draft"
+            ? "Draft saved successfully"
+            : "Timetable saved successfully",
+        ),
       );
   });
 

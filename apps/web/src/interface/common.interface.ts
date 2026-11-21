@@ -3,4 +3,5 @@ export interface RequestResponse<T> {
   message: string;
   data?: T | null;
   errors?: Array<{ field: string; message: string }>;
+  details?: Record<string, unknown> | null;
 }

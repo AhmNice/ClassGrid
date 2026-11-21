@@ -68,6 +68,14 @@ enum UserRole {
   TIMETABLE_OFFICER
 }
 
+enum GenerationStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
 // -----------------------------------------------------------------------------
 // Tenancy / auth
 // -----------------------------------------------------------------------------
@@ -93,6 +101,7 @@ model School {
   rooms            Room[]
   periods          Period[]
   periodSchedules  PeriodSchedule[]
+  timetableConfig  TimetableConfig?
 }
 
 model User {
@@ -141,9 +150,10 @@ model AcademicSession {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  school              School               @relation(fields: [schoolId], references: [id], onDelete: Restrict)
-  terms               Term[]
-  teachingAssignments TeachingAssignment[]
+  school               School                @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  terms                Term[]
+  teachingAssignments  TeachingAssignment[]
+  timetableGenerations TimetableGeneration[]
 
   @@unique([schoolId, name])
   @@index([schoolId, isCurrent])
@@ -187,18 +197,19 @@ model ClassLevel {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  school School     @relation(fields: [schoolId], references: [id], onDelete: Restrict)
-  arms   ClassArm[]
+  school   School              @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  arms     ClassArm[]
   subjects ClassLevelSubject[]
 
   @@unique([schoolId, name])
   @@index([schoolId, rank])
 }
+
 model ClassLevelSubject {
-  id           String  @id @default(uuid()) @db.Uuid
-  schoolId     String  @db.Uuid
-  classLevelId String  @db.Uuid
-  subjectId    String  @db.Uuid
+  id           String @id @default(uuid()) @db.Uuid
+  schoolId     String @db.Uuid
+  classLevelId String @db.Uuid
+  subjectId    String @db.Uuid
 
   classLevel ClassLevel @relation(fields: [classLevelId], references: [id], onDelete: Cascade)
   subject    Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
@@ -206,6 +217,7 @@ model ClassLevelSubject {
   @@unique([classLevelId, subjectId])
   @@index([subjectId])
 }
+
 // An arm: "JSS1A". This is the thing that gets scheduled.
 model ClassArm {
   id           String  @id @default(uuid()) @db.Uuid
@@ -255,11 +267,11 @@ model Teacher {
 }
 
 model Subject {
-  id       String  @id @default(uuid()) @db.Uuid
-  schoolId String  @db.Uuid
-  name     String // "Mathematics"
-  code     String? // "MTH"
-  isActive Boolean @default(true)
+  id         String       @id @default(uuid()) @db.Uuid
+  schoolId   String       @db.Uuid
+  name       String // "Mathematics"
+  code       String? // "MTH"
+  isActive   Boolean      @default(true)
   classStage ClassStage[]
 
   createdAt DateTime @default(now())
@@ -325,7 +337,7 @@ model Period {
 
 model TeacherSubject {
   id        String @id @default(uuid()) @db.Uuid
-  schoolId String @db.Uuid
+  schoolId  String @db.Uuid
   teacherId String @db.Uuid
   subjectId String @db.Uuid
 
@@ -432,9 +444,10 @@ model Timetable {
   updatedBy   User?       @relation("TimetableUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   publishedBy User?       @relation("TimetablePublishedBy", fields: [publishedById], references: [id], onDelete: SetNull)
 
-  entries TimetableEntry[]
-  // "Only one PUBLISHED per term" is a partial unique index in raw SQL (see header).
+  entries    TimetableEntry[]
+  generation TimetableGeneration?
 
+  // "Only one PUBLISHED per term" is a partial unique index in raw SQL (see header).
   @@unique([termId, version])
   @@index([termId, status])
 }
@@ -510,4 +523,42 @@ model PeriodSchedule {
   periods Period[]
 
   @@index([schoolId, isActive])
+}
+
+model TimetableGeneration {
+  id          String  @id @default(uuid()) @db.Uuid
+  sessionId   String  @db.Uuid
+  timetableId String? @unique @db.Uuid
+
+  status      GenerationStatus @default(PENDING)
+  startedAt   DateTime?
+  completedAt DateTime?
+  error       String?          @db.Text
+
+  seed            Int?
+  nodesExplored   Int?
+  executionTimeMs Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  session AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  timetable Timetable? @relation(fields: [timetableId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId, createdAt])
+  @@index([status])
+}
+
+model TimetableConfig {
+  id       String @id @default(uuid()) @db.Uuid
+  schoolId String @unique @db.Uuid
+
+  // Teaching assignment defaults
+  defaultMaxPeriodsPerDay Int @default(2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 }

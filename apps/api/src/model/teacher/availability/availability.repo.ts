@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma.js";
 import {
+  DayOfWeek,
   ITeacherAvailability,
   ITeacherAvailabilityCreate,
   ITeacherAvailabilityUpdate,
@@ -15,6 +16,11 @@ export interface ITeacherAvailabilityRepo {
     data: ITeacherAvailabilityUpdate,
   ): Promise<ITeacherAvailability | null>;
   delete(teacherId: string, id: string): Promise<boolean>;
+  checkAvailability(
+    teacherId: string,
+    dayOfWeek: DayOfWeek,
+    periodId: string,
+  ): Promise<{ status: "UNAVAILABLE" | "AVAILABLE" } | null>;
 }
 
 export class TeacherAvailabilityRepo implements ITeacherAvailabilityRepo {
@@ -58,6 +64,19 @@ export class TeacherAvailabilityRepo implements ITeacherAvailabilityRepo {
       where: { id, teacherId },
     });
     return result.count > 0;
+  }
+  async checkAvailability(
+    teacherId: string,
+    dayOfWeek: DayOfWeek,
+    periodId: string,
+  ): Promise<{ status: "UNAVAILABLE" | "AVAILABLE" } | null> {
+    const availability = await prisma.teacherAvailability.findFirst({
+      where: { teacherId, dayOfWeek, periodId },
+    });
+    if (!availability) return { status: "AVAILABLE" }; // If no availability record exists, the teacher is available by default
+    return {
+      status: availability.status === "PREFERRED" ? "AVAILABLE" : "UNAVAILABLE",
+    };
   }
 }
 

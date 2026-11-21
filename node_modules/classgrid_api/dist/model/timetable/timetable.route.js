@@ -7,6 +7,7 @@ const timetableRouter = express.Router();
 timetableRouter.use(protect);
 timetableRouter.get("/", validate(timetableListReqSchema), timetableController.list);
 timetableRouter.post("/", validate(createTimetableReqSchema), timetableController.create);
+timetableRouter.get("/:timetableId", validate(timetableIdReqSchema), timetableController.get);
 timetableRouter.patch("/:timetableId", validate(updateTimetableReqSchema), timetableController.update);
 timetableRouter.post("/:timetableId/duplicate", validate(duplicateTimetableReqSchema), timetableController.duplicate);
 timetableRouter.post("/:timetableId/publish", validate(timetableIdReqSchema), timetableController.publish);

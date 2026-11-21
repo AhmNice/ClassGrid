@@ -1,7 +1,7 @@
 import { ApiError } from "@/utils/errorHandler.js";
 import { normalize } from "@/utils/cleaner.js";
 import { periodRepo } from "./period.repo.js";
-import { periodScheduleRepo } from "./Schedule/schedule.repo.js";
+import { periodScheduleRepo, } from "./Schedule/schedule.repo.js";
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 const validateTimes = (startTime, endTime) => {
     if (!timePattern.test(startTime) || !timePattern.test(endTime)) {
@@ -24,11 +24,13 @@ export class PeriodService {
             throw new ApiError(422, "Period name cannot be empty");
         validateTimes(clean.startTime, clean.endTime);
         if (clean.isActive !== false) {
-            const duplicate = await this.repo.findDuplicateSequence(clean.schoolId, clean.sequence);
+            const duplicate = await this.repo.findDuplicateSequence(clean.schoolId, clean.periodScheduleScheduleId, clean.sequence);
             if (duplicate) {
                 throw new ApiError(422, "Active period sequence already exists");
             }
-            const validSchedule = await this.scheduleRepo.findById(clean.schoolId, clean.periodScheduleScheduleId);
+            const validSchedule = clean.periodScheduleScheduleId === null
+                ? null
+                : await this.scheduleRepo.findById(clean.schoolId, clean.periodScheduleScheduleId);
             if (!validSchedule)
                 throw new ApiError(400, "Invalid schedule");
         }
@@ -53,7 +55,7 @@ export class PeriodService {
         validateTimes(startTime, endTime);
         const isActive = clean.isActive ?? existing.isActive;
         if (isActive) {
-            const duplicate = await this.repo.findDuplicateSequence(existing.schoolId, clean.sequence ?? existing.sequence, id);
+            const duplicate = await this.repo.findDuplicateSequence(existing.schoolId, clean.periodScheduleScheduleId ?? existing.periodScheduleScheduleId, clean.sequence ?? existing.sequence, id);
             if (duplicate) {
                 throw new ApiError(422, "Active period sequence already exists");
             }

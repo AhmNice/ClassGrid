@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma.js";
 import bcrypt from "bcrypt";
+import { fileURLToPath } from "node:url";
 /**
  * One-time setup for a school deployment. Run it once after the migrations:
  *
@@ -15,7 +16,7 @@ const DEFAULT_WORKING_DAYS = [
     "THURSDAY",
     "FRIDAY",
 ];
-async function main() {
+export async function seedSchool() {
     const name = process.env.SCHOOL_NAME?.trim();
     const adminEmail = process.env.SCHOOL_ADMIN_EMAIL?.trim().toLowerCase();
     if (!name || !adminEmail) {
@@ -54,11 +55,13 @@ async function main() {
     console.log(`Created "${school.name}" (${school.id}) with admin ${adminEmail}.`);
     console.log("Next: send the admin a set-password link.");
 }
-main()
-    .catch((error) => {
-    console.error("Failed to create school:", error);
-    process.exitCode = 1;
-})
-    .finally(async () => {
-    await prisma.$disconnect();
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    seedSchool()
+        .catch((error) => {
+        console.error("Failed to create school:", error);
+        process.exitCode = 1;
+    })
+        .finally(async () => {
+        await prisma.$disconnect();
+    });
+}

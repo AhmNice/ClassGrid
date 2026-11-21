@@ -10,7 +10,7 @@ import {
   ITeacherAvailabilityRepo,
   teacherAvailabilityRepo,
 } from "./availability.repo.js";
-import { ITeacherRepo, TeacherRepo } from "./teacher.repo.js";
+import { ITeacherRepo, TeacherRepo } from "../teacher.repo.js";
 
 export interface ITeacherAvailabilityService {
   create(data: ITeacherAvailabilityCreate): Promise<ITeacherAvailability>;
@@ -94,11 +94,7 @@ export class TeacherAvailabilityService implements ITeacherAvailabilityService {
   async create(
     data: ITeacherAvailabilityCreate,
   ): Promise<ITeacherAvailability> {
-    await this.ensureValidSlot(
-      data.teacherId,
-      data.dayOfWeek,
-      data.periodId,
-    );
+    await this.ensureValidSlot(data.teacherId, data.dayOfWeek, data.periodId);
     await this.ensureUniqueSlot(data.teacherId, data.dayOfWeek, data.periodId);
     return await this.repo.create(data);
   }

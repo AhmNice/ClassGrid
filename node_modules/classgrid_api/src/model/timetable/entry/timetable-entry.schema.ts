@@ -48,6 +48,31 @@ const dayOfWeek = z.enum([
   "SUNDAY",
 ]);
 
+const saveEntryInput = z.object({
+  dayOfWeek,
+  periodId: z.string().uuid(),
+  assignmentId: z.string().uuid(),
+  teacherId: z.string().uuid(),
+  classArmId: z.string().uuid(),
+});
+
+const removedEntry = z.object({
+  dayOfWeek,
+  periodId: z.string().uuid(),
+  classArmId: z.string().uuid(),
+});
+
+export const saveTimetableEntriesReqSchema = z.object({
+  query: z.object({
+    mode: z.enum(["save", "draft"]),
+  }),
+  body: z.object({
+    timetableId: z.string().uuid(),
+    added: z.array(saveEntryInput),
+    removed: z.array(removedEntry),
+  }),
+});
+
 const timetableEntryFields = z.object({
   dayOfWeek,
   periodId: z.string().uuid(),

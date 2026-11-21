@@ -84,7 +84,9 @@ export const ModelName = {
     Timetable: 'Timetable',
     TimetableEntry: 'TimetableEntry',
     SessionToken: 'SessionToken',
-    PeriodSchedule: 'PeriodSchedule'
+    PeriodSchedule: 'PeriodSchedule',
+    TimetableGeneration: 'TimetableGeneration',
+    TimetableConfig: 'TimetableConfig'
 };
 /**
  * Enums
@@ -298,6 +300,27 @@ export const PeriodScheduleScalarFieldEnum = {
     name: 'name',
     applicableDays: 'applicableDays',
     isActive: 'isActive'
+};
+export const TimetableGenerationScalarFieldEnum = {
+    id: 'id',
+    sessionId: 'sessionId',
+    timetableId: 'timetableId',
+    status: 'status',
+    startedAt: 'startedAt',
+    completedAt: 'completedAt',
+    error: 'error',
+    seed: 'seed',
+    nodesExplored: 'nodesExplored',
+    executionTimeMs: 'executionTimeMs',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+export const TimetableConfigScalarFieldEnum = {
+    id: 'id',
+    schoolId: 'schoolId',
+    defaultMaxPeriodsPerDay: 'defaultMaxPeriodsPerDay',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
 };
 export const SortOrder = {
     asc: 'asc',

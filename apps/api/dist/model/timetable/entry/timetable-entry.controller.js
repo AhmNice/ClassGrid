@@ -12,6 +12,28 @@ class TimetableEntryController {
             .status(201)
             .json(new ApiResponse(201, entry, "Timetable entry created successfully"));
     });
+    /**
+     * Applies the editor's diff (added + removed slots) in one transaction.
+     * The timetable id is validated as part of the bulk payload.
+     */
+    saveEntries = asyncHandler(async (req, res) => {
+        const body = req.body;
+        const mode = String(req.query.mode);
+        const result = await timetableEntryService.saveEntries({
+            mode,
+            added: (body.added ?? []).map((e) => ({
+                ...e,
+                timetableId: body.timetableId,
+            })),
+            removed: body.removed ?? [],
+            timetableId: body.timetableId,
+        });
+        res
+            .status(200)
+            .json(new ApiResponse(200, result, mode === "draft"
+            ? "Draft saved successfully"
+            : "Timetable saved successfully"));
+    });
     update = asyncHandler(async (req, res) => {
         const entry = await timetableEntryService.updateEntry(String(req.params.entryId), req.body);
         res

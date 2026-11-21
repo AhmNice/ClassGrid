@@ -1,183 +1,147 @@
-type Lesson = {
-  name: string;
-  teacher: string;
-  classArm: string;
-};
+import type {
+  IPlacedLesson,
+  ISlot,
+} from "@/service/generator/generator.types.js";
+import type { IGeneratorTeachingAssignment } from "@/service/generator/generator.types.js";
 
-type LessonOptions = {
-  lesson: Lesson;
-  periods: string[];
-};
-const mathematics: Lesson = {
-  name: "Mathematics",
-  teacher: "Mr A",
-  classArm: "JSS1A",
-};
+import { backtrack } from "@/service/generator/solver/backtracking.js";
+import {
+  generateLessonDomains,
+  generateLessonUnits,
+  generateAvailableDoubleSlots,
+} from "@/service/generator/helper/generator.helper.js";
 
-const english: Lesson = {
-  name: "English",
-  teacher: "Mr A",
-  classArm: "JSS1A",
-};
-
-const computerStudies: Lesson = {
-  name: "Computer Studies",
-  teacher: "Mr B",
-  classArm: "JSS1B",
-};
-const domains: LessonOptions[] = [
+const slots: ISlot[] = [
+  // Monday
   {
-    lesson: mathematics,
-    periods: ["P1", "P2"],
+    day: "MONDAY",
+    period: {
+      id: "mon-p1",
+      name: "Period 1",
+      sequence: 1,
+      startTime: "08:00",
+      endTime: "08:40",
+    },
   },
   {
-    lesson: english,
-    periods: ["P1", "P2", "P3"],
+    day: "MONDAY",
+    period: {
+      id: "mon-p2",
+      name: "Period 2",
+      sequence: 2,
+      startTime: "08:40",
+      endTime: "09:20",
+    },
   },
   {
-    lesson: computerStudies,
-    periods: ["P1", "P3"],
+    day: "MONDAY",
+    period: {
+      id: "mon-p3",
+      name: "Period 3",
+      sequence: 3,
+      startTime: "09:20",
+      endTime: "10:00",
+    },
+  },
+
+  // Tuesday
+  {
+    day: "TUESDAY",
+    period: {
+      id: "tue-p1",
+      name: "Period 1",
+      sequence: 1,
+      startTime: "08:00",
+      endTime: "08:40",
+    },
+  },
+  {
+    day: "TUESDAY",
+    period: {
+      id: "tue-p2",
+      name: "Period 2",
+      sequence: 2,
+      startTime: "08:40",
+      endTime: "09:20",
+    },
+  },
+  {
+    day: "TUESDAY",
+    period: {
+      id: "tue-p3",
+      name: "Period 3",
+      sequence: 3,
+      startTime: "09:20",
+      endTime: "10:00",
+    },
+  },
+  {
+    day: "TUESDAY",
+    period: {
+      id: "tue-p4",
+      name: "Period 4",
+      sequence: 4,
+      startTime: "10:00",
+      endTime: "10:40",
+    },
   },
 ];
-function hasTeacherConflict(
-  placedLesson: Lesson,
-  placedPeriod: string,
-  otherLesson: Lesson,
-  otherPeriod: string,
-): boolean {
-  console.log(
-    `Checking conflict between ${placedLesson.name} (${placedPeriod}) and ${otherLesson.name} (${otherPeriod})`,
-  );
-  console.log(
-    placedLesson.teacher === otherLesson.teacher &&
-      placedPeriod === otherPeriod,
-  );
-  return (
-    placedLesson.teacher === otherLesson.teacher && placedPeriod === otherPeriod
-  );
-}
-// Expected: true
-// hasTeacherConflict(mathematics, "P1", english, "P1");
 
-// Expected: false
-// hasTeacherConflict(mathematics, "P1", english, "P2");
-
-// Expected: false
-// hasTeacherConflict(mathematics, "P1", computerStudies, "P1");
-
-// hasTeacherConflict(mathematics, "P1", computerStudies, "P1");
-const remainingDomains: LessonOptions[] = [
+const assignments: IGeneratorTeachingAssignment[] = [
   {
-    lesson: english,
-    periods: ["P1", "P2", "P3"],
+    id: "assignment-1",
+    teacherId: "teacher-1",
+    subjectId: "math",
+    subjectName: "Mathematics",
+    classArmId: "jss1a",
+    periodsPerWeek: 4,
+    isActive: true,
+    requiresDoublePeriod: true,
+    maxPeriodsPerDay: 2,
   },
   {
-    lesson: computerStudies,
-    periods: ["P1", "P3"],
+    id: "assignment-2",
+    teacherId: "teacher-1",
+    subjectId: "english",
+    subjectName: "English",
+    classArmId: "jss1b",
+    periodsPerWeek: 3,
+    isActive: true,
+    requiresDoublePeriod: false,
+    maxPeriodsPerDay: 2,
+  },
+  {
+    id: "assignment-3",
+    teacherId: "teacher-2",
+    subjectId: "biology",
+    subjectName: "Biology",
+    classArmId: "jss1b",
+    periodsPerWeek: 3,
+    isActive: true,
+    requiresDoublePeriod: false,
+    maxPeriodsPerDay: 2,
   },
 ];
-function hasClassArmConflict(
-  placedLesson: Lesson,
-  placedPeriod: string,
-  otherLesson: Lesson,
-  otherPeriod: string,
-): boolean {
-  console.log(
-    `Checking conflict between ${placedLesson.name} (${placedPeriod}) and ${otherLesson.name} (${otherPeriod})`,
-  );
-  console.log(
-    placedLesson.classArm === otherLesson.classArm &&
-      placedPeriod === otherPeriod,
-  );
-  return (
-    placedLesson.classArm === otherLesson.classArm &&
-    placedPeriod === otherPeriod
-  );
-}
-function hasConflict(
-  placedLesson: Lesson,
-  placedPeriod: string,
-  otherLesson: Lesson,
-  otherPeriod: string,
-): boolean {
-  return (
-    hasTeacherConflict(placedLesson, placedPeriod, otherLesson, otherPeriod) ||
-    hasClassArmConflict(placedLesson, placedPeriod, otherLesson, otherPeriod)
-  );
-}
-const englishDomain = domains[1];
 
-const updatedPeriods = englishDomain.periods.filter((period) => {
-  return !hasConflict(mathematics, "P1", englishDomain.lesson, period);
-});
+const lessonUnits = generateLessonUnits(assignments, 2);
 
-console.log("Updated periods after filtering:", updatedPeriods);
-// hasClassArmConflict(mathematics, "P1", english, "P1"); // Expected: true
+const doubleSlots = generateAvailableDoubleSlots(slots);
 
-function forwardCheck(
-  domains: LessonOptions[],
-  placedLesson: Lesson,
-  placedPeriod: string,
-): LessonOptions[] | null {
-  const updatedDomain = domains.map((domain) => {
-    const updatedPeriods = domain.periods.filter((period) => {
-      return !hasConflict(placedLesson, placedPeriod, domain.lesson, period);
-    });
+const domains = generateLessonDomains(lessonUnits, slots, doubleSlots);
 
-    return {
-      lesson: domain.lesson,
-      periods: updatedPeriods,
-    };
-  });
-  if (updatedDomain.some((domain) => domain.periods.length === 0)) {
-    console.log("Forward checking failed: A domain has no valid periods left.");
-    return null;
-  }
-  return updatedDomain;
-}
+console.log("Generated lesson units:");
+console.dir(lessonUnits, { depth: null });
 
-const updatedDomains = forwardCheck(remainingDomains, mathematics, "P1");
-console.log("Updated domains after forward checking:", updatedDomains);
+console.log("Generated domains:");
+console.dir(domains, { depth: null });
 
-function selectNextLesson(domains: LessonOptions[]): LessonOptions | null {
-  const isEmpty = domains.some((domain) => domain.periods.length === 0);
-  if (isEmpty) {
-    console.log(
-      "Cannot select next lesson: A domain has no valid periods left.",
-    );
-    return null;
-  }
-  const minDomain = domains.reduce((min, domain) => {
-    return domain.periods.length < min.periods.length ? domain : min;
-  }, domains[0]);
-  console.log("Selected next lesson:", minDomain.lesson.name);
-  return minDomain;
-}
-function schedule(
-  domains: LessonOptions[],
-  timetable: ScheduledLesson[],
-): boolean {
-  // Base case goes here
-  if (domains.length === 0) {
-    return true;
-  }
-  const selected = selectNextLesson(domains);
-  if (!selected) {
-    return false;
-  }
-  const { lesson, periods } = selected;
-  const remainingDomains = domains.filter(
-    (domain) => domain.lesson.name !== lesson.name,
-  );
-  for (const period of periods) {
-    const updatedDomains = forwardCheck(remainingDomains, lesson, period);
-    if (updatedDomains) {
-      timetable.push({ lesson, period });
-      if (schedule(updatedDomains, timetable)) {
-        return true;
-      }
-      timetable.pop();
-    }
-  }
-  return false;
-}
+const timetable: IPlacedLesson[] = [];
+
+const solved = backtrack(domains, timetable);
+
+console.log("Solved:", solved);
+console.log(
+  "Scheduled periods:",
+  timetable.reduce((total, lesson) => total + lesson.periods.length, 0),
+);
+console.dir(timetable, { depth: null });

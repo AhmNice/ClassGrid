@@ -57,7 +57,7 @@ const UPDATE_ASSIGNMENT_ERROR = "Could not update the assignment. Try again.";
 type FieldErrors = Array<{ field: string; message: string }>;
 
 const resolveError = (
-  error: any,
+  error: { response?: { data?: { message?: string; errors?: FieldErrors } } },
   fallback: string,
 ): { message: string; errors?: FieldErrors } => {
   const body = error?.response?.data;

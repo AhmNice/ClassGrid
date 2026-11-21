@@ -1,4 +1,3 @@
-import { LayoutGrid } from "lucide-react";
 import React from "react";
 
 interface AuthLayoutProps {
@@ -37,10 +36,7 @@ const AuthLayout = ({
         />
 
         <div className="relative flex items-center gap-space-sm">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/15">
-            <LayoutGrid size={18} aria-hidden="true" />
-          </span>
-          <span className="font-heading text-lg font-semibold">ClassGrid</span>
+          <img src="/Logo.png" alt="ClassGrid" className="h-10 w-auto max-w-48 object-contain" />
         </div>
 
         <div className="relative max-w-md space-y-space-md">
@@ -63,13 +59,8 @@ const AuthLayout = ({
         <div className="w-full max-w-sm space-y-space-xl">
           {/* Brand row for small screens */}
           <div className="flex items-center gap-space-sm lg:hidden">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-on-primary">
-              <LayoutGrid size={18} aria-hidden="true" />
-            </span>
+            <img src="/Logo.png" alt="ClassGrid" className="h-9 w-auto max-w-40 object-contain" />
             <div className="leading-tight">
-              <p className="font-heading text-base font-semibold text-on-surface">
-                ClassGrid
-              </p>
               {schoolName && (
                 <p className="text-xs text-on-surface-variant">{schoolName}</p>
               )}

@@ -17,7 +17,10 @@ export interface ITimetableEntry {
   createdAt: Date;
   updatedAt: Date;
 }
-
+export type ITimetableEntryCreateRequired = Omit<
+  ITimetableEntryCreate,
+  "roomId" | "isLocked" | "note"
+>;
 export interface ITimetableEntryPeriod {
   id: string;
   name: string;
@@ -80,7 +83,23 @@ export interface ITimetableEntryResponse {
 
   period: ITimetableEntryPeriod;
   assignment: ITimetableEntryAssignment;
-  room: ITimetableEntryRoom | null; 
+  room: ITimetableEntryRoom | null;
+}
+
+export interface TimetableEntryIssue {
+  type: "ERROR" | "CONFLICT";
+  conflictType?: "CLASS" | "TEACHER" | "ROOM";
+  dayOfWeek: DayOfWeek;
+  periodId: string;
+  classArmId: string;
+  message: string;
+  conflictingClass?: string;
+  conflictingClassArmId?: string;
+}
+
+export interface SaveEntriesResult {
+  saved: ITimetableEntryResponse[];
+  issues: TimetableEntryIssue[];
 }
 export interface ITimetableEntryCreate {
   timetableId: string;
@@ -93,7 +112,7 @@ export interface ITimetableEntryCreate {
   isLocked: boolean;
   note: string | null;
 }
-export  interface ITimetableEntryUpdate {
+export interface ITimetableEntryUpdate {
   timetableId?: string;
   dayOfWeek?: DayOfWeek;
   periodId?: string;

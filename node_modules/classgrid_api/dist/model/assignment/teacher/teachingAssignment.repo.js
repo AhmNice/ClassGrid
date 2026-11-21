@@ -31,6 +31,7 @@ const classArmTeachingAssignmentInclude = {
                                             firstName: true,
                                             lastName: true,
                                             staffCode: true,
+                                            isActive: true,
                                         },
                                     },
                                 },
@@ -57,6 +58,7 @@ const classArmTeachingAssignmentInclude = {
                     firstName: true,
                     lastName: true,
                     staffCode: true,
+                    isActive: true,
                 },
             },
         },
@@ -70,6 +72,7 @@ const assignmentDetailsInclude = {
             firstName: true,
             lastName: true,
             staffCode: true,
+            isActive: true,
         },
     },
     subject: {
@@ -281,6 +284,7 @@ export class TeachingAssignmentRepo {
                                                         firstName: true,
                                                         lastName: true,
                                                         staffCode: true,
+                                                        isActive: true
                                                     },
                                                 },
                                             },
@@ -317,6 +321,7 @@ export class TeachingAssignmentRepo {
                                 firstName: true,
                                 lastName: true,
                                 staffCode: true,
+                                isActive: true
                             },
                         },
                     },

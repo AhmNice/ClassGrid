@@ -63,6 +63,8 @@ export const errorHandler = (
     success: false,
     statusCode: error.statusCode,
     errors: error.errors || [],
+    ...(error.details !== null &&
+      error.details !== undefined && { details: error.details }),
     ...(process.env.NODE_ENV === "development" && { stack: error.stack }),
   };
 

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma.js";
-import { DayOfWeek } from "@/model/teacher/availability.interface.js";
+import { DayOfWeek } from "@/model/teacher/availability/availability.interface.js";
 import bcrypt from "bcrypt";
 import { fileURLToPath } from "node:url";
 /**

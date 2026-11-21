@@ -92,6 +92,46 @@ export interface ITimetableEntryCreate {
   isLocked: boolean;
   note: string | null;
 }
+
+export type ISaveEntryInput = Pick<
+  ITimetableEntryCreate,
+  | "timetableId"
+  | "dayOfWeek"
+  | "periodId"
+  | "assignmentId"
+  | "teacherId"
+  | "classArmId"
+>;
+
+export type SaveEntriesMode = "save" | "draft";
+
+export interface SaveEntriesPayload {
+  mode: SaveEntriesMode; // added
+  timetableId: string;
+  added: ISaveEntryInput[];
+  removed: Array<{
+    dayOfWeek: DayOfWeek;
+    periodId: string;
+    classArmId: string;
+  }>;
+}
+
+export interface TimetableEntryIssue {
+  type: "ERROR" | "CONFLICT";
+  conflictType?: "CLASS" | "TEACHER" | "ROOM";
+  dayOfWeek: DayOfWeek;
+  periodId: string;
+  classArmId: string;
+  message: string;
+  conflictingClass?: string;
+  conflictingClassArmId?: string;
+}
+
+export interface SaveEntriesResult {
+  saved: ITimetableEntryResponse[];
+  issues: TimetableEntryIssue[];
+}
+
 export interface ITimetableEntryUpdate {
   timetableId?: string;
   dayOfWeek?: DayOfWeek;

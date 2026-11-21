@@ -33,7 +33,8 @@
     "seed:teachers": "tsx src/seeds/teacher.seed.ts",
     "seed:subjects": "tsx src/seeds/subject.seed.ts",
     "seed:periods": "tsx src/seeds/period.seed.ts",
-    "seed:period-schedules": "tsx src/seeds/period-schedule.seed.ts"
+    "seed:period-schedules": "tsx src/seeds/period-schedule.seed.ts",
+    "test:csp": "tsx src/test.ts"
   },
   "overrides": {
     "braces": "^3.0.3",

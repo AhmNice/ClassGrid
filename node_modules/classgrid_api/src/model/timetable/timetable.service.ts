@@ -4,6 +4,7 @@ import {
   ITimetableCreate,
   ITimetableListQuery,
   ITimetableListItem,
+  ITimetableDetail,
   ITimetableUpdate,
 } from "./timetable.interface.js";
 import { ITimeTableRepo } from "./timetable.repo.js";
@@ -15,6 +16,8 @@ import { TimetableValidationService } from "@/service/timetable-validation.servi
 export interface ITimetableService {
   createTimetable(data: ITimetableCreate): Promise<ITimetable>;
   getTimetables(query: ITimetableListQuery): Promise<ITimetableListItem[]>;
+  getTimetableById(id: string): Promise<ITimetableDetail | null>;
+
   updateDraftTimetable(id: string, data: ITimetableUpdate): Promise<ITimetable>;
   publishTimetable(id: string): Promise<ITimetable>;
   archiveTimetable(id: string): Promise<ITimetable>;
@@ -47,6 +50,19 @@ export class TimetableService implements ITimetableService {
     query: ITimetableListQuery,
   ): Promise<ITimetableListItem[]> {
     return await this.repo.findMany(query);
+  }
+
+  async getTimetableById(id: string): Promise<ITimetableDetail | null> {
+    const timetable = await this.repo.findById(id);
+    if (!timetable) return null;
+
+    const termInfo = await this.termRepo.getTermSchoolIdSessionId(
+      timetable.termId,
+    );
+    if (!termInfo)
+      throw new ApiError(404, "Associated academic term not found");
+
+    return { ...timetable, sessionId: termInfo.sessionId };
   }
 
   async duplicateTimetable(id: string, newName: string): Promise<ITimetable> {

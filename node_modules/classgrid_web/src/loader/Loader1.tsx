@@ -20,9 +20,7 @@ const FancyLoader = ({ label = "Loading…" }: FancyLoaderProps) => {
 
       {/* Quiet wordmark + label */}
       <div className="text-center">
-        <p className="fancy-loader-shimmer font-heading text-lg font-semibold tracking-tight">
-          ClassGrid
-        </p>
+        <img src="/logo.png" alt="ClassGrid" className="mx-auto h-10 w-auto max-w-48 object-contain" />
         <p
           className="font-body text-body-sm text-on-surface-variant mt-1"
           role="status"

@@ -120,7 +120,7 @@ Never commit secrets or sensitive environment variables.
 From the repository root:
 
 ```bash
-npm --workspace @classgrid/api run prisma:generate
+npm --workspace apps/api run prisma:generate
 ```
 
 Run database migrations using the appropriate migration script defined in the API workspace.

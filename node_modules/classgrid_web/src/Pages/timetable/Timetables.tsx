@@ -36,6 +36,8 @@ const Timetables = () => {
   const createTimetable = useTimetableStore((s) => s.createTimetable);
   const publishTimetable = useTimetableStore((s) => s.publishTimetable);
   const archiveTimetable = useTimetableStore((s) => s.archiveTimetable);
+  // ASSUMPTION: returns { success: boolean; message?: string } like publish/archive.
+  const duplicateTimetable = useTimetableStore((s) => s.duplicateTimetable);
   const timetablesLoading = useTimetableStore((s) => s.loading);
   const timetablesError = useTimetableStore((s) => s.error);
   const resetErrorState = useTimetableStore((s) => s.resetErrorState);
@@ -45,6 +47,8 @@ const Timetables = () => {
   /* --------------------------------- state --------------------------------- */
   const [sessionsLoaded, setSessionsLoaded] = useState(false);
   const [openCreate, setOpenCreate] = useState(false);
+  // Guards against double-clicks while a duplicate request is in flight.
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
 
   /* --------------------------- initial session load ------------------------ */
   useEffect(() => {
@@ -62,13 +66,7 @@ const Timetables = () => {
     if (!hasSelection) return;
     if (timetablesError) resetErrorState();
 
-    let cancelled = false;
-    Promise.resolve(getTimeTables(query)).finally(() => {
-      if (cancelled) return;
-    });
-    return () => {
-      cancelled = true;
-    };
+    getTimeTables(query);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query.sessionId, query.termId]);
 
@@ -103,7 +101,7 @@ const Timetables = () => {
   };
 
   const handleEdit = (t: ITimetableListItem) => {
-    navigate(`/timetables/${t.id}/edit`);
+    navigate(`/timetable-editor/${t.id}/edit`);
   };
 
   const handlePublish = async (t: ITimetableListItem) => {
@@ -114,6 +112,18 @@ const Timetables = () => {
   const handleArchive = async (t: ITimetableListItem) => {
     const res = await archiveTimetable(t.id);
     if (res.success) refresh();
+  };
+
+  const handleDuplicate = async (t: ITimetableListItem) => {
+    if (duplicatingId) return;
+    setDuplicatingId(t.id);
+    try {
+      const res = await duplicateTimetable(t.id);
+      // The copy is a new draft; refresh so it appears in the list.
+      if (res.success) refresh();
+    } finally {
+      setDuplicatingId(null);
+    }
   };
 
   /* --------------------------------- render -------------------------------- */
@@ -221,10 +231,12 @@ const Timetables = () => {
                   <li key={timetable.id}>
                     <TimetableCard
                       timetable={timetable}
+                      mode="manage"
                       onView={handleView}
                       onEdit={handleEdit}
                       onPublish={handlePublish}
                       onArchive={handleArchive}
+                      onDuplicate={handleDuplicate}
                     />
                   </li>
                 ))}

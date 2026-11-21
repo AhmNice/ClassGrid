@@ -6,10 +6,11 @@ export class PeriodRepo {
     async createPeriod(data) {
         return await prisma.period.create({ data });
     }
-    async findDuplicateSequence(schoolId, sequence, excludeId) {
+    async findDuplicateSequence(schoolId, periodScheduleScheduleId, sequence, excludeId) {
         return await prisma.period.findFirst({
             where: {
                 schoolId,
+                periodScheduleScheduleId,
                 sequence,
                 isActive: true,
                 ...(excludeId ? { NOT: { id: excludeId } } : {}),
@@ -30,10 +31,23 @@ export class PeriodRepo {
                 skip: (query.page - 1) * query.limit,
                 take: query.limit,
                 orderBy: { [query.sortBy]: query.sortOrder },
+                include: {
+                    periodSchedule: {
+                        select: { name: true },
+                    },
+                },
             }),
             prisma.period.count({ where }),
         ]);
-        return { items, total, page: query.page, limit: query.limit };
+        return {
+            items: items.map(({ periodSchedule, ...period }) => ({
+                ...period,
+                periodScheduleName: periodSchedule?.name ?? null,
+            })),
+            total,
+            page: query.page,
+            limit: query.limit,
+        };
     }
     async getPeriodById(id) {
         return await prisma.period.findUnique({ where: { id } });

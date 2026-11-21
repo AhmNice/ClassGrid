@@ -20,6 +20,10 @@ export interface ITimetable {
 export interface ITimetableListItem extends ITimetable {
   entriesCount: number;
 }
+
+export interface ITimetableDetail extends ITimetable {
+  sessionId: string;
+}
 export interface ITimetableCreate {
   termId: string;
   name: string;
