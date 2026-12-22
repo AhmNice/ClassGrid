@@ -1,10 +1,7 @@
-
 import type { IClassArm } from "../../interface/classArm.interface";
 import {
   CLASS_STAGE_LABELS,
   CLASS_STAGES,
-  CLASS_TRACK_LABELS,
-  CLASS_TRACKS,
   DEFAULT_CLASS_FILTERS,
   type ClassFilterState,
   type ClassTrack,
@@ -49,13 +46,13 @@ const ClassFilter = ({ classes = [], filters, onChange }: ClassFilterProps) => {
     count: number;
   }[] = [
     { value: "ALL", label: "All Tracks", count: classes.length },
-    ...CLASS_TRACKS.filter((track) =>
-      classes.some((cl) => cl.track === track),
-    ).map((track) => ({
-      value: track,
-      label: CLASS_TRACK_LABELS[track],
-      count: classes.filter((cl) => cl.track === track).length,
-    })),
+    ...[...new Set(classes.map((cl) => cl.track).filter((track) => !!track))]
+      .sort((a, b) => a!.localeCompare(b!))
+      .map((track) => ({
+        value: track!,
+        label: track!,
+        count: classes.filter((cl) => cl.track === track).length,
+      })),
   ];
 
   const set = <K extends keyof ClassFilterState>(

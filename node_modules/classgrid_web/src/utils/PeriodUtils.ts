@@ -21,7 +21,8 @@ export const formatDuration = (minutes: number): string => {
 export const sortPeriods = (periods: IPeriod[]): IPeriod[] =>
   [...periods].sort(
     (a, b) =>
-      toMinutes(a.startTime) - toMinutes(b.startTime) || a.sequence - b.sequence,
+      toMinutes(a.startTime) - toMinutes(b.startTime) ||
+      a.sequence - b.sequence,
   );
 
 /**
@@ -39,7 +40,9 @@ export const groupOf = (kind: string): PeriodGroup => {
 /** "Period 1" -> "P1". Other names are shown as they are. */
 export const shortLabel = (period: Pick<IPeriod, "name" | "kind">): string => {
   const match = /^period\s*(\d+)$/i.exec(period.name.trim());
-  return groupOf(period.kind) === "LESSON" && match ? `P${match[1]}` : period.name;
+  return groupOf(period.kind) === "LESSON" && match
+    ? `P${match[1]}`
+    : period.name;
 };
 
 /* --------------------------------- schedules -------------------------------- */
@@ -62,16 +65,18 @@ export const buildScheduleOptions = (
 ): ScheduleOption[] => {
   const byId = new Map<string, IPeriod[]>();
   for (const period of periods) {
-    const list = byId.get(period.periodScheduleScheduleId) ?? [];
+    const list = byId.get(period.periodScheduleId) ?? [];
     list.push(period);
-    byId.set(period.periodScheduleScheduleId, list);
+    byId.set(period.periodScheduleId, list);
   }
 
   return [...byId.entries()]
     .sort(([, a], [, b]) => b.length - a.length)
     .map(([id, list], index) => {
       // Describe the days people actually run, so ignore switched-off periods.
-      const live = sortPeriods(list.some((p) => p.isActive) ? list.filter((p) => p.isActive) : list);
+      const live = sortPeriods(
+        list.some((p) => p.isActive) ? list.filter((p) => p.isActive) : list,
+      );
       const lessons = live.filter((p) => groupOf(p.kind) === "LESSON").length;
 
       return {

@@ -6,13 +6,17 @@ import { ZodError } from "zod";
 export const validate = (schema: any) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await schema.parseAsync({
+      const parsed = await schema.parseAsync({
         body: req.body,
         // files: req.files,
         // file: req.file,
         query: req.query,
         params: req.params,
       });
+      // Keep Zod's coerced and transformed values for controllers/services.
+      // Parsing only for validation leaves values like date strings unchanged,
+      // which Prisma rejects for DateTime columns.
+      if (parsed.body !== undefined) req.body = parsed.body;
       next();
     } catch (error) {
       if (error instanceof ZodError) {

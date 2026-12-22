@@ -48,11 +48,10 @@ const subject = (
   createdAt: stamp,
   updatedAt: stamp,
   classStage,
-  Track:["ART"],
+  academicTrackId: null,
+  academicTrack: null,
   defaultPeriodsPerWeek: 4,
   defaultMaxPeriodsPerDay: 2,
-  defaultMaxConsecutive: 2,
-  defaultAllowConsecutive: true,
 });
 
 const BOTH: ClassStage[] = ["JSS", "SS"];

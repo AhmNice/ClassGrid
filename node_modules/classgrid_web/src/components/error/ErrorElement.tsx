@@ -1,8 +1,21 @@
-import { AlertTriangle, ArrowLeft, Home, Lock, RotateCcw, SearchX } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Home,
+  Lock,
+  RotateCcw,
+  SearchX,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { isRouteErrorResponse, Link, useNavigate, useRouteError } from "react-router-dom";
-
+import {
+  isRouteErrorResponse,
+  Link,
+  useNavigate,
+  useRouteError,
+} from "react-router-dom";
+import { getClassGridLogo } from "../../config/brandAssets";
+import { useThemeStore } from "../../store/theme.store";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -67,7 +80,8 @@ const describeError = (error: unknown): ErrorView => {
       return {
         status,
         title: "Please sign in",
-        message: serverMessage ?? "Your session has ended. Sign in again to continue.",
+        message:
+          serverMessage ?? "Your session has ended. Sign in again to continue.",
         icon: Lock,
         isFault: false,
         action: "signIn",
@@ -114,7 +128,9 @@ const describeError = (error: unknown): ErrorView => {
 const ErrorElement = () => {
   const error = useRouteError();
   const navigate = useNavigate();
+  const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
   const view = describeError(error);
+  const theme = resolvedTheme === "dark" ? "dark" : "light";
   const Icon = view.icon;
 
   // Move focus to the heading so screen readers announce the problem.
@@ -134,14 +150,22 @@ const ErrorElement = () => {
 
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-background">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={GRID_PATTERN} />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={GRID_PATTERN}
+      />
 
       <header className="relative p-space-lg">
         <Link
           to="/"
           className={`inline-flex items-center gap-space-sm rounded-sm ${FOCUS_RING}`}
         >
-          <img src="/Logo.png" alt="ClassGrid" className="h-9 w-auto max-w-40 object-contain" />
+          <img
+            src={getClassGridLogo(theme)}
+            alt="ClassGrid"
+            className="h-9 w-auto max-w-40 object-contain"
+          />
         </Link>
       </header>
 

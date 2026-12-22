@@ -30,6 +30,33 @@ class AuthController {
     const user = await this.authService.currentUser(req);
     res.status(200).json(new ApiResponse(200, user, "Current user fetched"));
   });
+  readonly updateProfile = asyncHandler(async (req: Request, res: Response) => {
+    const user = await this.authService.updateProfile(req, req.body);
+    res.status(200).json(new ApiResponse(200, user, "Profile updated"));
+  });
+  readonly changePassword = asyncHandler(
+    async (req: Request, res: Response) => {
+      const { currentPassword, newPassword } = req.body;
+      await this.authService.changePassword(req, currentPassword, newPassword);
+      res.status(200).json(new ApiResponse(200, null, "Password updated"));
+    },
+  );
+  readonly listTimetableOfficers = asyncHandler(
+    async (req: Request, res: Response) => {
+      const users = await this.authService.listTimetableOfficers(req);
+      res
+        .status(200)
+        .json(new ApiResponse(200, users, "Timetable officers fetched"));
+    },
+  );
+  readonly createTimetableOfficer = asyncHandler(
+    async (req: Request, res: Response) => {
+      const user = await this.authService.createTimetableOfficer(req, req.body);
+      res
+        .status(201)
+        .json(new ApiResponse(201, user, "Timetable officer created"));
+    },
+  );
   readonly logoutUser = asyncHandler(async (req: Request, res: Response) => {
     await this.authService.logoutUser(req, res);
     res.status(200).json(new ApiResponse(200, null, "Logout successful"));

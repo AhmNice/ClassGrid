@@ -21,6 +21,7 @@ interface storeActions {
     subject: ISubjectUpdate,
   ) => Promise<RequestResponse<ISubject>>;
   getSubjects: () => Promise<RequestResponse<ISubject[]>>;
+  deleteSubject: (subjectId: string) => Promise<RequestResponse<null>>;
 }
 
 const initialState: storeState = {
@@ -48,10 +49,10 @@ const toSubject = (raw: RawSubject): ISubject => ({
 type FieldErrors = Array<{ field: string; message: string }>;
 
 const resolveError = (
-  error: any,
+  error: unknown,
   fallback: string,
 ): { message: string; errors?: FieldErrors } => {
-  const body = error?.response?.data;
+  const body = (error as { response?: { data?: { message?: string; errors?: FieldErrors } } } | null)?.response?.data;
   return {
     message: body?.message ?? fallback,
     errors: body?.errors,
@@ -131,6 +132,33 @@ export const useSubjectStore = create<storeState & storeActions>((set) => ({
 
     return result;
   },
+  deleteSubject: async (subjectId) => {
+    const result: RequestResponse<null> = {
+      success: false,
+      message: "Could not delete the subject. Try again.",
+    };
+
+    await handleRequest<null>({
+      request: () => api.delete(`${ENDPOINT}/${subjectId}`),
+      onSuccess: (response) => {
+        set((state) => ({
+          subjects: state.subjects.filter((subject) => subject.id !== subjectId),
+          error: null,
+        }));
+        result.success = true;
+        result.message = response.message ?? "Subject deleted";
+      },
+      onError: (error) => {
+        const { message } = resolveError(error, "Could not delete the subject. Try again.");
+        result.success = false;
+        result.message = message;
+        set({ error: message });
+      },
+      showToast: false,
+    });
+
+    return result;
+  },
   getSubjects: async () => {
     const result: RequestResponse<ISubject[]> = {
       success: false,
@@ -138,25 +166,39 @@ export const useSubjectStore = create<storeState & storeActions>((set) => ({
     };
     set({ loading: true, error: null });
 
-    await handleRequest<RawSubject[]>({
-      request: () => api.get(ENDPOINT),
-      onSuccess: (response) => {
-        const raw = Array.isArray(response.data) ? response.data : [];
-        const subjects = raw.map(toSubject);
+    const rawSubjects: RawSubject[] = [];
+    let totalPages = 1;
 
-        set({ subjects, loading: false, error: null });
-        result.success = true;
-        result.message = (response.message as string) ?? "";
-        result.data = subjects;
-      },
-      onError: (error) => {
-        const { message } = resolveError(error, FETCH_ERROR);
-        set({ error: message, loading: false });
-        result.success = false;
-        result.message = message;
-      },
-      showToast: false,
-    });
+    for (let page = 1; page <= totalPages; page += 1) {
+      let pageSubjects: RawSubject[] = [];
+      const requestResult = await handleRequest<RawSubject[]>({
+        request: () => api.get(ENDPOINT, { params: { page, limit: 100 } }),
+        onSuccess: (response) => {
+          pageSubjects = Array.isArray(response.data) ? response.data : [];
+          const reportedTotalPages = Number(response.details?.totalPages);
+          totalPages =
+            Number.isInteger(reportedTotalPages) && reportedTotalPages > 0
+              ? reportedTotalPages
+              : page;
+          result.message = response.message ?? "";
+        },
+        onError: (error) => {
+          const { message } = resolveError(error, FETCH_ERROR);
+          set({ error: message, loading: false });
+          result.success = false;
+          result.message = message;
+        },
+        showToast: false,
+      });
+
+      if (!requestResult.success) return result;
+      rawSubjects.push(...pageSubjects);
+    }
+
+    const subjects = rawSubjects.map(toSubject);
+    set({ subjects, loading: false, error: null });
+    result.success = true;
+    result.data = subjects;
 
     return result;
   },

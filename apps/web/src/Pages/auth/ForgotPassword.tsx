@@ -2,8 +2,8 @@ import { ArrowLeft, MailCheck } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
-import { EmailInput, FormError, SubmitButton } from "./AuthForm";
-import AuthLayout from "./AuthLayout";
+import { EmailInput, FormError, SubmitButton } from "../../components/auth/AuthForm";
+import AuthLayout from "../../components/auth/AuthLayout";
 import {
   AUTH_ROUTES,
   FOCUS_RING,
@@ -11,7 +11,7 @@ import {
   showServerFailure,
   wait,
   type ActionResult,
-} from "./authUi";
+} from "../../utils/authUi";
 
 interface ForgotPasswordFormValues {
   email: string;

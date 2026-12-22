@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { FRIDAY_DAYS, WEEKDAY_DAYS } from "./class-view/constants";
 import { useSchedulePeriods } from "./class-view/useSchedulePeriods";
 import ScheduleTable from "./class-view/ScheduleTable";
@@ -14,12 +15,12 @@ interface ClassViewProps {
   onEntryClick?: (entry: LessonData) => void;
 }
 
-const ClassView = ({
+const ClassView = memo(function ClassView({
   entries,
   highlightedSlots,
   onEmptyClick,
   onEntryClick,
-}: ClassViewProps) => {
+}: ClassViewProps) {
   const { weekdayPeriods, fridayPeriods, showSkeleton } = useSchedulePeriods();
 
   if (showSkeleton) return <ClassViewSkeleton />;
@@ -48,6 +49,6 @@ const ClassView = ({
       />
     </div>
   );
-};
+});
 
 export default ClassView;

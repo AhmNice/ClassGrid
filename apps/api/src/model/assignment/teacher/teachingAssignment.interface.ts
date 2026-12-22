@@ -27,6 +27,70 @@ export interface ITeachingAssignmentCreate {
   maxPeriodsPerDay?: number | null;
 }
 
+export interface ITeachingAssignmentBulkRow {
+  subjectId: string;
+  teacherId: string;
+  periodsPerWeek: number;
+  requiresDoublePeriod?: boolean;
+  maxPeriodsPerDay?: number | null;
+}
+
+export interface ITeachingAssignmentBulkCreate {
+  sessionId: string;
+  classArmId: string;
+  assignments: ITeachingAssignmentBulkRow[];
+}
+
+export interface ITeachingAssignmentBulkResult {
+  created: ITeachingAssignment[];
+  failed: Array<{ subjectId: string; message: string }>;
+}
+
+export interface IBulkCreateContext {
+  sessionValid: boolean;
+  classArmValid: boolean;
+  armSubjectIds: Set<string>;
+  compatibleSubjectIds: Set<string>;
+  activeSubjectIds: Set<string>;
+  activeTeacherIds: Set<string>;
+  eligiblePairs: Set<string>;
+  existing: Map<string, { id: string; isActive: boolean }>;
+}
+
+export interface ITeachingAssignmentBulkUpdateRow {
+  id: string;
+  teacherId?: string;
+  periodsPerWeek?: number;
+  requiresDoublePeriod?: boolean;
+  maxPeriodsPerDay?: number | null;
+}
+
+export interface ITeachingAssignmentBulkUpdate {
+  updates: ITeachingAssignmentBulkUpdateRow[];
+}
+
+export interface ITeachingAssignmentBulkUpdateResult {
+  updated: ITeachingAssignment[];
+  failed: Array<{ id: string; message: string }>;
+}
+
+export interface ITeachingAssignmentBulkUnassign {
+  assignmentIds: string[];
+}
+
+export interface ITeachingAssignmentBulkUnassignResult {
+  unassigned: string[];
+  failed: Array<{ id: string; message: string }>;
+}
+
+export interface IBulkUpdateContext {
+  existing: Map<string, ITeachingAssignment>;
+  validAssignmentIds: Set<string>;
+  activeTeacherIds: Set<string>;
+  eligiblePairs: Set<string>;
+  taken: Set<string>;
+}
+
 export type ITeachingAssignmentUpdate = Partial<
   Pick<
     ITeachingAssignment,

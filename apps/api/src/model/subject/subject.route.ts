@@ -4,6 +4,8 @@ import { validate } from "@/middleware/validation.js";
 import { subjectController } from "./subject.controller.js";
 import {
   createSubjectReqSchema,
+  importSubjectsReqSchema,
+  importCsvSubjectsReqSchema,
   subjectIdReqSchema,
   subjectListReqSchema,
   updateSubjectSchedulingRequirementsReqSchema,
@@ -16,6 +18,16 @@ subjectRouter.get(
   "/",
   validate(subjectListReqSchema),
   subjectController.getSubjects,
+);
+subjectRouter.post(
+  "/import/csv",
+  validate(importCsvSubjectsReqSchema),
+  subjectController.importCsvSubjects,
+);
+subjectRouter.post(
+  "/import",
+  validate(importSubjectsReqSchema),
+  subjectController.importSubjects,
 );
 subjectRouter.post(
   "/",

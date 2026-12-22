@@ -35,19 +35,31 @@ apps/web/
 ├── public/
 ├── src/
 │   ├── assets/
+│   ├── Pages/             # Route-level screens, grouped by feature
+│   │   ├── assignments/
+│   │   ├── auth/
+│   │   ├── classes/
+│   │   ├── sessions/
+│   │   ├── timetable/
+│   │   └── ...
 │   ├── components/
-│   ├── features/
+│   │   └── auth/          # Shared authentication form/layout components
+│   ├── config/
+│   ├── context/
 │   ├── hooks/
-│   ├── layouts/
+│   ├── interface/         # Shared API/domain types
+│   ├── layout/
 │   ├── lib/
-│   ├── routes/
-│   ├── stores/
+│   ├── store/             # Shared Zustand stores
 │   ├── types/
+│   ├── utils/
 │   └── ...
 ├── index.html
 ├── package.json
 └── vite.config.ts
 ```
+
+Route-level screens live in `src/Pages`, organized into feature folders. Shared UI stays in `src/components`, cross-cutting state in `src/store`, and API/domain types in `src/interface`. `src/App.tsx` maps routes to lazy-loaded screens.
 
 The frontend is maintained as an independent workspace within the ClassGrid npm monorepo.
 
@@ -90,4 +102,3 @@ npm test
 ClassGrid Web requires the ClassGrid API for authentication, academic data management, timetable operations, and other server-side functionality.
 
 The API is maintained separately under `apps/api` and can be developed and deployed independently.
-

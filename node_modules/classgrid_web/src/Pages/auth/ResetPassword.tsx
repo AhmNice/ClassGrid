@@ -1,8 +1,8 @@
 import toast from "react-hot-toast";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { FormError, PasswordInput, SubmitButton } from "./AuthForm";
-import AuthLayout from "./AuthLayout";
+import { FormError, PasswordInput, SubmitButton } from "../../components/auth/AuthForm";
+import AuthLayout from "../../components/auth/AuthLayout";
 import {
   AUTH_ROUTES,
   FOCUS_RING,
@@ -10,7 +10,7 @@ import {
   showServerFailure,
   wait,
   type ActionResult,
-} from "./authUi";
+} from "../../utils/authUi";
 
 interface ResetPasswordFormValues {
   password: string;

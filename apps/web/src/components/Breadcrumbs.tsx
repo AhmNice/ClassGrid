@@ -38,7 +38,7 @@ const humanize = (segment: string) => {
 /**
  * Builds: Dashboard > Section > Page > (any deeper segments).
  * Matches nested routes too, so /teachers/new gives
- * Dashboard > Curriculum > Teachers > New.
+ * Dashboard > Curriculum > teachers > New.
  */
 const buildCrumbs = (rawPathname: string): Crumb[] => {
   // Normalize trailing slashes ("/overview/" -> "/overview").
@@ -114,7 +114,7 @@ const Breadcrumbs = () => {
 
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="flex min-w-0 items-center gap-1.5 px-8 py-2 text-sm text-on-surface-variant">
+      <ol className="flex min-w-0 items-center gap-1.5 px-4 py-2 text-xs text-on-surface-variant sm:px-6 xl:px-8">
         {crumbs.map((crumb, i) => {
           const isLast = i === crumbs.length - 1;
 

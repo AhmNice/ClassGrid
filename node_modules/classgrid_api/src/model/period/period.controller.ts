@@ -11,6 +11,12 @@ import {
 import { periodService } from "./period.container.js";
 
 class PeriodController {
+  readonly createManyPeriods = asyncHandler(async (req: Request, res: Response) => {
+    const schoolId = String(req?.user?.schoolId);
+    const periods = await periodService.createManyPeriods((req.body.periods as Omit<IPeriodCreate, "schoolId">[]).map((period) => ({ ...period, schoolId })));
+    res.status(201).json(new ApiResponse(201, periods, "Periods created successfully"));
+  });
+
   readonly createPeriod = asyncHandler(async (req: Request, res: Response) => {
     const schoolId = String(req?.user?.schoolId);
     const period = await periodService.createPeriod({

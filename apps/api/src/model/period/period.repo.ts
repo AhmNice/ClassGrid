@@ -12,9 +12,10 @@ import type {
 
 export interface IPeriodRepo {
   createPeriod(data: IPeriodCreate): Promise<IPeriod>;
+  createManyPeriods(data: IPeriodCreate[]): Promise<IPeriod[]>;
   findDuplicateSequence(
     schoolId: string,
-    periodScheduleScheduleId: string | null,
+    periodScheduleId: string | null,
     sequence: number,
     excludeId?: string,
   ): Promise<IPeriod | null>;
@@ -37,16 +38,25 @@ export class PeriodRepo implements IPeriodRepo {
     return await prisma.period.create({ data });
   }
 
+  async createManyPeriods(data: IPeriodCreate[]): Promise<IPeriod[]> {
+    if (!data.length) return [];
+    await prisma.period.createMany({ data });
+    return prisma.period.findMany({
+      where: { schoolId: data[0].schoolId, periodScheduleId: data[0].periodScheduleId, sequence: { in: data.map((item) => item.sequence) } },
+      orderBy: { sequence: "asc" },
+    });
+  }
+
   async findDuplicateSequence(
     schoolId: string,
-    periodScheduleScheduleId: string | null,
+    periodScheduleId: string | null,
     sequence: number,
     excludeId?: string,
   ): Promise<IPeriod | null> {
     return await prisma.period.findFirst({
       where: {
         schoolId,
-        periodScheduleScheduleId,
+        periodScheduleId,
         sequence,
         isActive: true,
         ...(excludeId ? { NOT: { id: excludeId } } : {}),

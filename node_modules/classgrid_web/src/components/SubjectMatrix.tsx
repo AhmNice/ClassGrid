@@ -3,7 +3,7 @@ import type { ClassStage, IClassLevel } from "../interface/class.interface";
 import type { ISubject } from "../interface/subject.interface";
 
 /** The key used for one cell of the grid. */
-export const cellKey = (classLevelId: string, subjectId: string) =>
+const cellKey = (classLevelId: string, subjectId: string) =>
   `${classLevelId}|${subjectId}`;
 
 const STAGE_NAMES: Record<ClassStage, string> = {
@@ -59,19 +59,21 @@ interface SubjectMatrixProps {
   assigned: Set<string>;
   /** Cells that were ticked when last saved, to highlight what changed. */
   saved: Set<string>;
+  disabled?: boolean;
   onToggle: (classLevelId: string, subjectId: string) => void;
   onToggleMany: (keys: string[], on: boolean) => void;
 }
 
 const TH = "px-space-sm py-space-sm text-center align-bottom";
 const isEligible = (subject: ISubject, level: IClassLevel) =>
-  subject.classStage.includes(level.stage);
+  subject.isActive && subject.classStage.includes(level.stage);
 
 const SubjectMatrix = ({
   levels,
   subjects,
   assigned,
   saved,
+  disabled = false,
   onToggle,
   onToggleMany,
 }: SubjectMatrixProps) => {
@@ -142,9 +144,11 @@ const SubjectMatrix = ({
                       {total} {total === 1 ? "subject" : "subjects"}
                     </span>
                     <TriStateCheckbox
-                      checked={eligible.length > 0 && ticked === eligible.length}
+                      checked={
+                        eligible.length > 0 && ticked === eligible.length
+                      }
                       indeterminate={ticked > 0 && ticked < eligible.length}
-                      disabled={eligible.length === 0}
+                      disabled={disabled || eligible.length === 0}
                       label={`Offer all shown subjects in ${level.name}`}
                       onChange={(on) =>
                         onToggleMany(
@@ -163,12 +167,20 @@ const SubjectMatrix = ({
         <tbody className="divide-y divide-outline-variant/40">
           {subjects.map((subject) => {
             const eligibleLevels = levels.filter((l) => isEligible(subject, l));
+            const hasInvalidHistoricalAssignment = levels.some(
+              (level) =>
+                saved.has(cellKey(level.id, subject.id)) &&
+                !isEligible(subject, level),
+            );
             const ticked = eligibleLevels.filter((l) =>
               assigned.has(cellKey(l.id, subject.id)),
             ).length;
 
             return (
-              <tr key={subject.id} className="group hover:bg-surface-container-low">
+              <tr
+                key={subject.id}
+                className="group hover:bg-surface-container-low"
+              >
                 <th
                   scope="row"
                   className="sticky left-0 z-10 bg-surface px-space-md py-space-sm text-left font-normal group-hover:bg-surface-container-low"
@@ -181,14 +193,24 @@ const SubjectMatrix = ({
                       {subject.code}
                     </span>
                   )}
+                  {hasInvalidHistoricalAssignment && (
+                    <span className="mt-space-xs block max-w-64 text-xs text-warning">
+                      Existing assignment is no longer valid because the subject
+                      is inactive or does not match this stage; uncheck it to
+                      remove.
+                    </span>
+                  )}
                 </th>
 
                 {stages.flatMap((group) =>
                   group.levels.map((level, index) => {
                     const edge =
                       index === 0 ? "border-l border-outline-variant/40" : "";
+                    const key = cellKey(level.id, subject.id);
+                    const isTicked = assigned.has(key);
+                    const wasSaved = saved.has(key);
 
-                    if (!isEligible(subject, level)) {
+                    if (!isEligible(subject, level) && !wasSaved) {
                       return (
                         <td
                           key={level.id}
@@ -203,9 +225,8 @@ const SubjectMatrix = ({
                       );
                     }
 
-                    const key = cellKey(level.id, subject.id);
-                    const isTicked = assigned.has(key);
                     const changed = isTicked !== saved.has(key);
+                    const invalidHistorical = !isEligible(subject, level);
 
                     return (
                       <td
@@ -213,18 +234,34 @@ const SubjectMatrix = ({
                         className={[
                           edge,
                           "p-0 text-center",
+                          invalidHistorical ? "bg-warning-container/40" : "",
                           changed ? "bg-primary-container/50" : "",
                         ].join(" ")}
                       >
                         {/* The whole cell is the click target, not just the box. */}
-                        <label className="grid cursor-pointer place-items-center px-space-sm py-space-sm">
+                        <label
+                          className={`grid place-items-center px-space-sm py-space-sm ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}
+                        >
                           <input
                             type="checkbox"
                             checked={isTicked}
+                            disabled={disabled}
                             onChange={() => onToggle(level.id, subject.id)}
                             aria-label={`${subject.name} in ${level.name}`}
-                            className="h-4 w-4 cursor-pointer accent-primary"
+                            aria-invalid={invalidHistorical}
+                            title={
+                              invalidHistorical
+                                ? "Historical assignment is no longer valid; uncheck it to remove"
+                                : undefined
+                            }
+                            className="h-4 w-4 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50"
                           />
+                          {invalidHistorical && (
+                            <span className="sr-only">
+                              Historical assignment is no longer valid. Uncheck
+                              to remove.
+                            </span>
+                          )}
                         </label>
                       </td>
                     );
@@ -233,9 +270,12 @@ const SubjectMatrix = ({
 
                 <td className="border-l border-outline-variant/40 px-space-sm py-space-sm text-center">
                   <TriStateCheckbox
-                    checked={eligibleLevels.length > 0 && ticked === eligibleLevels.length}
+                    checked={
+                      eligibleLevels.length > 0 &&
+                      ticked === eligibleLevels.length
+                    }
                     indeterminate={ticked > 0 && ticked < eligibleLevels.length}
-                    disabled={eligibleLevels.length === 0}
+                    disabled={disabled || eligibleLevels.length === 0}
                     label={`Offer ${subject.name} in every level it can be taught`}
                     onChange={(on) =>
                       onToggleMany(

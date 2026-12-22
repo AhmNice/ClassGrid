@@ -1,33 +1,37 @@
-import React from 'react'
-import { SidebarProvider } from '../context/SidebarContext'
-import Sidebar from '../components/Sidebar'
-import Breadcrumbs from '../components/Breadcrumbs';
-import Header from '../components/Header';
-import { schoolName } from '../utils/general';
+import React from "react";
+import { SidebarProvider } from "../context/SidebarContext";
+import Breadcrumbs from "../components/Breadcrumbs";
+import Header from "../components/Header";
+import Sidebar from "../components/sidebar/Sidebar.tsx";
 
 interface MainLayoutProps {
   children: React.ReactNode;
 }
-const MainLayout = ({children}:MainLayoutProps) => {
+const MainLayout = ({ children }: MainLayoutProps) => {
   return (
-   <SidebarProvider>
+    <SidebarProvider>
       <div className="flex h-dvh overflow-hidden bg-background">
-        <Sidebar schoolName={schoolName} />
+        <Sidebar />
 
-       <main className="flex-1 flex flex-col overflow-hidden transition-all duration-300">
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <Header />
           <Breadcrumbs />
 
-         <div className="flex-1 overflow-y-auto pb-8">
+          <div
+            role="region"
+            aria-label="Main content"
+            tabIndex={0}
+            className="min-h-0 flex-1 overflow-y-auto pb-8 custom-scrollbar"
+          >
             {/* Centered, padded content wrapper lives inside the scroll root. */}
-            <div className="mx-auto max-w-7xl px-8 py-7">
+            <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6 xl:px-8">
               {children}
             </div>
           </div>
         </main>
       </div>
     </SidebarProvider>
-  )
-}
+  );
+};
 
-export default MainLayout
+export default MainLayout;

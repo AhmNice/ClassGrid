@@ -3,10 +3,8 @@ import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useForm } from "react-hook-form";
 import { fromInputDate } from "../../utils/sessionUtils";
-// Adjust the path if `errorResponse` lives somewhere else in your project.
-import type {
-  ResponseData,
-} from "../../store/academic-session.store";
+import type { RequestResponse } from "../../interface/common.interface";
+import type { IAcademicSession } from "../../interface/AcademicSession.interface";
 
 export interface IAcademicSessionCreate {
   schoolId: string;
@@ -33,7 +31,9 @@ interface AddSessionModalProps {
   schoolId: string | null;
   onClose: () => void;
   /** Reject or throw an Error to show its message inside the form. */
-  onSubmit?: (data: IAcademicSessionCreate) => void | Promise<ResponseData>;
+  onSubmit?: (
+    data: IAcademicSessionCreate,
+  ) => void | Promise<RequestResponse<IAcademicSession>>;
 }
 
 /* --------------------------------- helpers -------------------------------- */
@@ -209,8 +209,8 @@ console.log("AddSessionModal rendered with schoolId:", schoolId); // Debugging l
         return;
       }
 
-      if (res && isErrorList(res.data)) {
-        applyServerErrors(res.data, res.message || fallback);
+      if (res && isErrorList(res.errors)) {
+        applyServerErrors(res.errors, res.message || fallback);
       } else {
         setError("root.server", { message: res?.message || fallback });
       }
@@ -226,7 +226,7 @@ console.log("AddSessionModal rendered with schoolId:", schoolId); // Debugging l
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-md sm:p-space-lg"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -237,7 +237,7 @@ console.log("AddSessionModal rendered with schoolId:", schoolId); // Debugging l
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
-        className="max-h-full w-full max-w-lg overflow-y-auto rounded-xl bg-surface shadow-xl"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-overlay border border-outline-variant/50 bg-surface shadow-modal"
       >
         <div className="flex items-center justify-between gap-space-md border-b border-outline-variant/30 p-space-lg">
           <h2

@@ -1,14 +1,14 @@
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { EmailInput, FormError, PasswordInput, SubmitButton } from "./AuthForm";
-import AuthLayout from "./AuthLayout";
+import { EmailInput, FormError, PasswordInput, SubmitButton } from "../../components/auth/AuthForm";
+import AuthLayout from "../../components/auth/AuthLayout";
 import {
   AUTH_ROUTES,
   FOCUS_RING,
   cx,
   showServerFailure,
   type ActionResult,
-} from "./authUi";
+} from "../../utils/authUi";
 import { useAuthStore } from "../../store/auth.store";
 
 interface LoginFormValues {
@@ -27,6 +27,8 @@ const Login = ({ schoolName, onSubmit }: LoginProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const login = useAuthStore((s) => s.login);
+  const logout = useAuthStore((s) => s.logout);
+  const loading = useAuthStore((s) => s.loading);
   const storedLocation = sessionStorage.getItem("redirect_to");
   const from =
     (location.state as { from?: string } | null)?.from || storedLocation || AUTH_ROUTES.home;
@@ -71,6 +73,19 @@ const Login = ({ schoolName, onSubmit }: LoginProps) => {
         noValidate
         className="space-y-space-lg"
       >
+        {new URLSearchParams(location.search).get("logout") === "unconfirmed" && (
+          <div className="space-y-space-xs">
+            <FormError message="You have been signed out locally, but the server could not confirm logout." />
+            <button
+              type="button"
+              onClick={() => void logout()}
+              disabled={loading}
+              className={cx("text-sm text-primary hover:underline disabled:opacity-60", FOCUS_RING)}
+            >
+              Retry sign out
+            </button>
+          </div>
+        )}
         <FormError message={errors.root?.server?.message} />
 
         <EmailInput

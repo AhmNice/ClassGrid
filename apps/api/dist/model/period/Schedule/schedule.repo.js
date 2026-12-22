@@ -19,7 +19,7 @@ export class PeriodScheduleRepo {
     }
     async findById(schoolId, scheduleId) {
         return await prisma.periodSchedule.findFirst({
-            where: { scheduleId, schoolId },
+            where: { id: scheduleId, schoolId },
         });
     }
     async findByName(schoolId, name, excludeId) {
@@ -27,14 +27,14 @@ export class PeriodScheduleRepo {
             where: {
                 schoolId,
                 name,
-                ...(excludeId ? { NOT: { scheduleId: excludeId } } : {}),
+                ...(excludeId ? { NOT: { id: excludeId } } : {}),
             },
         });
     }
-    async update(schoolId, scheduleId, data) {
+    async update(schoolId, id, data) {
         try {
             return await prisma.periodSchedule.update({
-                where: { scheduleId },
+                where: { id },
                 data: {
                     ...data,
                     applicableDays: data.applicableDays,
@@ -47,9 +47,9 @@ export class PeriodScheduleRepo {
             throw error;
         }
     }
-    async delete(schoolId, scheduleId) {
+    async delete(schoolId, id) {
         const result = await prisma.periodSchedule.deleteMany({
-            where: { scheduleId, schoolId },
+            where: { id, schoolId },
         });
         return result.count > 0;
     }

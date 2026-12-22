@@ -1,0 +1,402 @@
+[
+  {
+    "name": "English Studies",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Development of reading, writing, speaking, listening and communication skills.",
+    "isActive": true
+  },
+  {
+    "name": "Mathematics",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Study of numbers, algebra, geometry, measurement and mathematical reasoning.",
+    "isActive": true
+  },
+  {
+    "name": "Nigerian Languages",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Study of Nigerian languages, communication and cultural expression.",
+    "isActive": true
+  },
+  {
+    "name": "Intermediate Science",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Introduction to scientific concepts, processes and the natural environment.",
+    "isActive": true
+  },
+  {
+    "name": "Physical and Health Education",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Physical fitness, healthy living, sports and personal wellbeing.",
+    "isActive": true
+  },
+  {
+    "name": "Digital Technologies",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Computer literacy, digital skills, computational thinking and responsible technology use.",
+    "isActive": true
+  },
+  {
+    "name": "Christian Religious Studies",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Study of Christian beliefs, values, teachings and practices.",
+    "isActive": true
+  },
+  {
+    "name": "Islamic Religious Studies",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Study of Islamic beliefs, teachings, values and practices.",
+    "isActive": true
+  },
+  {
+    "name": "Nigerian History",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Study of Nigerian history, historical events, people and national development.",
+    "isActive": true
+  },
+  {
+    "name": "Social and Citizenship Studies",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Citizenship, social responsibilities, national values and community participation.",
+    "isActive": true
+  },
+  {
+    "name": "Cultural and Creative Arts",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Introduction to visual arts, music, drama and creative expression.",
+    "isActive": true
+  },
+  {
+    "name": "Business Studies",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Introduction to commerce, office practice, entrepreneurship and business activities.",
+    "isActive": true
+  },
+  {
+    "name": "French",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Introduction to French language, communication and culture.",
+    "isActive": true
+  },
+  {
+    "name": "Arabic",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Introduction to Arabic language, reading, writing and communication.",
+    "isActive": true
+  },
+  {
+    "name": "Solar Photovoltaic Installation and Maintenance",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Basic knowledge of solar energy systems, installation and maintenance.",
+    "isActive": true
+  },
+  {
+    "name": "Fashion Design and Garment Making",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Introduction to clothing design, sewing and garment production.",
+    "isActive": true
+  },
+  {
+    "name": "Livestock Farming",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Introduction to animal husbandry, livestock care and production.",
+    "isActive": true
+  },
+  {
+    "name": "Beauty and Cosmetology",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Basic beauty care, personal grooming and cosmetology practices.",
+    "isActive": true
+  },
+  {
+    "name": "Computer Hardware and GSM Repairs",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Introduction to computer components, mobile devices and basic repairs.",
+    "isActive": true
+  },
+  {
+    "name": "Horticulture and Crop Production",
+    "code": null,
+    "stage": "JSS",
+    "suggestedTrack": null,
+    "description": "Introduction to crop cultivation, gardening and plant care.",
+    "isActive": true
+  },
+  {
+    "name": "English Language",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": null,
+    "description": "Advanced English language, comprehension, composition and communication.",
+    "isActive": true
+  },
+  {
+    "name": "General Mathematics",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": null,
+    "description": "Mathematical reasoning, algebra, geometry, statistics and practical applications.",
+    "isActive": true
+  },
+  {
+    "name": "Citizenship and Heritage Studies",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": null,
+    "description": "Citizenship, national identity, cultural heritage and civic responsibilities.",
+    "isActive": true
+  },
+  {
+    "name": "Digital Technologies",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": null,
+    "description": "Digital literacy, computing concepts and practical technology skills.",
+    "isActive": true
+  },
+  {
+    "name": "Biology",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Study of living organisms, their structures, functions and interactions.",
+    "isActive": true
+  },
+  {
+    "name": "Chemistry",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Study of matter, chemical reactions, elements and compounds.",
+    "isActive": true
+  },
+  {
+    "name": "Physics",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Study of matter, energy, forces, motion and physical phenomena.",
+    "isActive": true
+  },
+  {
+    "name": "Agricultural Science",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Crop production, animal husbandry, agricultural systems and farm management.",
+    "isActive": true
+  },
+  {
+    "name": "Further Mathematics",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Advanced mathematical concepts, calculus, mechanics and further algebra.",
+    "isActive": true
+  },
+  {
+    "name": "Technical Drawing",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Technical graphics, geometric construction and engineering drawing.",
+    "isActive": true
+  },
+  {
+    "name": "Geography",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Study of physical environments, human activities and spatial relationships.",
+    "isActive": true
+  },
+  {
+    "name": "Foods and Nutrition",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Nutrition, food composition, meal planning and food preparation.",
+    "isActive": true
+  },
+  {
+    "name": "Health Education",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Personal health, disease prevention and healthy lifestyle practices.",
+    "isActive": true
+  },
+  {
+    "name": "Physical Education",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Science",
+    "description": "Physical fitness, sports science and practical physical activities.",
+    "isActive": true
+  },
+  {
+    "name": "Government",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Study of political systems, government institutions and public administration.",
+    "isActive": true
+  },
+  {
+    "name": "Christian Religious Studies",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Study of Christian teachings, biblical history and religious values.",
+    "isActive": true
+  },
+  {
+    "name": "Islamic Religious Studies",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Study of Islamic teachings, history, jurisprudence and religious values.",
+    "isActive": true
+  },
+  {
+    "name": "Nigerian Languages",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Advanced study of Nigerian languages, literature and communication.",
+    "isActive": true
+  },
+  {
+    "name": "French",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "French language, literature and communication.",
+    "isActive": true
+  },
+  {
+    "name": "Arabic",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Advanced Arabic language, literature and communication.",
+    "isActive": true
+  },
+  {
+    "name": "Visual Arts",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Visual expression, drawing, painting, design and art appreciation.",
+    "isActive": true
+  },
+  {
+    "name": "Music",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Music theory, performance, composition and appreciation.",
+    "isActive": true
+  },
+  {
+    "name": "Literature in English",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Study and interpretation of prose, poetry and drama.",
+    "isActive": true
+  },
+  {
+    "name": "History",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Study of historical events, societies, civilizations and historical interpretation.",
+    "isActive": true
+  },
+  {
+    "name": "Home Management",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Home organization, family resources and household management.",
+    "isActive": true
+  },
+  {
+    "name": "Catering Craft",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Arts",
+    "description": "Food preparation, catering operations and hospitality practices.",
+    "isActive": true
+  },
+  {
+    "name": "Accounting",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Commercial",
+    "description": "Financial records, bookkeeping, accounting principles and reporting.",
+    "isActive": true
+  },
+  {
+    "name": "Commerce",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Commercial",
+    "description": "Trade, distribution, business activities and commercial operations.",
+    "isActive": true
+  },
+  {
+    "name": "Marketing",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Commercial",
+    "description": "Marketing principles, consumer behaviour, promotion and market research.",
+    "isActive": true
+  },
+  {
+    "name": "Economics",
+    "code": null,
+    "stage": "SS",
+    "suggestedTrack": "Commercial",
+    "description": "Study of production, consumption, markets and economic systems.",
+    "isActive": true
+  }
+]

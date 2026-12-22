@@ -1,4 +1,3 @@
-import React from "react";
 import type { ITeacher } from "../../interface/teacher.interface";
 import {
   DEFAULT_TEACHER_FILTERS,

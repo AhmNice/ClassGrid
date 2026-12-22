@@ -10,11 +10,16 @@ import api from "../lib/axios";
 import type {
   IClassArm,
   IClassArmCreate,
+  IClassArmUpdate,
 } from "../interface/classArm.interface";
+import type { IAcademicTrack } from "../interface/academicTrack.interface";
 
 interface ClassState {
   classes: IClassLevel[];
   classArms: IClassArm[];
+  academicTracks: IAcademicTrack[];
+  tracksLoading: boolean;
+  tracksError: string | null;
   loading: boolean;
   error: string | null;
 }
@@ -33,9 +38,19 @@ interface ClassActions {
   deleteClassLevel: (id: string) => Promise<RequestResponse<null>>;
 
   getClassArms: () => Promise<RequestResponse<IClassArm[]>>;
+  getAcademicTracks: () => Promise<RequestResponse<IAcademicTrack[]>>;
   createClassArm: (
     payload: IClassArmCreate,
   ) => Promise<RequestResponse<IClassArm>>;
+  updateClassArm: (
+    id: string,
+    payload: IClassArmUpdate,
+    classLevelId: string,
+  ) => Promise<RequestResponse<IClassArm>>;
+  deleteClassArm: (
+    id: string,
+    classLevelId: string,
+  ) => Promise<RequestResponse<null>>;
 }
 type RawClassArm = Omit<IClassArm, "createdAt" | "updatedAt"> & {
   createdAt: string;
@@ -73,6 +88,9 @@ const UPDATE_ERROR = "Could not update the class. Try again.";
 const DELETE_ERROR = "Could not delete the class. Try again.";
 const FETCH_ARMS_ERROR = "Could not load class arms. Try again.";
 const CREATE_ARM_ERROR = "Could not add the class arm. Try again.";
+const FETCH_TRACKS_ERROR = "Could not load active academic tracks. Try again.";
+const UPDATE_ARM_ERROR = "Could not update the class arm. Try again.";
+const DELETE_ARM_ERROR = "Could not delete the class arm. Try again.";
 
 type FieldErrors = Array<{ field: string; message: string }>;
 
@@ -94,6 +112,9 @@ const resolveError = (
 const initialState: ClassState = {
   classes: [],
   classArms: [],
+  academicTracks: [],
+  tracksLoading: false,
+  tracksError: null,
   loading: false,
   error: null,
 };
@@ -217,6 +238,7 @@ export const useClassStore = create<ClassState & ClassActions>((set, get) => ({
         // A delete response usually has no data, so don't require any.
         set((state) => ({
           classes: state.classes.filter((c) => c.id !== id),
+          classArms: state.classArms.filter((arm) => arm.classLevelId !== id),
           error: null,
         }));
         result.success = true;
@@ -234,6 +256,34 @@ export const useClassStore = create<ClassState & ClassActions>((set, get) => ({
   },
 
   // Class arms
+  getAcademicTracks: async () => {
+    const result: RequestResponse<IAcademicTrack[]> = {
+      success: false,
+      message: "",
+    };
+    set({ academicTracks: [], tracksLoading: true, tracksError: null });
+    await handleRequest<IAcademicTrack[]>({
+      request: () =>
+        api.get("/academic-tracks", { params: { isActive: true } }),
+      onSuccess: (response) => {
+        const academicTracks = Array.isArray(response.data)
+          ? response.data
+          : [];
+        set({ academicTracks, tracksLoading: false, tracksError: null });
+        result.success = true;
+        result.message = response.message ?? "";
+        result.data = academicTracks;
+      },
+      onError: (error) => {
+        const { message } = resolveError(error, FETCH_TRACKS_ERROR);
+        set({ academicTracks: [], tracksLoading: false, tracksError: message });
+        result.message = message;
+      },
+      showToast: false,
+    });
+    return result;
+  },
+
   getClassArms: async () => {
     const result: RequestResponse<IClassArm[]> = {
       success: false,
@@ -274,18 +324,20 @@ export const useClassStore = create<ClassState & ClassActions>((set, get) => ({
       request: () =>
         api.post(`${ENDPOINT}/${payload.classLevelId}/arms`, {
           name: payload.name,
-          isActive: payload.isActive, // NOTE: was `payload.name` — bug
+          isActive: payload.isActive,
+          academicTrackId: payload.academicTrackId,
         }),
-      onSuccess: async(response) => {
+      onSuccess: async (response) => {
+
         if (!response.data) {
           result.message = CREATE_ARM_ERROR;
+          console.log(response);
           return;
         }
-        await get().getClassArms()
+        await get().getClassArms();
 
         result.success = true;
         result.message = response.message ?? "Class arm added";
-
       },
       onError: (error) => {
         const { message, errors } = resolveError(error, CREATE_ARM_ERROR);
@@ -296,6 +348,58 @@ export const useClassStore = create<ClassState & ClassActions>((set, get) => ({
       showToast: true,
     });
 
+    return result;
+  },
+
+  updateClassArm: async (id, payload, classLevelId) => {
+    const result: RequestResponse<IClassArm> = {
+      success: false,
+      message: UPDATE_ARM_ERROR,
+    };
+    await handleRequest<RawClassArm>({
+      request: () =>
+        api.patch(`${ENDPOINT}/${classLevelId}/arms/${id}`, payload),
+      onSuccess: async (response) => {
+        if (!response.data) {
+          result.message = UPDATE_ARM_ERROR;
+          return;
+        }
+        await get().getClassArms();
+        result.success = true;
+        result.message = response.message ?? "Class arm updated";
+        result.data = toClassArm(response.data);
+      },
+      onError: (error) => {
+        const { message, errors } = resolveError(error, UPDATE_ARM_ERROR);
+        result.message = message;
+        result.errors = errors;
+      },
+      showToast: true,
+    });
+    return result;
+  },
+
+  deleteClassArm: async (id, classLevelId) => {
+    const result: RequestResponse<null> = {
+      success: false,
+      message: DELETE_ARM_ERROR,
+    };
+    await handleRequest({
+      request: () => api.delete(`${ENDPOINT}/${classLevelId}/arms/${id}`),
+      onSuccess: (response) => {
+        set((state) => ({
+          classArms: state.classArms.filter((arm) => arm.id !== id),
+          error: null,
+        }));
+        result.success = true;
+        result.message = response.message ?? "Class arm deleted";
+      },
+      onError: (error) => {
+        const { message } = resolveError(error, DELETE_ARM_ERROR);
+        result.message = message;
+      },
+      showToast: true,
+    });
     return result;
   },
 }));

@@ -15,7 +15,7 @@ export interface ISubjectAssignmentService {
   assignSubjectToClassLevel(
     data: IClassLevelSubjectCreate,
   ): Promise<IClassLevelSubject>;
-  getAllSubjectAssignments(): Promise<IClassLevelSubject[]>;
+  getAllSubjectAssignments(schoolId: string): Promise<IClassLevelSubject[]>;
   getClassLevelSubjectsByClassLevelId(
     classLevelId: string,
   ): Promise<IClassLevelSubject[]>;
@@ -61,8 +61,8 @@ export class SubjectAssignmentService implements ISubjectAssignmentService {
     ];
 
     const [classLevels, subjects] = await Promise.all([
-      this.classLevelRepo.findByIds(classLevelIds, schoolId, ["id"]),
-      this.subjectRepo.findByIds(subjectIds, schoolId, ["id"]),
+      this.classLevelRepo.findByIds(classLevelIds, schoolId, ["id", "stage"]),
+      this.subjectRepo.findByIds(subjectIds, schoolId),
     ]);
 
     if (classLevels.length !== classLevelIds.length) {
@@ -70,6 +70,24 @@ export class SubjectAssignmentService implements ISubjectAssignmentService {
     }
     if (subjects.length !== subjectIds.length) {
       throw new ApiError(404, "One or more subjects not found");
+    }
+
+    const levelById = new Map(classLevels.map((level) => [level.id, level]));
+    const subjectById = new Map(
+      subjects.map((subject) => [subject.id, subject]),
+    );
+    const incompatibleAddition = cleanAdditions.find((allocation) => {
+      const classLevel = levelById.get(allocation.classLevelId);
+      const subject = subjectById.get(allocation.subjectId);
+      return (
+        classLevel && subject && !subject.classStage.includes(classLevel.stage)
+      );
+    });
+    if (incompatibleAddition) {
+      throw new ApiError(
+        422,
+        "Subject is not offered for the selected class stage",
+      );
     }
 
     // Run atomically using repository transaction wrapper
@@ -96,12 +114,19 @@ export class SubjectAssignmentService implements ISubjectAssignmentService {
   ): Promise<IClassLevelSubject> {
     const clean = normalize(data) as IClassLevelSubjectCreate;
     if (_.isEmpty(clean)) throw new ApiError(422, "No data provided");
+    if (!clean.schoolId) throw new ApiError(422, "School ID is required");
     const [existingSubject, existingClassLevel] = await Promise.all([
-      this.subjectRepo.getSubjectById(clean.subjectId),
-      this.classLevelRepo.getClassLevelById(clean.classLevelId),
+      this.subjectRepo.getSubjectById(clean.subjectId, clean.schoolId),
+      this.classLevelRepo.getClassLevelById(clean.classLevelId, clean.schoolId),
     ]);
     if (!existingSubject) throw new ApiError(404, "Subject not found");
     if (!existingClassLevel) throw new ApiError(404, "Class level not found");
+    if (!existingSubject.classStage.includes(existingClassLevel.stage)) {
+      throw new ApiError(
+        422,
+        "Subject is not offered for the selected class stage",
+      );
+    }
     return await this.repo.createClassLevelSubject(clean);
   }
   async getClassLevelSubjectsByClassLevelId(
@@ -114,8 +139,10 @@ export class SubjectAssignmentService implements ISubjectAssignmentService {
   ): Promise<IClassLevelSubject[]> {
     return await this.repo.getClassLevelSubjectsBySubjectId(subjectId);
   }
-  async getAllSubjectAssignments(): Promise<IClassLevelSubject[]> {
-    return await this.repo.getAllClassLevelSubjects();
+  async getAllSubjectAssignments(
+    schoolId: string,
+  ): Promise<IClassLevelSubject[]> {
+    return await this.repo.getAllClassLevelSubjects(schoolId);
   }
   async getClassLevelSubjectById(
     id: string,

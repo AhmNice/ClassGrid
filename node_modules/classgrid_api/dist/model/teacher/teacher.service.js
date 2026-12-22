@@ -11,8 +11,8 @@ export class TeacherService {
             throw new ApiError(400, "Teacher data cannot be empty");
         }
         const duplicate = await this.repo.findDuplicate(clean.schoolId, {
-            email: clean.email,
-            staffCode: clean.staffCode,
+            email: clean.email ?? undefined,
+            staffCode: clean.staffCode ?? undefined,
         });
         if (duplicate) {
             throw new ApiError(409, "A teacher with this email or staff code already exists");

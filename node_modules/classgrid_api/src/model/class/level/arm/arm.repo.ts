@@ -9,25 +9,37 @@ import {
 import { IPaginatedResult } from "@/types/pagination.js";
 
 export interface IClassArmRepo {
-  createClassArm(data: IClassArmCreate): Promise<IClassArm>;
+  createClassArm(data: IClassArmCreate, schoolId: string): Promise<IClassArm>;
   getClassArms(
     classLevelId: string,
     query: IClassArmListQuery,
   ): Promise<IPaginatedResult<IClassArm>>;
-  getClassArmById(classLevelId: string, id: string): Promise<IClassArm | null>;
+  getClassArmById(
+    classLevelId: string,
+    id: string,
+    schoolId: string,
+  ): Promise<IClassArm | null>;
   updateClassArm(
     classLevelId: string,
     id: string,
     data: IClassArmUpdate,
+    schoolId: string,
   ): Promise<IClassArm | null>;
   getAllClassArms: (
     query: IClassArmListQuery,
   ) => Promise<IPaginatedResult<IClassArmItem>>;
-  deleteClassArm(classLevelId: string, id: string): Promise<boolean>;
+  deleteClassArm(
+    classLevelId: string,
+    id: string,
+    schoolId: string,
+  ): Promise<boolean>;
 }
 export class ClassArmRepo implements IClassArmRepo {
-  async createClassArm(data: IClassArmCreate): Promise<IClassArm> {
-    return await prisma.classArm.create({ data });
+  async createClassArm(
+    data: IClassArmCreate,
+    schoolId: string,
+  ): Promise<IClassArm> {
+    return await prisma.classArm.create({ data: { ...data, schoolId } });
   }
 
   async getClassArms(
@@ -35,6 +47,7 @@ export class ClassArmRepo implements IClassArmRepo {
     query: IClassArmListQuery,
   ): Promise<IPaginatedResult<IClassArm>> {
     const where = {
+      schoolId: query.schoolId,
       classLevelId,
       ...(query.query
         ? { name: { contains: query.query, mode: "insensitive" as const } }
@@ -56,7 +69,7 @@ export class ClassArmRepo implements IClassArmRepo {
     query: IClassArmListQuery,
   ): Promise<IPaginatedResult<IClassArmItem>> {
     const where = {
-      // classLevelId,
+      classLevel: { schoolId: query.schoolId },
       ...(query.query
         ? { name: { contains: query.query, mode: "insensitive" as const } }
         : {}),
@@ -67,8 +80,11 @@ export class ClassArmRepo implements IClassArmRepo {
         where,
         select: {
           id: true,
+          schoolId: true,
           name: true,
           classLevelId: true,
+          academicTrackId: true,
+          academicTrack: { select: { name: true } },
           isActive: true,
           createdAt: true,
           updatedAt: true,
@@ -93,26 +109,36 @@ export class ClassArmRepo implements IClassArmRepo {
   async getClassArmById(
     classLevelId: string,
     id: string,
+    schoolId: string,
   ): Promise<IClassArm | null> {
-    return await prisma.classArm.findFirst({ where: { id, classLevelId } });
+    return await prisma.classArm.findFirst({
+      where: { id, classLevelId, schoolId },
+    });
   }
 
   async updateClassArm(
     classLevelId: string,
     id: string,
     data: IClassArmUpdate,
+    schoolId: string,
   ): Promise<IClassArm | null> {
     const result = await prisma.classArm.updateMany({
-      where: { id, classLevelId },
+      where: { id, classLevelId, schoolId },
       data,
     });
     if (result.count === 0) return null;
-    return await this.getClassArmById(classLevelId, id);
+    return await prisma.classArm.findFirst({
+      where: { id, classLevelId, schoolId },
+    });
   }
 
-  async deleteClassArm(classLevelId: string, id: string): Promise<boolean> {
+  async deleteClassArm(
+    classLevelId: string,
+    id: string,
+    schoolId: string,
+  ): Promise<boolean> {
     const result = await prisma.classArm.deleteMany({
-      where: { id, classLevelId },
+      where: { id, classLevelId, schoolId },
     });
     return result.count > 0;
   }

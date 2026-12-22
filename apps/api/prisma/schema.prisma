@@ -59,7 +59,7 @@ enum RoomType {
 
 enum AvailabilityStatus {
   UNAVAILABLE // hard constraint
-  PREFERRED // soft preference (used by future generator)
+  PREFERRED // soft preference used when ordering generated timetable candidates
   // Absence of a row means "AVAILABLE" (sparse storage).
 }
 
@@ -93,15 +93,19 @@ model School {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  users            User[]
-  academicSessions AcademicSession[]
-  classLevels      ClassLevel[]
-  teachers         Teacher[]
-  subjects         Subject[]
-  rooms            Room[]
-  periods          Period[]
-  periodSchedules  PeriodSchedule[]
-  timetableConfig  TimetableConfig?
+  users              User[]
+  academicSessions   AcademicSession[]
+  academicTracks     AcademicTrack[]
+  classLevels        ClassLevel[]
+  classArms          ClassArm[]
+  classLevelSubjects ClassLevelSubject[]
+  teachers           Teacher[]
+  teacherSubjects    TeacherSubject[]
+  subjects           Subject[]
+  rooms              Room[]
+  periods            Period[]
+  periodSchedules    PeriodSchedule[]
+  timetableConfig    TimetableConfig?
 }
 
 model User {
@@ -121,18 +125,40 @@ model User {
   school School @relation(fields: [schoolId], references: [id], onDelete: Restrict)
 
   // Audit back-relations (named because User is referenced several times)
-  createdTimetables   Timetable[]          @relation("TimetableCreatedBy")
-  updatedTimetables   Timetable[]          @relation("TimetableUpdatedBy")
-  publishedTimetables Timetable[]          @relation("TimetablePublishedBy")
-  createdEntries      TimetableEntry[]     @relation("EntryCreatedBy")
-  updatedEntries      TimetableEntry[]     @relation("EntryUpdatedBy")
-  createdAssignments  TeachingAssignment[] @relation("AssignmentCreatedBy")
-  updatedAssignments  TeachingAssignment[] @relation("AssignmentUpdatedBy")
+  createdTimetables           Timetable[]           @relation("TimetableCreatedBy")
+  updatedTimetables           Timetable[]           @relation("TimetableUpdatedBy")
+  publishedTimetables         Timetable[]           @relation("TimetablePublishedBy")
+  createdEntries              TimetableEntry[]      @relation("EntryCreatedBy")
+  updatedEntries              TimetableEntry[]      @relation("EntryUpdatedBy")
+  createdAssignments          TeachingAssignment[]  @relation("AssignmentCreatedBy")
+  updatedAssignments          TeachingAssignment[]  @relation("AssignmentUpdatedBy")
+  timetableGenerationRequests TimetableGeneration[] @relation("TimetableGenerationRequester")
 
   // session
   sessionTokens SessionToken[]
 
   @@index([schoolId])
+}
+
+model AcademicTrack {
+  id          String   @id @default(uuid()) @db.Uuid
+  schoolId    String   @db.Uuid
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  isDefault   Boolean  @default(false)
+  catalogueKey String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  school    School     @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  classArms ClassArm[]
+  subjects  Subject[]
+
+  @@unique([schoolId, name])
+  @@unique([id, schoolId])
+  @@unique([schoolId, catalogueKey])
+  @@index([schoolId, isActive])
 }
 
 // -----------------------------------------------------------------------------
@@ -174,8 +200,9 @@ model Term {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  session    AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
-  timetables Timetable[]
+  session     AcademicSession       @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  timetables  Timetable[]
+  generations TimetableGeneration[]
 
   @@unique([sessionId, name])
   @@index([sessionId, isCurrent])
@@ -202,6 +229,7 @@ model ClassLevel {
   subjects ClassLevelSubject[]
 
   @@unique([schoolId, name])
+  @@unique([id, schoolId])
   @@index([schoolId, rank])
 }
 
@@ -211,27 +239,36 @@ model ClassLevelSubject {
   classLevelId String @db.Uuid
   subjectId    String @db.Uuid
 
+  school     School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   classLevel ClassLevel @relation(fields: [classLevelId], references: [id], onDelete: Cascade)
   subject    Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   @@unique([classLevelId, subjectId])
+  @@index([schoolId])
   @@index([subjectId])
 }
 
 // An arm: "JSS1A". This is the thing that gets scheduled.
 model ClassArm {
-  id           String  @id @default(uuid()) @db.Uuid
-  classLevelId String  @db.Uuid
-  name         String // "A", "B", "Gold", "Science"
-  isActive     Boolean @default(true)
+  id              String  @id @default(uuid()) @db.Uuid
+  schoolId        String  @db.Uuid
+  classLevelId    String  @db.Uuid
+  academicTrackId String? @db.Uuid
+  name            String // "A", "B", "Gold", "Science"
+  isActive        Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  classLevel          ClassLevel           @relation(fields: [classLevelId], references: [id], onDelete: Restrict)
+  school              School               @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  classLevel          ClassLevel           @relation(fields: [classLevelId, schoolId], references: [id, schoolId], onDelete: Restrict)
+  academicTrack       AcademicTrack?       @relation(fields: [academicTrackId, schoolId], references: [id, schoolId], onDelete: Restrict)
   teachingAssignments TeachingAssignment[]
 
   @@unique([classLevelId, name])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+  @@index([academicTrackId])
 }
 
 // -----------------------------------------------------------------------------
@@ -269,8 +306,8 @@ model Teacher {
 model Subject {
   id         String       @id @default(uuid()) @db.Uuid
   schoolId   String       @db.Uuid
-  name       String // "Mathematics"
-  code       String? // "MTH"
+  name       String
+  code       String?
   isActive   Boolean      @default(true)
   classStage ClassStage[]
 
@@ -279,16 +316,18 @@ model Subject {
 
   defaultPeriodsPerWeek   Int?
   defaultMaxPeriodsPerDay Int?
-  defaultMaxConsecutive   Int?
-  defaultAllowConsecutive Boolean @default(false)
+  academicTrackId         String? @db.Uuid
 
   school              School               @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  academicTrack       AcademicTrack?       @relation(fields: [academicTrackId, schoolId], references: [id, schoolId], onDelete: Restrict)
   teachingAssignments TeachingAssignment[]
   teachers            TeacherSubject[]
   classLevels         ClassLevelSubject[]
 
   @@unique([schoolId, name])
   @@unique([schoolId, code])
+  @@unique([schoolId, id])
+  @@index([academicTrackId, schoolId])
 }
 
 model Room {
@@ -312,15 +351,15 @@ model Room {
 // Bell schedule. Breaks live here too (kind = BREAK) so the day renders in order,
 // but only LESSON periods may be referenced by entries / availability (app-enforced).
 model Period {
-  id                       String     @id @default(uuid()) @db.Uuid
-  schoolId                 String     @db.Uuid
-  periodScheduleScheduleId String?    @db.Uuid
-  name                     String // "Period 1", "Short Break"
-  kind                     PeriodKind @default(LESSON)
-  sequence                 Int // display/order position within the day
-  startTime                String // "08:00" (HH:mm, school-local); see review notes
-  endTime                  String // "08:40"
-  isActive                 Boolean    @default(true)
+  id               String     @id @default(uuid()) @db.Uuid
+  schoolId         String     @db.Uuid
+  periodScheduleId String?    @db.Uuid
+  name             String // "Period 1", "Short Break"
+  kind             PeriodKind @default(LESSON)
+  sequence         Int // display/order position within the day
+  startTime        String // "08:00" (HH:mm, school-local); see review notes
+  endTime          String // "08:40"
+  isActive         Boolean    @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -328,7 +367,7 @@ model Period {
   school         School                @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   entries        TimetableEntry[]
   availability   TeacherAvailability[]
-  periodSchedule PeriodSchedule?       @relation(fields: [periodScheduleScheduleId], references: [scheduleId], onDelete: Restrict)
+  periodSchedule PeriodSchedule?       @relation(fields: [periodScheduleId], references: [id], onDelete: SetNull)
 
   // Uniqueness of (schoolId, sequence) among ACTIVE rows is enforced by a partial
   // unique index in raw SQL (see header).
@@ -341,11 +380,12 @@ model TeacherSubject {
   teacherId String @db.Uuid
   subjectId String @db.Uuid
 
+  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   @@unique([teacherId, subjectId])
+  @@index([schoolId])
   @@index([subjectId])
 }
 
@@ -363,7 +403,7 @@ model TeachingAssignment {
   periodsPerWeek Int
   isActive       Boolean @default(true)
 
-  // Optional scheduling hints for the future generator (all nullable/defaulted)
+  // Optional scheduling hints consumed by timetable generation.
   maxPeriodsPerDay     Int?
   requiresDoublePeriod Boolean   @default(false)
   requiredRoomType     RoomType? // e.g. COMPUTER_LAB for Computer Studies
@@ -409,7 +449,7 @@ model TeacherAvailability {
   updatedAt DateTime @updatedAt
 
   teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-  period  Period  @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  period  Period  @relation(fields: [periodId], references: [id], onDelete: Cascade)
 
   @@unique([teacherId, dayOfWeek, periodId])
   @@index([periodId])
@@ -482,8 +522,8 @@ model TimetableEntry {
   updatedBy User?     @relation("EntryUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
   // Composite FK: (assignmentId, teacherId, classArmId) must match a real assignment row.
-  // onUpdate: Restrict => an assignment referenced by entries cannot silently change teacher/arm.
-  assignment TeachingAssignment @relation(fields: [assignmentId, teacherId, classArmId], references: [id, teacherId, classArmId], onDelete: Restrict, onUpdate: Restrict)
+  // The migration makes this FK deferrable so reassignment can update both rows atomically.
+  assignment TeachingAssignment @relation(fields: [assignmentId, teacherId, classArmId], references: [id, teacherId, classArmId], onDelete: Restrict, onUpdate: NoAction)
 
   // ---- Clash prevention (Postgres treats NULL roomId as distinct, so room-less
   //      entries never collide with each other) ----
@@ -499,7 +539,7 @@ model TimetableEntry {
 }
 
 model SessionToken {
-  id             String    @id @default(uuid())
+  id             String    @id @default(uuid()) @db.Uuid
   sessionTokenId String    @unique
   userId         String    @db.Uuid
   createdAt      DateTime  @default(now())
@@ -513,7 +553,7 @@ model SessionToken {
 }
 
 model PeriodSchedule {
-  scheduleId     String             @id @default(uuid()) @db.Uuid
+  id             String             @id @default(uuid()) @db.Uuid
   schoolId       String             @db.Uuid
   name           PeriodScheduleKind // "Weekday Schedule", "Friday Schedule"
   applicableDays DayOfWeek[]
@@ -526,9 +566,12 @@ model PeriodSchedule {
 }
 
 model TimetableGeneration {
-  id          String  @id @default(uuid()) @db.Uuid
-  sessionId   String  @db.Uuid
-  timetableId String? @unique @db.Uuid
+  id              String  @id @default(uuid()) @db.Uuid
+  sessionId       String  @db.Uuid
+  requestedTermId String? @db.Uuid
+  requestedName   String?
+  requestedById   String? @db.Uuid
+  timetableId     String? @unique @db.Uuid
 
   status      GenerationStatus @default(PENDING)
   startedAt   DateTime?
@@ -544,10 +587,13 @@ model TimetableGeneration {
 
   session AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
-  timetable Timetable? @relation(fields: [timetableId], references: [id], onDelete: SetNull)
+  requestedTerm Term?      @relation(fields: [requestedTermId], references: [id], onDelete: SetNull)
+  requestedBy   User?      @relation("TimetableGenerationRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  timetable     Timetable? @relation(fields: [timetableId], references: [id], onDelete: SetNull)
 
   @@index([sessionId, createdAt])
-  @@index([status])
+  @@index([status, createdAt])
+  @@index([requestedTermId])
 }
 
 model TimetableConfig {
@@ -555,10 +601,29 @@ model TimetableConfig {
   schoolId String @unique @db.Uuid
 
   // Teaching assignment defaults
-  defaultMaxPeriodsPerDay Int @default(2)
+  defaultMaxPeriodsPerDay         Int @default(2) // for class arm and teacher (subject-specific overrides are in TeachingAssignment)
+  defaultPeriodsPerWeek           Int @default(5)
+  defaultMaxConsecutiveBlocks     Int @default(3)
+  defaultMaxTeacherPeriodsPerWeek Int @default(25)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+}
+
+model SubjectCatalogue {
+  id             String     @id @default(uuid()) @db.Uuid
+  name           String
+  code           String?
+  stage          ClassStage
+  suggestedTrack String?    // Informational label, not a school-specific relation, General will include all academic tracks. Used for filtering when adding subjects to a school.
+  description    String?
+  isActive       Boolean    @default(true)
+
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@unique([name, stage])
+  @@index([stage, isActive])
 }

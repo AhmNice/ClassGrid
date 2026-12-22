@@ -6,6 +6,7 @@ const armParams = z.object({
 const armFields = z.object({
     name: z.string().min(1),
     isActive: z.boolean().optional(),
+    academicTrackId: z.string().uuid().nullable().optional(),
 });
 export const classArmListReqSchema = z.object({
     params: armParams.pick({ classLevelId: true }),

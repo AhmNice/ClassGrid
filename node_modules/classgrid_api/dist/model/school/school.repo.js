@@ -2,12 +2,21 @@ import { Prisma } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma.js";
 const isNotFound = (error) => error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2025";
+const DEFAULT_ACADEMIC_TRACKS = ["Science", "Arts", "Commercial"];
 class SchoolRepository {
     async createSchool(data) {
         return await prisma.school.create({
             data: {
                 ...data,
                 workingDays: data.workingDays,
+                academicTracks: {
+                    create: DEFAULT_ACADEMIC_TRACKS.map((name) => ({
+                        name,
+                        isActive: true,
+                        isDefault: true,
+                        catalogueKey: name.toLowerCase(),
+                    })),
+                },
             },
         });
     }

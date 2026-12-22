@@ -8,21 +8,25 @@ import { prisma } from "@/lib/prisma.js";
 import { fileURLToPath } from "node:url";
 
 const SCHOOL_START_MINUTES = 8 * 60;
+const BREAK_DURATION = 30;
 
 function formatTime(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60)
     .toString()
     .padStart(2, "0");
+
   const minutes = (totalMinutes % 60).toString().padStart(2, "0");
+
   return `${hours}:${minutes}`;
 }
 
 function createPeriods(
   schoolId: string,
-  scheduleId: string,
+  periodScheduleId: string,
   duration: number,
   lessonCount: number,
   breakAfterLesson: number,
+  breakDuration: number,
 ): Prisma.PeriodCreateManyInput[] {
   const slots: Prisma.PeriodCreateManyInput[] = [];
   let startMinutes = SCHOOL_START_MINUTES;
@@ -30,26 +34,28 @@ function createPeriods(
   for (let lessonNumber = 1; lessonNumber <= lessonCount; lessonNumber++) {
     slots.push({
       schoolId,
-      periodScheduleScheduleId: scheduleId,
+      periodScheduleId,
       name: `Period ${lessonNumber}`,
       kind: PeriodKind.LESSON,
       sequence: slots.length + 1,
       startTime: formatTime(startMinutes),
       endTime: formatTime(startMinutes + duration),
     });
+
     startMinutes += duration;
 
     if (lessonNumber === breakAfterLesson) {
       slots.push({
         schoolId,
-        periodScheduleScheduleId: scheduleId,
+        periodScheduleId,
         name: "Break",
         kind: PeriodKind.BREAK,
         sequence: slots.length + 1,
         startTime: formatTime(startMinutes),
-        endTime: formatTime(startMinutes + duration),
+        endTime: formatTime(startMinutes + breakDuration),
       });
-      startMinutes += duration;
+
+      startMinutes += breakDuration;
     }
   }
 
@@ -59,29 +65,38 @@ function createPeriods(
 async function ensureSchedule(
   school: { id: string; workingDays: DayOfWeek[] },
   name: PeriodScheduleKind,
-): Promise<{ scheduleId: string } | null> {
+): Promise<{ id: string } | null> {
   const applicableDays =
     name === PeriodScheduleKind.FRIDAY_SCHEDULE
-      ? [DayOfWeek.FRIDAY]
+      ? school.workingDays.filter((day) => day === DayOfWeek.FRIDAY)
       : school.workingDays.filter((day) => day !== DayOfWeek.FRIDAY);
+
+  const existing = await prisma.periodSchedule.findFirst({
+    where: {
+      schoolId: school.id,
+      name,
+    },
+    select: { id: true },
+  });
+
+  if (existing) {
+    await prisma.periodSchedule.update({
+      where: { id: existing.id },
+      data: { applicableDays },
+    });
+
+    return applicableDays.length > 0 ? existing : null;
+  }
 
   if (applicableDays.length === 0) return null;
 
-  const existing = await prisma.periodSchedule.findFirst({
-    where: { schoolId: school.id, name },
-    select: { scheduleId: true },
-  });
-  if (existing) {
-    return prisma.periodSchedule.update({
-      where: { scheduleId: existing.scheduleId },
-      data: { applicableDays },
-      select: { scheduleId: true },
-    });
-  }
-
   return prisma.periodSchedule.create({
-    data: { schoolId: school.id, name, applicableDays },
-    select: { scheduleId: true },
+    data: {
+      schoolId: school.id,
+      name,
+      applicableDays,
+    },
+    select: { id: true },
   });
 }
 
@@ -92,67 +107,75 @@ async function seedPeriodType(
   lessonCount: number,
   breakAfterLesson: number,
 ): Promise<number> {
-  const schedule = await prisma.periodSchedule.findFirst({
-    where: { schoolId: school.id, name: scheduleKind },
-    select: { scheduleId: true },
-  });
-  const ensuredSchedule =
-    schedule ?? (await ensureSchedule(school, scheduleKind));
+  // Always synchronize the schedule's applicable days.
+  const schedule = await ensureSchedule(school, scheduleKind);
 
-  if (!ensuredSchedule) return 0;
+  if (!schedule) return 0;
 
   const existingCount = await prisma.period.count({
     where: {
       schoolId: school.id,
-      periodScheduleScheduleId: ensuredSchedule.scheduleId,
+      periodScheduleId: schedule.id,
       isActive: true,
     },
   });
+
   if (existingCount > 0) {
     console.log(
       `Skipped ${scheduleKind} periods for "${school.name}": ` +
         "active periods already exist.",
     );
+
     return 0;
   }
 
+  const periods = createPeriods(
+    school.id,
+    schedule.id,
+    duration,
+    lessonCount,
+    breakAfterLesson,
+    BREAK_DURATION,
+  );
+
   try {
     await prisma.period.createMany({
-      data: createPeriods(
-        school.id,
-        ensuredSchedule.scheduleId,
-        duration,
-        lessonCount,
-        breakAfterLesson,
-      ),
+      data: periods,
     });
   } catch (error) {
-    const target =
-      error instanceof Prisma.PrismaClientKnownRequestError
-        ? error.meta?.target
-        : undefined;
+    const isPrismaError = error instanceof Prisma.PrismaClientKnownRequestError;
+
+    const target = isPrismaError ? error.meta?.target : undefined;
+
     const hasSequenceConstraint =
-      error instanceof Prisma.PrismaClientKnownRequestError &&
+      isPrismaError &&
       (error.message.includes("uq_period_active_sequence") ||
         target === "uq_period_active_sequence" ||
         (Array.isArray(target) &&
           target.includes("uq_period_active_sequence")));
 
-    if (hasSequenceConstraint && error.code === "P2002") {
+    if (isPrismaError && error.code === "P2002" && hasSequenceConstraint) {
       console.log(
         `Skipped ${scheduleKind} periods for "${school.name}": ` +
           "active period sequences already exist.",
       );
+
       return 0;
     }
+
     throw error;
   }
-  return lessonCount + 1;
+
+  return periods.length;
 }
 
 export async function seedPeriods(): Promise<void> {
   const schools = await prisma.school.findMany({
-    select: { id: true, name: true, workingDays: true },
+    select: {
+      id: true,
+      name: true,
+      workingDays: true,
+    },
   });
 
   if (schools.length === 0) {
@@ -165,16 +188,18 @@ export async function seedPeriods(): Promise<void> {
       school,
       PeriodScheduleKind.WEEKDAY_SCHEDULE,
       40,
-      5,
-      3,
+      8,
+      4,
     );
+
     const fridayCount = await seedPeriodType(
       school,
       PeriodScheduleKind.FRIDAY_SCHEDULE,
       30,
-      7,
+      8,
       4,
     );
+
     console.log(
       `Created ${weekdayCount + fridayCount} period(s) for "${school.name}" ` +
         `(weekday: ${weekdayCount}, Friday: ${fridayCount}).`,

@@ -4,6 +4,7 @@ import { validate } from "@/middleware/validation.js";
 import { periodController } from "./period.controller.js";
 import {
   createPeriodReqSchema,
+  createManyPeriodsReqSchema,
   periodIdReqSchema,
   periodListReqSchema,
   reorderPeriodsReqSchema,
@@ -16,6 +17,11 @@ periodRouter.get(
   "/",
   validate(periodListReqSchema),
   periodController.getPeriods,
+);
+periodRouter.post(
+  "/bulk",
+  validate(createManyPeriodsReqSchema),
+  periodController.createManyPeriods,
 );
 periodRouter.post(
   "/reorder",

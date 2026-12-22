@@ -1,10 +1,9 @@
-
 export type PeriodKind = "LESSON" | "BREAK";
 
 export interface IPeriod {
   id: string;
   schoolId: string;
-  periodScheduleScheduleId: string;
+  periodScheduleId: string;
   periodScheduleName: string;
   name: string;
   kind: PeriodKind;
@@ -19,7 +18,7 @@ export interface IPeriod {
 export interface IPeriodCreate {
   name: string;
   kind?: PeriodKind;
-  periodScheduleScheduleId:string;
+  periodScheduleId: string;
   sequence: number;
   startTime: string;
   endTime: string;
@@ -27,7 +26,6 @@ export interface IPeriodCreate {
 }
 
 export type IPeriodUpdate = Partial<Omit<IPeriodCreate, "schoolId">>;
-
 
 export interface IPeriodReorder {
   schoolId: string;

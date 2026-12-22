@@ -1,4 +1,3 @@
-import type { ClassTrack } from "../components/class/classTypes";
 import type { ClassStage } from "./class.interface";
 
 export interface ISubject {
@@ -10,11 +9,10 @@ export interface ISubject {
   createdAt: Date;
   updatedAt: Date;
   classStage: ClassStage[];
-  Track:ClassTrack[];
+  academicTrackId: string | null;
+  academicTrack: { id: string; name: string; isActive: boolean } | null;
   defaultPeriodsPerWeek: number | null;
   defaultMaxPeriodsPerDay: number | null;
-  defaultMaxConsecutive: number | null;
-  defaultAllowConsecutive: boolean;
 }
 
 export interface ISubjectCreate {
@@ -22,18 +20,17 @@ export interface ISubjectCreate {
   code?: string | null;
   isActive?: boolean;
   classStage: ClassStage[];
+  academicTrackId?: string | null;
   defaultPeriodsPerWeek?: number | null;
   defaultMaxPeriodsPerDay?: number | null;
-  defaultMaxConsecutive?: number | null;
-  defaultAllowConsecutive?: boolean;
 }
 
-export type ISubjectUpdate = Partial<Omit<ISubjectCreate, "schoolId"> & { id: string }> ;
+export type ISubjectUpdate = Partial<
+  Omit<ISubjectCreate, "schoolId"> & { id: string }
+>;
 
 export type ISubjectSchedulingRequirements = Pick<
   ISubjectCreate,
   | "defaultPeriodsPerWeek"
   | "defaultMaxPeriodsPerDay"
-  | "defaultMaxConsecutive"
-  | "defaultAllowConsecutive"
 >;

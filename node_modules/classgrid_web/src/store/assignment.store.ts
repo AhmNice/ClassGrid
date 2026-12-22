@@ -11,6 +11,11 @@ import type {
   getTeachingAssignmentParams,
   ITeachingAssignmentCreate,
   TeachingAssignmentSummary,
+  IBulkAssignmentCreate,
+  IBulkAssignmentResult,
+  IBulkAssignmentUpdate,
+  IBulkAssignmentUpdateResult,
+  IBulkAssignmentRemovalResult,
 } from "../interface/Teaching-assignment.interface";
 
 interface storeState {
@@ -28,6 +33,15 @@ interface storeActions {
   createTeachingAssignment: (
     data: ITeachingAssignmentCreate,
   ) => Promise<RequestResponse<TeachingAssignmentSummary>>;
+  createTeachingAssignmentsBulk: (
+    data: IBulkAssignmentCreate,
+  ) => Promise<RequestResponse<IBulkAssignmentResult>>;
+  updateTeachingAssignmentsBulk: (
+    data: IBulkAssignmentUpdate,
+  ) => Promise<RequestResponse<IBulkAssignmentUpdateResult>>;
+  removeTeachingAssignmentsBulk: (
+    assignmentIds: string[],
+  ) => Promise<RequestResponse<IBulkAssignmentRemovalResult>>;
   updateAssignment: (
     assignmentId: string,
     data: Partial<ITeachingAssignmentCreate>,
@@ -52,7 +66,10 @@ const FETCH_ERROR = "Could not load subject assignments. Try again.";
 const UPDATE_ERROR = "Could not save the subject assignments. Try again.";
 const FETCH_TEACHING_ERROR = "Could not load teaching assignments. Try again.";
 const CREATE_TEACHING_ERROR = "Could not save the assignment. Try again.";
+const BULK_TEACHING_ERROR = "Could not save the assignments. Try again.";
 const UPDATE_ASSIGNMENT_ERROR = "Could not update the assignment. Try again.";
+const BULK_REMOVE_ASSIGNMENT_ERROR =
+  "Could not remove the selected assignments. Try again.";
 
 type FieldErrors = Array<{ field: string; message: string }>;
 
@@ -153,6 +170,100 @@ export const useAssignmentStore = create<storeState & storeActions>((set) => ({
         result.errors = errors;
       },
       showToast: true,
+    });
+
+    return result;
+  },
+
+  createTeachingAssignmentsBulk: async (data) => {
+    const result: RequestResponse<IBulkAssignmentResult> = {
+      success: false,
+      message: BULK_TEACHING_ERROR,
+    };
+
+    await handleRequest<IBulkAssignmentResult>({
+      request: () => api.post(`${TEACHING_ENDPOINT}/bulk`, data),
+      onSuccess: (response) => {
+        if (!response.data) return;
+        result.success = true;
+        result.message = response.message ?? "";
+        result.data = response.data;
+      },
+      onError: (error) => {
+        const { message, errors } = resolveError(error, BULK_TEACHING_ERROR);
+        result.success = false;
+        result.message = message;
+        result.errors = errors;
+      },
+      showToast: false,
+    });
+
+    return result;
+  },
+
+  updateTeachingAssignmentsBulk: async (data) => {
+    const result: RequestResponse<IBulkAssignmentUpdateResult> = {
+      success: false,
+      message: BULK_TEACHING_ERROR,
+    };
+
+    await handleRequest<IBulkAssignmentUpdateResult>({
+      request: () => api.patch(`${TEACHING_ENDPOINT}/bulk`, data),
+      onSuccess: (response) => {
+        if (!response.data) return;
+        result.success = true;
+        result.message = response.message ?? "";
+        result.data = response.data;
+      },
+      onError: (error) => {
+        const { message, errors } = resolveError(error, BULK_TEACHING_ERROR);
+        result.success = false;
+        result.message = message;
+        result.errors = errors;
+      },
+      showToast: false,
+    });
+
+    return result;
+  },
+
+  removeTeachingAssignmentsBulk: async (assignmentIds) => {
+    const result: RequestResponse<IBulkAssignmentRemovalResult> = {
+      success: false,
+      message: BULK_REMOVE_ASSIGNMENT_ERROR,
+    };
+    set({ isLoading: true, error: null });
+
+    await handleRequest<IBulkAssignmentRemovalResult>({
+      request: () =>
+        api.delete(`${TEACHING_ENDPOINT}/bulk`, {
+          data: { assignmentIds },
+        }),
+      onSuccess: (response) => {
+        if (!response.data) {
+          set({
+            isLoading: false,
+            error: BULK_REMOVE_ASSIGNMENT_ERROR,
+          });
+          result.message = BULK_REMOVE_ASSIGNMENT_ERROR;
+          return;
+        }
+        set({ isLoading: false, error: null });
+        result.success = true;
+        result.message = response.message ?? "Assignments unassigned";
+        result.data = response.data;
+      },
+      onError: (error) => {
+        const { message, errors } = resolveError(
+          error,
+          BULK_REMOVE_ASSIGNMENT_ERROR,
+        );
+        set({ error: message, isLoading: false });
+        result.success = false;
+        result.message = message;
+        result.errors = errors;
+      },
+      showToast: false,
     });
 
     return result;

@@ -119,8 +119,30 @@ const COLUMNS: {
 
 const TEMPLATE_ROWS = [
   COLUMNS.map((c) => c.label),
-  ["Mr", "Chinedu", "Okafor", "chinedu.okafor@school.com", "08030000000", "TCH-001", "6", "30", "3", "Yes"],
-  ["Mrs", "Amina", "Bello", "amina.bello@school.com", "08030000001", "TCH-002", "", "", "", "Yes"],
+  [
+    "Mr",
+    "Chinedu",
+    "Okafor",
+    "chinedu.okafor@school.com",
+    "08030000000",
+    "TCH-001",
+    "6",
+    "30",
+    "3",
+    "Yes",
+  ],
+  [
+    "Mrs",
+    "Amina",
+    "Bello",
+    "amina.bello@school.com",
+    "08030000001",
+    "TCH-002",
+    "",
+    "",
+    "",
+    "Yes",
+  ],
 ];
 
 const MAX_ROWS = 500;
@@ -132,14 +154,18 @@ const normalizeHeading = (heading: string) =>
 /* ----------------------------- reading the file --------------------------- */
 
 /** Turns the rows of the file into checked rows, or explains what's wrong. */
-const buildRows = (grid: string[][]): { rows: ImportRow[] } | { error: string } => {
+const buildRows = (
+  grid: string[][],
+): { rows: ImportRow[] } | { error: string } => {
   const [heading, ...data] = grid;
   if (!heading) return { error: "The file is empty." };
 
   // Which column of the file holds which field.
   const position = new Map<ColumnKey, number>();
   heading.forEach((text, index) => {
-    const column = COLUMNS.find((c) => c.aliases.includes(normalizeHeading(text)));
+    const column = COLUMNS.find((c) =>
+      c.aliases.includes(normalizeHeading(text)),
+    );
     if (column && !position.has(column.key)) position.set(column.key, index);
   });
 
@@ -147,7 +173,9 @@ const buildRows = (grid: string[][]): { rows: ImportRow[] } | { error: string } 
     (c) => c.label,
   );
   if (missing.length > 0) {
-    return { error: `The file is missing these columns: ${missing.join(", ")}.` };
+    return {
+      error: `The file is missing these columns: ${missing.join(", ")}.`,
+    };
   }
   if (data.length === 0) {
     return { error: "The file has headings but no teachers in it." };
@@ -221,13 +249,13 @@ const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 const SECONDARY_BUTTON = cx(
-  "inline-flex cursor-pointer items-center justify-center gap-space-xs rounded-sm border border-outline-variant px-space-lg py-space-sm text-sm font-medium text-on-surface",
+  "inline-flex cursor-pointer items-center justify-center gap-space-xs rounded-control border border-border-strong px-space-lg py-space-sm text-sm font-medium text-on-surface",
   "transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
   FOCUS_RING,
 );
 
 const PRIMARY_BUTTON = cx(
-  "inline-flex cursor-pointer items-center justify-center gap-space-xs rounded-sm bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary",
+  "inline-flex cursor-pointer items-center justify-center gap-space-xs rounded-control bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary",
   "transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
   FOCUS_RING,
 );
@@ -240,10 +268,15 @@ const plural = (count: number, word: string) =>
 
 /* ---------------------------------- modal --------------------------------- */
 
-const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) => {
+const ImportTeachersModal = ({
+  onClose,
+  onImport,
+}: ImportTeachersModalProps) => {
   const uid = useId();
   const titleId = `${uid}-title`;
+  const descId = `${uid}-description`;
   const fileId = `${uid}-file`;
+  const onlyProblemsId = `${uid}-only-problems`;
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -286,6 +319,7 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
   // Escape closes; Tab stays inside the dialog.
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
+      e.stopPropagation();
       close();
       return;
     }
@@ -293,9 +327,9 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
 
     const focusable = Array.from(
       dialogRef.current?.querySelectorAll<HTMLElement>(
-        "button:not([disabled]), input:not([disabled])",
+        'button:not([disabled]), input:not([disabled]), [tabindex="0"]',
       ) ?? [],
-    );
+    ).filter((el) => el.offsetParent !== null);
     if (focusable.length === 0) return;
 
     const first = focusable[0];
@@ -381,16 +415,33 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
 
   const visibleRows = onlyProblems ? rows.filter((row) => !row.teacher) : rows;
 
+  const title =
+    step === "upload"
+      ? "Import teachers"
+      : step === "done"
+        ? "Import complete"
+        : "Review import";
+
   const subtitle =
     step === "upload"
       ? "Add many teachers at once from a spreadsheet."
       : step === "done"
-        ? "Import finished."
+        ? "Here is what happened to each row."
         : fileName;
+
+  // One short sentence announced when the step changes.
+  const announcement =
+    step === "review"
+      ? `${plural(rows.length, "row")} read. ${ready.length} ready, ${problems} with problems.`
+      : step === "importing"
+        ? "Importing teachers."
+        : step === "done"
+          ? `${plural(created, "teacher")} imported.`
+          : "";
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-md sm:p-space-lg"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -400,11 +451,12 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={descId}
         onKeyDown={handleKeyDown}
-        className="flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-surface shadow-xl"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-overlay border border-border bg-surface shadow-modal"
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-space-md border-b border-outline-variant/30 p-space-lg">
+        <div className="flex items-start justify-between gap-space-md border-b border-border px-space-xl py-space-lg">
           <div className="min-w-0">
             <h2
               id={titleId}
@@ -412,9 +464,12 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
               tabIndex={-1}
               className="font-heading text-lg font-semibold text-on-surface outline-none"
             >
-              Import teachers
+              {title}
             </h2>
-            <p className="mt-space-xs truncate text-sm text-on-surface-variant">
+            <p
+              id={descId}
+              className="mt-space-xs truncate text-sm text-on-surface-variant"
+            >
               {subtitle}
             </p>
           </div>
@@ -424,7 +479,7 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
             disabled={isImporting}
             aria-label="Close"
             className={cx(
-              "grid h-8 w-8 shrink-0 place-items-center rounded-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface disabled:opacity-60 motion-reduce:transition-none",
+              "grid h-8 w-8 shrink-0 place-items-center rounded-control text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
               FOCUS_RING,
             )}
           >
@@ -432,17 +487,26 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
           </button>
         </div>
 
+        {/* Announces the result of each step without reading the whole table */}
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
+
         {/* Body */}
-        <div className="min-h-0 flex-1 overflow-y-auto p-space-lg" aria-live="polite">
+        <div className="scrollable-container min-h-0 flex-1 px-space-xl py-space-lg">
           {/* ----- Step 1: choose a file ----- */}
           {step === "upload" && (
             <div className="space-y-space-lg">
               {fileError && (
                 <p
                   role="alert"
-                  className="flex items-start gap-space-sm rounded-sm bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
+                  className="flex items-start gap-space-sm rounded-control border border-error/40 bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
                 >
-                  <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                  <AlertTriangle
+                    size={16}
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0"
+                  />
                   {fileError}
                 </p>
               )}
@@ -453,18 +517,25 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
                   e.preventDefault();
                   setDragging(true);
                 }}
-                onDragLeave={() => setDragging(false)}
+                onDragLeave={(e) => {
+                  // Ignore leaving onto a child; only clear when leaving the zone.
+                  if (
+                    !e.currentTarget.contains(e.relatedTarget as Node | null)
+                  ) {
+                    setDragging(false);
+                  }
+                }}
                 onDrop={(e) => {
                   e.preventDefault();
                   setDragging(false);
-                  handleFile(e.dataTransfer.files[0]);
+                  void handleFile(e.dataTransfer.files[0]);
                 }}
                 className={cx(
-                  "flex cursor-pointer flex-col items-center gap-space-sm rounded-sm border-2 border-dashed p-space-xl text-center transition-colors motion-reduce:transition-none",
-                  "focus-within:ring-2 focus-within:ring-ring",
+                  "flex cursor-pointer flex-col items-center gap-space-sm rounded-card border-2 border-dashed p-space-xl text-center transition-colors motion-reduce:transition-none",
+                  "has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-surface",
                   dragging
-                    ? "border-primary bg-primary-container/40"
-                    : "border-outline-variant hover:bg-surface-container-low",
+                    ? "border-primary bg-primary-soft"
+                    : "border-border-strong hover:bg-surface-container-low",
                 )}
               >
                 <input
@@ -473,7 +544,7 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
                   accept=".csv,text/csv"
                   className="sr-only"
                   onChange={(e) => {
-                    handleFile(e.target.files?.[0]);
+                    void handleFile(e.target.files?.[0]);
                     // Lets the same file be chosen again after a fix.
                     e.target.value = "";
                   }}
@@ -483,14 +554,16 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
                 </span>
                 <span className="text-sm text-on-surface">
                   Drop a CSV file here, or{" "}
-                  <span className="font-medium text-primary underline">browse</span>
+                  <span className="font-medium text-primary underline underline-offset-2">
+                    browse
+                  </span>
                 </span>
                 <span className="text-xs text-on-surface-variant">
                   CSV only, up to 1 MB and {MAX_ROWS} teachers
                 </span>
               </label>
 
-              <div className="space-y-space-sm rounded-sm bg-surface-container p-space-md">
+              <div className="space-y-space-sm rounded-card bg-surface-container p-space-md">
                 <div className="flex flex-wrap items-center justify-between gap-space-sm">
                   <p className="flex items-center gap-space-sm text-sm font-medium text-on-surface">
                     <FileSpreadsheet size={16} aria-hidden="true" />
@@ -498,7 +571,9 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
                   </p>
                   <button
                     type="button"
-                    onClick={() => downloadCsv("teachers-template.csv", TEMPLATE_ROWS)}
+                    onClick={() =>
+                      downloadCsv("teachers-template.csv", TEMPLATE_ROWS)
+                    }
                     className={SECONDARY_BUTTON}
                   >
                     <Download size={16} aria-hidden="true" />
@@ -507,12 +582,17 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
                 </div>
                 <p className="text-sm text-on-surface-variant">
                   <span className="font-medium text-on-surface">Required:</span>{" "}
-                  {COLUMNS.filter((c) => c.required).map((c) => c.label).join(", ")}.
+                  {COLUMNS.filter((c) => c.required)
+                    .map((c) => c.label)
+                    .join(", ")}
+                  .
                 </p>
                 <p className="text-sm text-on-surface-variant">
                   <span className="font-medium text-on-surface">Optional:</span>{" "}
-                  {COLUMNS.filter((c) => !c.required).map((c) => c.label).join(", ")}.
-                  Leave a limit empty for no limit. Active is Yes or No, and
+                  {COLUMNS.filter((c) => !c.required)
+                    .map((c) => c.label)
+                    .join(", ")}
+                  . Leave a limit empty for no limit. Active is Yes or No, and
                   defaults to Yes.
                 </p>
               </div>
@@ -525,33 +605,46 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
               {importError && (
                 <p
                   role="alert"
-                  className="flex items-start gap-space-sm rounded-sm bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
+                  className="flex items-start gap-space-sm rounded-control border border-error/40 bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
                 >
-                  <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                  <AlertTriangle
+                    size={16}
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0"
+                  />
                   {importError}
                 </p>
               )}
 
               <div className="flex flex-wrap items-center gap-space-sm">
-                <span className="rounded-full bg-surface-container px-space-sm py-space-xs text-xs font-medium text-on-surface">
+                <span className="num rounded-full bg-surface-container px-space-sm py-space-xs text-xs font-medium text-on-surface">
                   {plural(rows.length, "row")}
                 </span>
-                <span className="rounded-full bg-success-container px-space-sm py-space-xs text-xs font-medium text-on-success-container">
+                <span className="num inline-flex items-center gap-space-xs rounded-full bg-success-container px-space-sm py-space-xs text-xs font-medium text-on-success-container">
+                  <CircleCheck size={12} aria-hidden="true" />
                   {ready.length} ready
                 </span>
                 {problems > 0 && (
-                  <span className="rounded-full bg-error-container px-space-sm py-space-xs text-xs font-medium text-on-error-container">
+                  <span className="num inline-flex items-center gap-space-xs rounded-full bg-error-container px-space-sm py-space-xs text-xs font-medium text-on-error-container">
+                    <AlertTriangle size={12} aria-hidden="true" />
                     {plural(problems, "row")} with problems
                   </span>
                 )}
 
                 {problems > 0 && (
-                  <label className="ml-auto flex cursor-pointer items-center gap-space-sm text-sm text-on-surface">
+                  <label
+                    htmlFor={onlyProblemsId}
+                    className="ml-auto flex cursor-pointer items-center gap-space-sm text-sm text-on-surface"
+                  >
                     <input
+                      id={onlyProblemsId}
                       type="checkbox"
                       checked={onlyProblems}
                       onChange={(e) => setOnlyProblems(e.target.checked)}
-                      className="h-4 w-4 accent-primary"
+                      className={cx(
+                        "h-4 w-4 rounded-sm accent-primary",
+                        FOCUS_RING,
+                      )}
                     />
                     Show only rows with problems
                   </label>
@@ -566,21 +659,50 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
                 </p>
               )}
 
-              <div className="max-h-80 overflow-auto rounded-sm border border-outline-variant/40">
+              {/* Focusable so keyboard users can scroll a long table */}
+              <div
+                role="region"
+                aria-label="Teachers found in the file"
+                tabIndex={0}
+                className={cx(
+                  "custom-scrollbar max-h-80 overflow-auto rounded-card border border-border",
+                  FOCUS_RING,
+                )}
+              >
                 <table className="w-full min-w-xl border-collapse">
-                  <caption className="sr-only">Teachers found in the file</caption>
+                  <caption className="sr-only">
+                    Teachers found in the file
+                  </caption>
                   <thead className="sticky top-0 bg-surface-container text-on-surface-variant">
                     <tr>
-                      <th scope="col" className={TH}>Row</th>
-                      <th scope="col" className={TH}>Teacher</th>
-                      <th scope="col" className={TH}>Staff code</th>
-                      <th scope="col" className={TH}>Result</th>
+                      <th scope="col" className={TH}>
+                        Row
+                      </th>
+                      <th scope="col" className={TH}>
+                        Teacher
+                      </th>
+                      <th scope="col" className={TH}>
+                        Staff code
+                      </th>
+                      <th scope="col" className={TH}>
+                        Result
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-outline-variant/40">
+                  <tbody className="divide-y divide-border-subtle">
                     {visibleRows.map((row) => (
-                      <tr key={row.line} className={row.teacher ? undefined : "bg-error-container/30"}>
-                        <td className={`${TD} font-mono text-xs text-on-surface-variant`}>
+                      <tr
+                        key={row.line}
+                        className={
+                          row.teacher ? undefined : "bg-error-container/30"
+                        }
+                      >
+                        <td
+                          className={cx(
+                            TD,
+                            "num font-mono text-xs text-on-surface-variant",
+                          )}
+                        >
                           {row.line}
                         </td>
                         <td className={TD}>
@@ -591,7 +713,12 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
                             {row.email || "No email"}
                           </p>
                         </td>
-                        <td className={`${TD} font-mono text-xs text-on-surface`}>
+                        <td
+                          className={cx(
+                            TD,
+                            "font-mono text-xs text-on-surface",
+                          )}
+                        >
                           {row.staffCode || "—"}
                         </td>
                         <td className={TD}>
@@ -601,11 +728,17 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
                               Ready
                             </span>
                           ) : (
-                            <ul className="space-y-space-xs text-xs text-error">
-                              {row.errors.map((message) => (
-                                <li key={message}>{message}</li>
-                              ))}
-                            </ul>
+                            <div className="text-xs text-error">
+                              <p className="mb-space-xs flex items-center gap-space-xs font-medium">
+                                <AlertTriangle size={14} aria-hidden="true" />
+                                Problem
+                              </p>
+                              <ul className="space-y-space-xs">
+                                {row.errors.map((message, i) => (
+                                  <li key={`${i}-${message}`}>{message}</li>
+                                ))}
+                              </ul>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -624,11 +757,14 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
                   <CircleCheck size={24} aria-hidden="true" />
                 </span>
                 <p className="font-heading text-lg font-semibold text-on-surface">
-                  {created === 1 ? "1 teacher imported" : `${created} teachers imported`}
+                  {created === 1
+                    ? "1 teacher imported"
+                    : `${created} teachers imported`}
                 </p>
                 {(problems > 0 || failedRows.length > 0) && (
                   <p className="text-sm text-on-surface-variant">
-                    {problems > 0 && `${plural(problems, "row")} skipped because of problems in the file. `}
+                    {problems > 0 &&
+                      `${plural(problems, "row")} skipped because of problems in the file. `}
                     {failedRows.length > 0 &&
                       `${plural(failedRows.length, "row")} couldn’t be saved.`}
                   </p>
@@ -636,18 +772,26 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
               </div>
 
               {failedRows.length > 0 && (
-                <div className="rounded-sm border border-outline-variant/40">
-                  <p className="border-b border-outline-variant/40 bg-surface-container px-space-md py-space-sm text-sm font-medium text-on-surface">
+                <div className="rounded-card border border-border">
+                  <p className="border-b border-border bg-surface-container px-space-md py-space-sm text-sm font-medium text-on-surface">
                     Not saved
                   </p>
-                  <ul className="max-h-48 divide-y divide-outline-variant/40 overflow-auto">
-                    {failedRows.map((row) => (
-                      <li key={`${row.line}-${row.message}`} className="px-space-md py-space-sm text-sm">
-                        <span className="font-mono text-xs text-on-surface-variant">
+                  <ul className="custom-scrollbar max-h-48 divide-y divide-border-subtle overflow-auto">
+                    {failedRows.map((row, i) => (
+                      <li
+                        key={`${row.line}-${i}`}
+                        className="px-space-md py-space-sm text-sm"
+                      >
+                        <span className="num font-mono text-xs text-on-surface-variant">
                           Row {row.line}
                         </span>{" "}
-                        <span className="font-medium text-on-surface">{row.name}</span>
-                        <p className="text-xs text-error">{row.message}</p>
+                        <span className="font-medium text-on-surface">
+                          {row.name}
+                        </span>
+                        <p className="flex items-center gap-space-xs text-xs text-error">
+                          <AlertTriangle size={12} aria-hidden="true" />
+                          {row.message}
+                        </p>
                       </li>
                     ))}
                   </ul>
@@ -658,7 +802,7 @@ const ImportTeachersModal = ({ onClose, onImport }: ImportTeachersModalProps) =>
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-end gap-space-sm border-t border-outline-variant/30 p-space-lg">
+        <div className="flex flex-wrap items-center justify-end gap-space-sm border-t border-border px-space-xl py-space-md">
           {step === "upload" && (
             <button type="button" onClick={close} className={SECONDARY_BUTTON}>
               Cancel

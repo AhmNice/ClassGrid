@@ -13,7 +13,10 @@ export interface IClassLevelRepo {
     schoolId: string,
     query: IClassLevelListQuery,
   ): Promise<IPaginatedResult<IClassLevel>>;
-  getClassLevelById(id: string): Promise<IClassLevel | null>;
+  getClassLevelById(
+    id: string,
+    schoolId?: string,
+  ): Promise<IClassLevel | null>;
   updateClassLevel(
     id: string,
     data: IClassLevelUpdate,
@@ -21,7 +24,7 @@ export interface IClassLevelRepo {
   deleteClassLevel(id: string): Promise<boolean>;
   findByIds(
     ids: string[],
-    schoolId:string,
+    schoolId: string,
     returnFields: (keyof IClassLevel)[],
   ): Promise<IClassLevel[]>;
 }
@@ -53,8 +56,13 @@ export class ClassLevelRepo implements IClassLevelRepo {
     ]);
     return { items, total };
   }
-  async getClassLevelById(id: string): Promise<IClassLevel | null> {
-    return await prisma.classLevel.findUnique({ where: { id } });
+  async getClassLevelById(
+    id: string,
+    schoolId?: string,
+  ): Promise<IClassLevel | null> {
+    return await prisma.classLevel.findFirst({
+      where: { id, ...(schoolId ? { schoolId } : {}) },
+    });
   }
   async updateClassLevel(
     id: string,
@@ -69,7 +77,7 @@ export class ClassLevelRepo implements IClassLevelRepo {
   }
   async findByIds(
     ids: string[],
-    schoolId:string,
+    schoolId: string,
     returnFields: (keyof IClassLevel)[] = ["id"],
   ): Promise<IClassLevel[]> {
     return await prisma.classLevel.findMany({

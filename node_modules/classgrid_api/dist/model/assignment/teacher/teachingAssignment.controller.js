@@ -2,6 +2,28 @@ import { asyncHandler } from "@/lib/asyncHandler.js";
 import { ApiResponse } from "@/utils/api-response.js";
 import { teachingAssignmentService } from "./teachingAssignment.container.js";
 class TeachingAssignmentController {
+    bulkUnassign = asyncHandler(async (req, res) => {
+        const result = await teachingAssignmentService.bulkUnassignTeachingAssignments(req.body, String(req.user?.schoolId));
+        const message = result.failed.length === 0
+            ? `${result.unassigned.length} teaching assignment${result.unassigned.length === 1 ? "" : "s"} unassigned`
+            : `${result.unassigned.length} unassigned, ${result.failed.length} could not be removed`;
+        res.status(200).json(new ApiResponse(200, result, message));
+    });
+    bulkUpdate = asyncHandler(async (req, res) => {
+        const result = await teachingAssignmentService.bulkUpdateTeachingAssignments(req.body, String(req.user?.schoolId));
+        const message = result.failed.length === 0
+            ? `${result.updated.length} teaching assignments updated`
+            : `${result.updated.length} updated, ${result.failed.length} could not be saved`;
+        res.status(200).json(new ApiResponse(200, result, message));
+    });
+    bulkCreate = asyncHandler(async (req, res) => {
+        const result = await teachingAssignmentService.bulkCreateTeachingAssignments(req.body, String(req.user?.schoolId));
+        const status = result.created.length > 0 ? 201 : 200;
+        const message = result.failed.length === 0
+            ? `${result.created.length} teaching assignments created`
+            : `${result.created.length} created, ${result.failed.length} could not be saved`;
+        res.status(status).json(new ApiResponse(status, result, message));
+    });
     create = asyncHandler(async (req, res) => {
         const assignment = await teachingAssignmentService.createTeachingAssignment(req.body, String(req.user?.schoolId));
         res

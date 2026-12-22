@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/prisma.js";
 export class ClassArmRepo {
-    async createClassArm(data) {
-        return await prisma.classArm.create({ data });
+    async createClassArm(data, schoolId) {
+        return await prisma.classArm.create({ data: { ...data, schoolId } });
     }
     async getClassArms(classLevelId, query) {
         const where = {
+            schoolId: query.schoolId,
             classLevelId,
             ...(query.query
                 ? { name: { contains: query.query, mode: "insensitive" } }
@@ -24,7 +25,7 @@ export class ClassArmRepo {
     }
     async getAllClassArms(query) {
         const where = {
-            // classLevelId,
+            classLevel: { schoolId: query.schoolId },
             ...(query.query
                 ? { name: { contains: query.query, mode: "insensitive" } }
                 : {}),
@@ -35,8 +36,11 @@ export class ClassArmRepo {
                 where,
                 select: {
                     id: true,
+                    schoolId: true,
                     name: true,
                     classLevelId: true,
+                    academicTrackId: true,
+                    academicTrack: { select: { name: true } },
                     isActive: true,
                     createdAt: true,
                     updatedAt: true,
@@ -57,21 +61,25 @@ export class ClassArmRepo {
         ]);
         return { items, total };
     }
-    async getClassArmById(classLevelId, id) {
-        return await prisma.classArm.findFirst({ where: { id, classLevelId } });
+    async getClassArmById(classLevelId, id, schoolId) {
+        return await prisma.classArm.findFirst({
+            where: { id, classLevelId, schoolId },
+        });
     }
-    async updateClassArm(classLevelId, id, data) {
+    async updateClassArm(classLevelId, id, data, schoolId) {
         const result = await prisma.classArm.updateMany({
-            where: { id, classLevelId },
+            where: { id, classLevelId, schoolId },
             data,
         });
         if (result.count === 0)
             return null;
-        return await this.getClassArmById(classLevelId, id);
+        return await prisma.classArm.findFirst({
+            where: { id, classLevelId, schoolId },
+        });
     }
-    async deleteClassArm(classLevelId, id) {
+    async deleteClassArm(classLevelId, id, schoolId) {
         const result = await prisma.classArm.deleteMany({
-            where: { id, classLevelId },
+            where: { id, classLevelId, schoolId },
         });
         return result.count > 0;
     }

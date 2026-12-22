@@ -1,68 +1,85 @@
 @import "@fontsource-variable/geist";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/geist-mono";
 
 @import "tailwindcss";
 
+/* Class-based dark mode: <html class="dark"> makes dark: utilities work */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ========================================
    ClassGrid — Light Theme (Default)
+
+   Direction: precise and calm, in the spirit of Vercel, Linear and Stripe.
+   Cool ink neutrals, one navy-to-cobalt brand family, and a categorical
+   "subject tone" palette so the timetable grid can be read at a glance.
 ======================================== */
 
 :root {
+  --wave: 7;
   color-scheme: light;
 
   /* Typography */
-  --font-heading: "Geist Variable", sans-serif;
-  --font-body: "Geist Variable", sans-serif;
+  --font-heading: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "Geist Mono Variable", ui-monospace, monospace;
+  --heading-tracking: -0.02em;
+  --body-tracking: -0.006em;
+  --text-size-caption: 0.6875rem;
+  --text-size-label: 0.75rem;
+  --text-size-body: 0.875rem;
+  --text-size-title: 1.125rem;
 
-  /* Brand */
-  --color-primary: #173b6c;
-  --color-primary-hover: #102d53;
-  --color-primary-accent: #2457a7;
-  --color-primary-container: #dbeafe;
+  /* Brand: ink navy for identity, cobalt for action */
+  --color-primary: #19345f;
+  --color-primary-hover: #12284a;
+  --color-primary-accent: #315fce;
+  --color-primary-container: #e8efff;
+  --color-primary-soft: color-mix(in srgb, var(--color-primary) 8%, transparent);
   --color-on-primary: #ffffff;
-  --color-on-primary-container: #102d53;
+  --color-on-primary-container: #142c52;
 
   /* App backgrounds */
-  --color-background: #f8fafc;
-  --color-on-background: #0f172a;
+  --color-background: #f7f8fa;
+  --color-on-background: #111827;
 
   /* Surfaces */
   --color-surface: #ffffff;
-  --color-on-surface: #0f172a;
-  --color-surface-variant: #e2e8f0;
-  --color-on-surface-variant: #475569;
+  --color-on-surface: #111827;
+  --color-surface-variant: #e9edf2;
+  --color-on-surface-variant: #4b586b;
 
   /* Surface containers */
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f8fafc;
-  --color-surface-container: #f1f5f9;
-  --color-surface-container-high: #e2e8f0;
-  --color-surface-container-highest: #cbd5e1;
+  --color-surface-container-low: #fafbfc;
+  --color-surface-container: #f1f3f6;
+  --color-surface-container-high: #e8ebf0;
+  --color-surface-container-highest: #d9dfe7;
 
   /* Inverse surfaces */
-  --color-inverse-surface: #0f172a;
-  --color-inverse-on-surface: #f8fafc;
-  --color-surface-tint: #2457a7;
+  --color-inverse-surface: #111827;
+  --color-inverse-on-surface: #f7f8fa;
+  --color-surface-tint: #315fce;
 
   /* Secondary */
-  --color-secondary: #475569;
-  --color-secondary-container: #e2e8f0;
+  --color-secondary: #4b586b;
+  --color-secondary-container: #e9edf2;
   --color-on-secondary: #ffffff;
-  --color-on-secondary-container: #0f172a;
+  --color-on-secondary-container: #111827;
 
   /* Text */
   --text-primary: var(--color-on-surface);
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-secondary: #4b586b;
+  --text-muted: #697586;
+  --text-tertiary: #8993a2;
   --text-inverse: #ffffff;
 
-
   /* Borders and focus */
-  --color-outline: #64748b;
-  --color-outline-variant: #cbd5e1;
-  --border-color: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --focus-ring: #2457a7;
+  --color-outline: #68778a;
+  --color-outline-variant: #d9dfe7;
+  --border-color: #e5e9ef;
+  --border-strong: #cbd3de;
+  --border-subtle: #eff1f4;
+  --focus-ring: #315fce;
 
   /* Component aliases */
   --app-bg: var(--color-background);
@@ -71,15 +88,15 @@
   --section-bg: var(--color-surface-container);
 
   /* Sidebar */
-  --sidebar-bg: #173b6c;
-  --sidebar-text: #e2e8f0;
-  --sidebar-hover-bg: #1d4a85;
-  --sidebar-active-bg: #2457a7;
+  --sidebar-bg: #0c1f40;
+  --sidebar-text: #c5d0e6;
+  --sidebar-hover-bg: rgb(255 255 255 / 7%);
+  --sidebar-active-bg: rgb(255 255 255 / 13%);
   --sidebar-active-text: #ffffff;
 
   /* Buttons */
-  --primary-btn-bg: #2457a7;
-  --primary-btn-hover-bg: #1d4a85;
+  --primary-btn-bg: #315fce;
+  --primary-btn-hover-bg: #254fae;
   --primary-btn-text: #ffffff;
 
   --secondary-btn-bg: var(--color-surface);
@@ -87,102 +104,136 @@
   --secondary-btn-text: var(--color-on-surface);
 
   /* Status */
-  --color-success: #15803d;
-  --color-success-container: #dcfce7;
-  --color-on-success-container: #14532d;
+  --color-success: #0f7a4a;
+  --color-success-container: #dcf5e7;
+  --color-on-success-container: #0b4d2f;
 
-  --color-warning: #92400e;
-  --color-warning-container: #fef3c7;
-  --color-on-warning-container: #78350f;
+  --color-warning: #8a4b08;
+  --color-warning-container: #fdf0d2;
+  --color-on-warning-container: #6b3a06;
 
-  --color-error: #b91c1c;
-  --color-error-container: #fee2e2;
-  --color-on-error-container: #7f1d1d;
+  --color-error: #b42318;
+  --color-error-container: #fde8e6;
+  --color-on-error-container: #7a1a12;
 
-  --color-info: #0369a1;
-  --color-info-container: #e0f2fe;
-  --color-on-info-container: #0c4a6e;
+  --color-info: #0e6e94;
+  --color-info-container: #dff3fa;
+  --color-on-info-container: #0a4a63;
 
   /* Timetable */
   --timetable-bg: var(--color-surface);
-  --timetable-header-bg: var(--color-surface-container);
+  --timetable-header-bg: var(--color-surface-container-low);
   --timetable-cell-bg: var(--color-surface);
   --timetable-cell-hover-bg: var(--color-primary-container);
   --timetable-grid-border: var(--border-color);
+  --timetable-break-bg: var(--color-surface-container);
+  --timetable-now: var(--color-primary-accent);
   --timetable-conflict-bg: var(--color-error-container);
   --timetable-conflict-text: var(--color-error);
 
+  /* Subject tones: bar is the saturated edge, fg is the readable text.
+     The tinted background is derived from the bar (see [data-tone] below). */
+  --tone-mix: 11%;
+  --subject-1-bar: #3b6cf0;
+  --subject-1-fg: #1b3a8a;
+  --subject-2-bar: #14a38b;
+  --subject-2-fg: #0b5a4f;
+  --subject-3-bar: #e09a1a;
+  --subject-3-fg: #7a4607;
+  --subject-4-bar: #e0457a;
+  --subject-4-fg: #8f1d3c;
+  --subject-5-bar: #7c5cf0;
+  --subject-5-fg: #46309b;
+  --subject-6-bar: #3aa648;
+  --subject-6-fg: #1d5a26;
+  --subject-7-bar: #ec7430;
+  --subject-7-fg: #8a3a0b;
+  --subject-8-bar: #6b7f9c;
+  --subject-8-fg: #2b3a52;
+
   /* Inputs */
   --input-bg: var(--color-surface);
-  --input-border: var(--border-strong);
+  --input-border: #a3b0c2;
+
+  /* Elevation: layered, low-opacity, tinted with the ink colour */
+  --elev-xs: 0 1px 2px rgb(10 22 40 / 5%);
+  --elev-card: 0 1px 2px rgb(10 22 40 / 4%), 0 1px 1px rgb(10 22 40 / 3%);
+  --elev-popover:
+          0 8px 24px -6px rgb(10 22 40 / 14%), 0 2px 6px rgb(10 22 40 / 6%);
+  --elev-modal:
+          0 24px 56px -12px rgb(10 22 40 / 26%), 0 4px 12px rgb(10 22 40 / 8%);
+
+  /* Shape and motion */
+  --card-radius: 0.75rem;
+  --control-radius: 0.5rem;
+  --overlay-radius: 0.875rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
 
   /* Miscellaneous */
-  --overlay-bg: rgb(15 23 42 / 50%);
-  --card-radius: 0.75rem;
+  --overlay-bg: rgb(10 22 40 / 48%);
 }
 
 /* ========================================
    ClassGrid — Dark Theme
    Activate with class="dark" on <html>
 ======================================== */
-#nprogress .bar{
-  background: var(--color-primary) !important;
-  height: 3px !important;
-}
-#nprogress .peg {
-  box-shadow: 0 0 10px var(--color-primary), 0 0 5px var(--color-primary) !important;
-}
+
 .dark {
   color-scheme: dark;
 
   /* Brand */
-  --color-primary: #a8c7fa;
-  --color-primary-hover: #c2d8ff;
-  --color-primary-accent: #8ab4f8;
-  --color-primary-container: #244a78;
-  --color-on-primary: #102d53;
-  --color-on-primary-container: #dbeafe;
+  --color-primary: #9db8ff;
+  --color-primary-hover: #bccdff;
+  --color-primary-accent: #7ea2fa;
+  --color-primary-container: #1b2f5e;
+  --color-primary-soft: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  --color-on-primary: #0b1733;
+  --color-on-primary-container: #dbe6ff;
 
   /* App backgrounds */
-  --color-background: #0b1220;
-  --color-on-background: #e2e8f0;
+  --color-background: #0d1118;
+  --color-on-background: #e8ebf1;
 
   /* Surfaces */
-  --color-surface: #111b2e;
-  --color-on-surface: #e2e8f0;
-  --color-surface-variant: #334155;
-  --color-on-surface-variant: #cbd5e1;
+  --color-surface: #121821;
+  --color-on-surface: #e8ebf1;
+  --color-surface-variant: #252d39;
+  --color-on-surface-variant: #b4bdca;
 
   /* Surface containers */
-  --color-surface-container-lowest: #080e19;
-  --color-surface-container-low: #111b2e;
-  --color-surface-container: #172338;
-  --color-surface-container-high: #223149;
-  --color-surface-container-highest: #334155;
+  --color-surface-container-lowest: #0a0e14;
+  --color-surface-container-low: #10151d;
+  --color-surface-container: #171e28;
+  --color-surface-container-high: #202834;
+  --color-surface-container-highest: #2a3442;
 
   /* Inverse surfaces */
-  --color-inverse-surface: #e2e8f0;
-  --color-inverse-on-surface: #0f172a;
-  --color-surface-tint: #8ab4f8;
+  --color-inverse-surface: #e8ebf1;
+  --color-inverse-on-surface: #0d1118;
+  --color-surface-tint: #7ea2fa;
 
   /* Secondary */
-  --color-secondary: #cbd5e1;
-  --color-secondary-container: #334155;
-  --color-on-secondary: #0f172a;
-  --color-on-secondary-container: #e2e8f0;
+  --color-secondary: #b4bdca;
+  --color-secondary-container: #252d39;
+  --color-on-secondary: #0d1118;
+  --color-on-secondary-container: #e8ebf1;
 
   /* Text */
   --text-primary: var(--color-on-surface);
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-inverse: #0f172a;
+  --text-secondary: #b4bdca;
+  --text-muted: #8995a5;
+  --text-tertiary: #697586;
+  --text-inverse: #0d1118;
 
   /* Borders and focus */
-  --color-outline: #94a3b8;
-  --color-outline-variant: #475569;
-  --border-color: #334155;
-  --border-strong: #475569;
-  --focus-ring: #8ab4f8;
+  --color-outline: #8995a5;
+  --color-outline-variant: #303a48;
+  --border-color: #252d39;
+  --border-strong: #384352;
+  --border-subtle: #1b222c;
+  --focus-ring: #8eacff;
 
   /* Component aliases */
   --app-bg: var(--color-background);
@@ -191,53 +242,86 @@
   --section-bg: var(--color-surface-container-low);
 
   /* Sidebar */
-  --sidebar-bg: #080e19;
-  --sidebar-text: #cbd5e1;
-  --sidebar-hover-bg: #172338;
-  --sidebar-active-bg: #244a78;
+  --sidebar-bg: #060b15;
+  --sidebar-text: #b4bfd3;
+  --sidebar-hover-bg: rgb(255 255 255 / 6%);
+  --sidebar-active-bg: rgb(126 162 250 / 16%);
   --sidebar-active-text: #ffffff;
 
   /* Buttons */
-  --primary-btn-bg: #8ab4f8;
-  --primary-btn-hover-bg: #a8c7fa;
-  --primary-btn-text: #102d53;
+  --primary-btn-bg: #8eacff;
+  --primary-btn-hover-bg: #9db8ff;
+  --primary-btn-text: #0a1530;
 
   --secondary-btn-bg: var(--color-surface-container-high);
   --secondary-btn-hover-bg: var(--color-surface-container-highest);
   --secondary-btn-text: var(--color-on-surface);
 
   /* Status */
-  --color-success: #86efac;
-  --color-success-container: #14532d;
-  --color-on-success-container: #dcfce7;
+  --color-success: #6ee0a4;
+  --color-success-container: #0e3a28;
+  --color-on-success-container: #dcf5e7;
 
-  --color-warning: #fcd34d;
-  --color-warning-container: #78350f;
-  --color-on-warning-container: #fef3c7;
+  --color-warning: #f5c35b;
+  --color-warning-container: #4a2c06;
+  --color-on-warning-container: #fdf0d2;
 
-  --color-error: #fca5a5;
-  --color-error-container: #7f1d1d;
-  --color-on-error-container: #fee2e2;
+  --color-error: #ff9b91;
+  --color-error-container: #531712;
+  --color-on-error-container: #fde8e6;
 
-  --color-info: #7dd3fc;
-  --color-info-container: #0c4a6e;
-  --color-on-info-container: #e0f2fe;
+  --color-info: #6fd0f0;
+  --color-info-container: #093a50;
+  --color-on-info-container: #dff3fa;
 
   /* Timetable */
-  --timetable-bg: var(--color-surface);
-  --timetable-header-bg: var(--color-surface-container);
-  --timetable-cell-bg: var(--color-surface);
-  --timetable-cell-hover-bg: var(--color-primary-container);
-  --timetable-grid-border: var(--border-color);
-  --timetable-conflict-bg: var(--color-error-container);
-  --timetable-conflict-text: var(--color-error);
+  --timetable-break-bg: var(--color-surface-container-low);
+
+  /* Subject tones (brighter bars, lighter text, richer tint) */
+  --tone-mix: 20%;
+  --subject-1-bar: #7ea2fa;
+  --subject-1-fg: #c7d6ff;
+  --subject-2-bar: #3cc4a9;
+  --subject-2-fg: #b4efe3;
+  --subject-3-bar: #f0b43c;
+  --subject-3-fg: #fbe2a8;
+  --subject-4-bar: #f27aa3;
+  --subject-4-fg: #fbc6d8;
+  --subject-5-bar: #a58cff;
+  --subject-5-fg: #d8ceff;
+  --subject-6-bar: #6ccb78;
+  --subject-6-fg: #c6efcb;
+  --subject-7-bar: #f59a63;
+  --subject-7-fg: #fcd3b8;
+  --subject-8-bar: #94a6c2;
+  --subject-8-fg: #d3dcea;
 
   /* Inputs */
   --input-bg: var(--color-surface-container-low);
   --input-border: var(--border-strong);
 
+  /* Elevation: shadows nearly vanish on dark, so borders do the work */
+  --elev-xs: 0 1px 2px rgb(0 0 0 / 35%);
+  --elev-card: 0 1px 2px rgb(0 0 0 / 30%);
+  --elev-popover: 0 10px 28px -6px rgb(0 0 0 / 55%), 0 2px 6px rgb(0 0 0 / 30%);
+  --elev-modal: 0 28px 64px -12px rgb(0 0 0 / 65%), 0 4px 12px rgb(0 0 0 / 35%);
+
   /* Miscellaneous */
-  --overlay-bg: rgb(0 0 0 / 65%);
+  --overlay-bg: rgb(2 6 14 / 68%);
+}
+
+/* ========================================
+   Route progress bar (nprogress)
+======================================== */
+
+#nprogress .bar {
+  background: var(--color-primary-accent) !important;
+  height: 2px !important;
+}
+#nprogress .peg {
+  box-shadow:
+          0 0 10px var(--color-primary-accent),
+          0 0 5px var(--color-primary-accent) !important;
 }
 
 /* ========================================
@@ -246,15 +330,20 @@
 
 @theme inline {
   /* Typography */
-  --font-heading: "Geist Variable", sans-serif;
-  --font-sans: "Geist Variable", sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-heading: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --text-caption: var(--text-size-caption);
+  --text-label: var(--text-size-label);
+  --text-body: var(--text-size-body);
+  --text-title: var(--text-size-title);
 
   /* Brand */
   --color-primary: var(--color-primary);
   --color-primary-hover: var(--color-primary-hover);
   --color-primary-accent: var(--color-primary-accent);
   --color-primary-container: var(--color-primary-container);
+  --color-primary-soft: var(--color-primary-soft);
   --color-on-primary: var(--color-on-primary);
   --color-on-primary-container: var(--color-on-primary-container);
 
@@ -288,6 +377,8 @@
   --color-muted: var(--text-secondary);
   --color-subtle: var(--text-muted);
   --color-border: var(--border-color);
+  --color-border-strong: var(--border-strong);
+  --color-border-subtle: var(--border-subtle);
   --color-outline: var(--color-outline);
   --color-outline-variant: var(--color-outline-variant);
   --color-ring: var(--focus-ring);
@@ -308,6 +399,17 @@
   --color-info: var(--color-info);
   --color-info-container: var(--color-info-container);
   --color-on-info-container: var(--color-on-info-container);
+
+  /* Elevation: shadow-card, shadow-popover, shadow-modal */
+  --shadow-xs: var(--elev-xs);
+  --shadow-card: var(--elev-card);
+  --shadow-popover: var(--elev-popover);
+  --shadow-modal: var(--elev-modal);
+
+  /* Radius: rounded-card, rounded-control, rounded-overlay */
+  --radius-card: var(--card-radius);
+  --radius-control: var(--control-radius);
+  --radius-overlay: var(--overlay-radius);
 }
 
 /* ========================================
@@ -343,55 +445,195 @@
     padding: 0;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-on-background);
     font-family: var(--font-body);
+    font-size: 0.875rem; /* 14px: app UI default */
+    line-height: 1.5;
+    letter-spacing: var(--body-tracking);
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow: hidden; /* page never scrolls; only inner containers do */
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: var(--heading-tracking);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Times, scores, counts and IDs line up in columns */
+  table,
+  time,
+  code,
+  kbd,
+  samp {
+    font-variant-numeric: tabular-nums;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-data);
+    font-size: 0.9em;
   }
 
   * {
     border-color: var(--border-color);
   }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-primary-accent) 28%, transparent);
+  }
+
+  /* One visible, consistent keyboard focus style */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--control-radius);
+  }
+
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
 }
 
-/* Hide scrollbars ONLY on opt-in containers, not globally. */
+@layer components {
+  /* Appears after 150ms, so quick chunk loads never flash a loader */
+  .fade-in-delayed {
+    opacity: 0;
+    animation: fade-in 200ms ease-out 150ms forwards;
+  }
+  .grid-loader-cell {
+    opacity: 0.18;
+    animation: grid-loader-wave 1.6s ease-in-out infinite;
+    animation-delay: calc(var(--wave) * 130ms);
+  }
+
+
+  /* Add next to the other @keyframes (outside any layer) */
+
+  @keyframes grid-loader-wave {
+    0%, 60%, 100% { opacity: 0.18; }
+    30%           { opacity: 1; }
+  }
+
+
+  /* Add inside the existing `@media (prefers-reduced-motion: reduce)` block */
+
+  .grid-loader-cell { animation: none; opacity: 0.5; }
+
+  /* Thin indeterminate progress line, built from existing tokens */
+  .progress-line {
+    position: relative;
+    height: 2px;
+    overflow: hidden;
+    background-color: var(--color-primary-soft);
+  }
+  .progress-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background-color: var(--color-primary-accent);
+    animation: progress-slide 1.2s ease-in-out infinite;
+  }
+
+  /* Numeric columns: right-align and keep digits the same width */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Loading placeholder that matches the final layout */
+  .skeleton {
+    background-color: var(--color-surface-container-high);
+    border-radius: var(--control-radius);
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
+  }
+
+  /* Subject tones for timetable cells, chips and legends.
+     Usage: <div data-tone="3" class="bg-(--tone-bg) text-(--tone-fg)
+            border-l-2 border-(--tone-bar)">Mathematics</div>
+     Tones 1 to 8 cycle by subject; use the same number for the same subject everywhere. */
+  [data-tone] {
+    --tone-bg: color-mix(in srgb, var(--tone-bar) var(--tone-mix), var(--color-surface));
+  }
+  [data-tone="1"] { --tone-bar: var(--subject-1-bar); --tone-fg: var(--subject-1-fg); }
+  [data-tone="2"] { --tone-bar: var(--subject-2-bar); --tone-fg: var(--subject-2-fg); }
+  [data-tone="3"] { --tone-bar: var(--subject-3-bar); --tone-fg: var(--subject-3-fg); }
+  [data-tone="4"] { --tone-bar: var(--subject-4-bar); --tone-fg: var(--subject-4-fg); }
+  [data-tone="5"] { --tone-bar: var(--subject-5-bar); --tone-fg: var(--subject-5-fg); }
+  [data-tone="6"] { --tone-bar: var(--subject-6-bar); --tone-fg: var(--subject-6-fg); }
+  [data-tone="7"] { --tone-bar: var(--subject-7-bar); --tone-fg: var(--subject-7-fg); }
+  [data-tone="8"] { --tone-bar: var(--subject-8-bar); --tone-fg: var(--subject-8-fg); }
+}
+
+@keyframes fade-in {
+  to { opacity: 1; }
+}
+
+@keyframes progress-slide {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-delayed { opacity: 1; animation: none; }
+  .progress-line::after { width: 100%; animation: none; opacity: 0.4; }
+  .skeleton { animation: none; }
+}
+
+/* Keep the existing visual treatment: content scrolls without visible bars. */
 .scrollable-container {
   scrollbar-width: none;
   -ms-overflow-style: none;
   overflow-y: auto;
 }
 
-.scrollable-container::-webkit-scrollbar {
-  display: none;
-  width: 0;
+/* Opt-in thin scrollbar: add className="custom-scrollbar" to one container */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  -ms-overflow-style: auto;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
-* {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
 }
-
-*::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
-  width: 0px;
-  background: transparent;
-}
-
-/* For specific scrollable containers that need to hide scrollbars */
-
-.scrollable-container {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  overflow-y: auto;
-}
-
-.scrollable-container::-webkit-scrollbar {
-  display: none;
-  width: 0px;
-  background: transparent;
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary-accent);
 }

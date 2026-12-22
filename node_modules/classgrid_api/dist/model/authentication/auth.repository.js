@@ -38,11 +38,33 @@ class AuthRepository {
             select: userSelect,
         });
     }
+    async findTimetableOfficersBySchool(schoolId) {
+        return await prisma.user.findMany({
+            where: { schoolId, role: "TIMETABLE_OFFICER" },
+            select: userSelect,
+            orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
+        });
+    }
+    async findUserById(userId) {
+        return await prisma.user.findUnique({
+            where: { id: userId },
+            select: userSelect,
+        });
+    }
     async findUserByEmailWithPassword(email) {
         return await prisma.user.findUnique({
             where: {
                 email,
             },
+            select: {
+                ...userSelect,
+                passwordHash: true,
+            },
+        });
+    }
+    async findUserByIdWithPassword(userId) {
+        return await prisma.user.findUnique({
+            where: { id: userId },
             select: {
                 ...userSelect,
                 passwordHash: true,
@@ -57,6 +79,19 @@ class AuthRepository {
             data: {
                 lastLoginAt,
             },
+        });
+    }
+    async updateProfile(userId, data) {
+        return await prisma.user.update({
+            where: { id: userId },
+            data,
+            select: userSelect,
+        });
+    }
+    async updatePassword(userId, passwordHash) {
+        await prisma.user.update({
+            where: { id: userId },
+            data: { passwordHash },
         });
     }
 }

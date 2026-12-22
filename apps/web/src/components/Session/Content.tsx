@@ -1,6 +1,6 @@
 import { Plus, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
-import AddTermModal from "../../components/modal/AddTermModal";
+import AddTermModal from "../modal/AddTermModal";
 import { getTermStatus, startOfDay } from "../../utils/sessionUtils";
 import TermCard from "../TermCard";
 import type {

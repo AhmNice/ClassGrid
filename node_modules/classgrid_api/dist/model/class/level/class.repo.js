@@ -23,8 +23,10 @@ export class ClassLevelRepo {
         ]);
         return { items, total };
     }
-    async getClassLevelById(id) {
-        return await prisma.classLevel.findUnique({ where: { id } });
+    async getClassLevelById(id, schoolId) {
+        return await prisma.classLevel.findFirst({
+            where: { id, ...(schoolId ? { schoolId } : {}) },
+        });
     }
     async updateClassLevel(id, data) {
         return await prisma.classLevel.update({ where: { id }, data });

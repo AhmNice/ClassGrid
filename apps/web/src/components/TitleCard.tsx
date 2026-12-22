@@ -22,13 +22,13 @@ interface TitleCardProps {
 
 const FOCUS_RING = [
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-  "focus-visible:ring-offset-2 focus-visible:ring-offset-primary-container",
+  "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 ].join(" ");
 
 // Shared by the secondary link and the secondary button.
 const SECONDARY_CLASS = [
-  "inline-flex cursor-pointer items-center justify-center gap-space-sm rounded-sm border border-on-primary-container/40 px-space-lg py-space-sm",
-  "text-sm font-medium text-on-primary-container transition-colors hover:bg-on-primary-container/10",
+  "inline-flex cursor-pointer items-center justify-center gap-space-sm rounded-control border border-border-strong bg-surface px-space-lg py-space-sm",
+  "text-sm font-medium text-foreground transition-colors hover:bg-surface-container",
   "motion-reduce:transition-none",
   FOCUS_RING,
 ].join(" ");
@@ -53,12 +53,12 @@ const TitleCard = ({
   );
 
   return (
-    <section className="flex w-full flex-col gap-space-md rounded-sm bg-primary-container p-space-lg sm:flex-row sm:items-center sm:justify-between sm:gap-space-lg">
+    <section className="flex w-full flex-col gap-space-md border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-space-lg">
       <div className="min-w-0 max-w-2xl">
-        <h1 className="font-heading text-2xl font-bold text-on-primary-container">
+        <h1 className="font-heading text-xl font-semibold tracking-[-0.025em] text-foreground">
           {title}
         </h1>
-        <p className="mt-space-xs text-sm leading-relaxed text-on-primary-container">
+        <p className="mt-space-xs text-sm leading-relaxed text-muted">
           {description}
         </p>
       </div>
@@ -84,7 +84,7 @@ const TitleCard = ({
             type="button"
             onClick={onButtonClick}
             className={[
-              "inline-flex cursor-pointer items-center justify-center gap-space-sm rounded-sm bg-primary px-space-lg py-space-sm",
+              "inline-flex cursor-pointer items-center justify-center gap-space-sm rounded-control bg-primary px-space-lg py-space-sm",
               "text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover",
               "motion-reduce:transition-none",
               FOCUS_RING,

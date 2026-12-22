@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useId, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { X } from "lucide-react";
-import { borderFor, cx, FOCUS_RING, INPUT } from "../../Pages/auth/authUi";
+import { borderFor, cx, FOCUS_RING, INPUT } from "../../utils/authUi";
 import { Field } from "../../utils/formHelper";
 import type {
   AvailabilityStatus,
@@ -159,7 +159,7 @@ const TeacherAvailabilityModal = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-md sm:p-space-lg"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -170,7 +170,7 @@ const TeacherAvailabilityModal = ({
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
-        className="max-h-full w-full max-w-md overflow-y-auto rounded-xl bg-surface shadow-xl"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-overlay border border-outline-variant/50 bg-surface shadow-modal"
       >
         <div className="flex items-start justify-between gap-space-md border-b border-outline-variant/30 p-space-lg">
           <div className="min-w-0">

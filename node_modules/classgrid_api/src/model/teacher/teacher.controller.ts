@@ -39,7 +39,7 @@ class TeacherController {
     const page = result.page ?? (Number(req.query.page) || 1);
     const limit = result.limit ?? (Number(req.query.limit) || 20);
     res.status(200).json(
-      new ApiResponse(200, result.items, "Teachers fetched successfully", {
+      new ApiResponse(200, result.items, "teachers fetched successfully", {
         page,
         limit,
         total: result.total,

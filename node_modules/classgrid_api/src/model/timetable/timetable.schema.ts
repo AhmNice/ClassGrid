@@ -44,3 +44,21 @@ export const timetableListReqSchema = z.object({
       "Either sessionId or termId is required",
     ),
 });
+
+export const generateTimetableReqSchema = z.object({
+  body: z.object({
+    termId: z.string().uuid(),
+    name: z.string().trim().min(1).max(120),
+  }),
+});
+
+export const generationStatusReqSchema = z.object({
+  params: z.object({ generationId: z.string().uuid() }),
+});
+
+export const generationHistoryReqSchema = z.object({
+  query: z.object({
+    page: z.coerce.number().int().positive().default(1),
+    limit: z.coerce.number().int().positive().max(100).default(20),
+  }),
+});

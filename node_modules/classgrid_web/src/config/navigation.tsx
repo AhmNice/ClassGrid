@@ -8,13 +8,16 @@ import {
   Cog,
   DoorOpen,
   GraduationCap,
+  GitBranch,
   LayoutDashboard,
-  SlidersVertical,
+  Settings2,
   Sparkles,
   UserRoundCog,
+  UserRound,
   Users,
   type LucideIcon,
 } from "lucide-react";
+import type { UserRole } from "../interface/user.dto";
 
 export interface NavItem {
   label: string;
@@ -26,6 +29,7 @@ export interface NavItem {
 export interface NavSection {
   title: string;
   links: NavItem[];
+  roles?: UserRole[];
 }
 
 // Single source of truth for the sidebar and the breadcrumbs.
@@ -45,7 +49,7 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Clock,
         path: "/teacher-availability",
       },
-      { label: "Generate", icon: Sparkles, path: "/generate" },
+      { label: "Generator", icon: Sparkles, path: "/generator" },
     ],
   },
   {
@@ -66,24 +70,40 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: "System & Administration",
+    title: "Account",
+    links: [
+      { label: "Profile", icon: UserRound, path: "/profile" },
+      { label: "Profile settings", icon: Settings2, path: "/profile/settings" },
+    ],
+  },
+  {
+    title: "Administration",
+    roles: ["ADMIN"],
     links: [
       {
-        label: "Settings",
-        icon: SlidersVertical,
-        children: [
-          {
-            label: "Timetable Officer & IM",
-            icon: UserRoundCog,
-            path: "/settings/timetable-officer",
-          },
-          {
-            label: "General configuration",
-            icon: Cog,
-            path: "/settings/general",
-          },
-        ],
+        label: "Timetable officers",
+        icon: UserRoundCog,
+        path: "/settings/timetable-officer",
+      },
+      {
+        label: "General configuration",
+        icon: Cog,
+        path: "/settings/general",
+      },
+      {
+        label: "Academic tracks",
+        icon: GitBranch,
+        path: "/settings/academic-tracks",
       },
     ],
   },
 ];
+
+export const getNavigationForRole = (
+  role: UserRole | null | undefined,
+): NavSection[] =>
+  role
+    ? NAV_SECTIONS.filter(
+        (section) => !section.roles || section.roles.includes(role),
+      )
+    : [];

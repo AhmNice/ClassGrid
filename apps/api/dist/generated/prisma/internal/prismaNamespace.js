@@ -69,6 +69,7 @@ export const AnyNull = runtime.AnyNull;
 export const ModelName = {
     School: 'School',
     User: 'User',
+    AcademicTrack: 'AcademicTrack',
     AcademicSession: 'AcademicSession',
     Term: 'Term',
     ClassLevel: 'ClassLevel',
@@ -86,7 +87,8 @@ export const ModelName = {
     SessionToken: 'SessionToken',
     PeriodSchedule: 'PeriodSchedule',
     TimetableGeneration: 'TimetableGeneration',
-    TimetableConfig: 'TimetableConfig'
+    TimetableConfig: 'TimetableConfig',
+    SubjectCatalogue: 'SubjectCatalogue'
 };
 /**
  * Enums
@@ -118,6 +120,17 @@ export const UserScalarFieldEnum = {
     role: 'role',
     isActive: 'isActive',
     lastLoginAt: 'lastLoginAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+export const AcademicTrackScalarFieldEnum = {
+    id: 'id',
+    schoolId: 'schoolId',
+    name: 'name',
+    description: 'description',
+    isActive: 'isActive',
+    isDefault: 'isDefault',
+    catalogueKey: 'catalogueKey',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
@@ -163,7 +176,9 @@ export const ClassLevelSubjectScalarFieldEnum = {
 };
 export const ClassArmScalarFieldEnum = {
     id: 'id',
+    schoolId: 'schoolId',
     classLevelId: 'classLevelId',
+    academicTrackId: 'academicTrackId',
     name: 'name',
     isActive: 'isActive',
     createdAt: 'createdAt',
@@ -197,7 +212,8 @@ export const SubjectScalarFieldEnum = {
     defaultPeriodsPerWeek: 'defaultPeriodsPerWeek',
     defaultMaxPeriodsPerDay: 'defaultMaxPeriodsPerDay',
     defaultMaxConsecutive: 'defaultMaxConsecutive',
-    defaultAllowConsecutive: 'defaultAllowConsecutive'
+    defaultAllowConsecutive: 'defaultAllowConsecutive',
+    academicTrackId: 'academicTrackId'
 };
 export const RoomScalarFieldEnum = {
     id: 'id',
@@ -212,7 +228,7 @@ export const RoomScalarFieldEnum = {
 export const PeriodScalarFieldEnum = {
     id: 'id',
     schoolId: 'schoolId',
-    periodScheduleScheduleId: 'periodScheduleScheduleId',
+    periodScheduleId: 'periodScheduleId',
     name: 'name',
     kind: 'kind',
     sequence: 'sequence',
@@ -295,7 +311,7 @@ export const SessionTokenScalarFieldEnum = {
     revoked: 'revoked'
 };
 export const PeriodScheduleScalarFieldEnum = {
-    scheduleId: 'scheduleId',
+    id: 'id',
     schoolId: 'schoolId',
     name: 'name',
     applicableDays: 'applicableDays',
@@ -304,6 +320,9 @@ export const PeriodScheduleScalarFieldEnum = {
 export const TimetableGenerationScalarFieldEnum = {
     id: 'id',
     sessionId: 'sessionId',
+    requestedTermId: 'requestedTermId',
+    requestedName: 'requestedName',
+    requestedById: 'requestedById',
     timetableId: 'timetableId',
     status: 'status',
     startedAt: 'startedAt',
@@ -319,6 +338,20 @@ export const TimetableConfigScalarFieldEnum = {
     id: 'id',
     schoolId: 'schoolId',
     defaultMaxPeriodsPerDay: 'defaultMaxPeriodsPerDay',
+    defaultPeriodsPerWeek: 'defaultPeriodsPerWeek',
+    defaultMaxConsecutiveBlocks: 'defaultMaxConsecutiveBlocks',
+    defaultMaxTeacherPeriodsPerWeek: 'defaultMaxTeacherPeriodsPerWeek',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+export const SubjectCatalogueScalarFieldEnum = {
+    id: 'id',
+    name: 'name',
+    code: 'code',
+    stage: 'stage',
+    suggestedTrack: 'suggestedTrack',
+    description: 'description',
+    isActive: 'isActive',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };

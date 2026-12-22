@@ -70,25 +70,67 @@ export class AuthService {
         return this.toSafeUser(user);
     }
     async logoutUser(req, res) {
-        if (!req.user) {
-            throw new ApiError(401, "Not authenticated");
-        }
-        const { sessionId } = req.user;
-        if (!sessionId) {
-            throw new ApiError(400, "No session found");
-        }
         await SessionService.logout(req, res);
     }
     async currentUser(req) {
         if (!req.user) {
             throw new ApiError(401, "Not authenticated");
         }
-        const { email } = req.user;
-        const user = await this.authRepository.findUserByEmail(email);
+        const user = await this.authRepository.findUserById(req.user.userId);
         if (!user) {
             throw new ApiError(404, "User not found");
         }
         return user;
+    }
+    async updateProfile(req, data) {
+        if (!req.user)
+            throw new ApiError(401, "Not authenticated");
+        const email = this.normalizeEmail(data.email);
+        const existing = await this.authRepository.findUserByEmail(email);
+        if (existing && existing.id !== req.user.userId) {
+            throw new ApiError(409, "An account with this email already exists");
+        }
+        try {
+            return await this.authRepository.updateProfile(req.user.userId, {
+                firstName: data.firstName.trim(),
+                lastName: data.lastName.trim(),
+                email,
+            });
+        }
+        catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === "P2002") {
+                throw new ApiError(409, "An account with this email already exists");
+            }
+            throw error;
+        }
+    }
+    async changePassword(req, currentPassword, newPassword) {
+        if (!req.user)
+            throw new ApiError(401, "Not authenticated");
+        const user = await this.authRepository.findUserByIdWithPassword(req.user.userId);
+        if (!user) {
+            throw new ApiError(404, "User not found");
+        }
+        if (!(await this.comparePassword(currentPassword, user.passwordHash))) {
+            throw new ApiError(400, "Current password is incorrect");
+        }
+        await this.authRepository.updatePassword(user.id, await this.hashPassword(newPassword));
+    }
+    async listTimetableOfficers(req) {
+        if (!req.user?.schoolId)
+            throw new ApiError(401, "Not authenticated");
+        return await this.authRepository.findTimetableOfficersBySchool(req.user.schoolId);
+    }
+    async createTimetableOfficer(req, data) {
+        if (!req.user?.schoolId)
+            throw new ApiError(401, "Not authenticated");
+        return await this.createUser({
+            ...data,
+            password: data.password ?? crypto.randomBytes(32).toString("base64url"),
+            schoolId: req.user.schoolId,
+            role: "TIMETABLE_OFFICER",
+        });
     }
 }
 const authService = new AuthService(authRepository);

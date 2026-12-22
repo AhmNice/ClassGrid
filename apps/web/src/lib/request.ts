@@ -1,4 +1,4 @@
-import { type AxiosResponse } from "axios";
+import { isCancel, type AxiosResponse } from "axios";
 import toast from "react-hot-toast";
 import type { UserDTO } from "../interface/user.dto";
 
@@ -8,8 +8,9 @@ type ApiResponse<T = unknown> = {
   success: boolean;
   message?: string;
   data?: T;
-  result?:T;
+  result?: T;
   errors?: errorResponse;
+  details?: Record<string, unknown> | null;
 };
 export type errorResponse = {
   field: string;
@@ -27,7 +28,7 @@ export type ApiError = {
 
 type HandleRequestParams<T> = {
   request: () => Promise<AxiosResponse<ApiResponse<T>>>;
-  onSuccess?: (data: ApiResponse<T>) => void;
+  onSuccess?: (data: ApiResponse<T>) => void | Promise<void>;
   onError?: (error: ApiError) => void;
   showToast?: boolean;
 };
@@ -50,9 +51,10 @@ export const handleRequest = async <T = unknown>({
       return { success: false, errors: data.errors };
     }
     if (showToast) toast.success(data.message || "Success");
-    onSuccess?.(data);
+    await onSuccess?.(data);
     return { success: true, data };
   } catch (error: unknown) {
+    if (isCancel(error)) return { success: false };
     const err = error as ApiError;
     console.log(error)
     const errMsg =

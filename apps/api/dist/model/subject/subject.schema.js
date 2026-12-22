@@ -15,6 +15,7 @@ const subjectFields = z.object({
     code: z.string().trim().min(1).nullable().optional(),
     isActive: z.boolean().optional(),
     classStage: z.array(z.enum(["JSS", "SS"])),
+    academicTrackId: z.string().uuid().nullable().optional(),
     defaultPeriodsPerWeek: z.coerce
         .number()
         .int()
@@ -59,6 +60,12 @@ const schedulingRequirements = z.object({
 export const subjectListReqSchema = z.object({ query: listQuery });
 export const createSubjectReqSchema = z.object({ body: subjectFields });
 export const subjectIdReqSchema = z.object({ params: subjectIdParams });
+export const importSubjectsReqSchema = z.object({
+    body: z.object({ catalogueIds: z.array(z.string().uuid()).min(1).max(200) }),
+});
+export const importCsvSubjectsReqSchema = z.object({
+    body: z.object({ subjects: z.array(z.object({ rowNumber: z.number().int().positive(), name: z.string().trim().min(1), code: z.string().trim().nullable().optional(), stage: z.enum(["JSS", "SS"]), academicTrackId: z.string().uuid().nullable().optional() })).min(1).max(1000) }),
+});
 export const updateSubjectReqSchema = z.object({
     params: subjectIdParams,
     body: subjectFields

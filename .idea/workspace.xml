@@ -1,185 +1,469 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AgentSessionsTreeProjectOrder">{}</component>
+  <component name="AirCodeReview">{
+  &quot;review&quot;: {
+    &quot;session&quot;: {
+      &quot;workspaceId&quot;: {
+        &quot;value&quot;: &quot;C:/Projects/ClassGrid&quot;
+      },
+      &quot;localSessionIdentity&quot;: {
+        &quot;projectDirectory&quot;: &quot;C:/Projects/ClassGrid&quot;,
+        &quot;localSessionId&quot;: &quot;local:750e7c19-4ceb-4c9f-9b47-53b6283c7e82&quot;
+      }
+    },
+    &quot;agentId&quot;: &quot;junie&quot;,
+    &quot;fileReads&quot;: [
+      {
+        &quot;path&quot;: &quot;C:/Projects/ClassGrid/.github/skills/classgrid-frontend/SKILL.md&quot;,
+        &quot;algorithm&quot;: &quot;SHA-256&quot;,
+        &quot;value&quot;: &quot;54af9b69369fafd4a00ee887a0cfb3f4eab28bd608a3b3d616a1aee9a56bc881&quot;
+      }
+    ]
+  }
+}</component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="BackgroundAgentGlobalSettings">
-    <option name="selectedModelId" value="ensemble" />
+    <option name="selectedModelId" value="fusion" />
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ebf660b6-ce16-4d5e-a7b7-a5c95155069c" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/helper/generate-available-slots.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/helper/generator.helper.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/Pages/timetable/TimetableEditor.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/AssignmentList.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/ClassArmSelect.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/ClassView.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/EditorToolbar.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/MissingTimetable.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/SaveBar.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/SelectField.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/SelectedSubjectNote.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/ViewToggle.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/BreakCells.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/ClassViewSkeleton.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/LessonCell.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/ScheduleBody.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/ScheduleHead.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/ScheduleHeading.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/ScheduleTable.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/columns.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/constants.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/useSchedulePeriods.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/useEntriesEditor.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/hooks/useOfflineDraft.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/hooks/useTimetableEditor.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/web/src/store/timetable-entry.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/prisma/migrations/20261219163000_preserve_schedule_and_token_ids/migration.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/count.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/model/subject/catalogue/catalogue.container.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/model/subject/catalogue/catalogue.controller.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/model/subject/catalogue/catalogue.repo.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/model/subject/catalogue/catalogue.service.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/model/subject/catalogue/catalouge.interface.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/modules/imports/parsers/csv.perser.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/modules/imports/services/teacher.import.service.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/modules/imports/validators/teacherRow.validtor.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/seeds/data/subject-catalogue.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/seeds/subjectCatalogue.seed.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/__tests__/unit/count.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/__tests__/unit/forwardChecking.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/__tests__/unit/generateLessonUnits.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/__tests__/unit/scoring.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/__tests__/unit/validateAssignments.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/__tests__/unit/validateClassArmCapacity.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/__tests__/unit/validateDoublePeriodCapacity.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/__tests__/unit/validateTeacherWeeklyCapacity.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/helper/count.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/helper/validate-double-period-capacity.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/service/generator/helper/validate-teacher-weeklyCapacity.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/api/src/utils/uploader.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/public/images/img.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/Pages/Home.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/Pages/generator/GeneratorIndex.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/Pages/subjects/SubjectCatalogue.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/components/Loader/PageLoader.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/components/Loader/ProgressLine.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/components/Loader/StepStatusIcon.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/components/card/ChangesPanel.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/components/subjects/catalogue/card/catalogue.card.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/components/subjects/catalogue/catalogue.types.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/web/src/utils/lazyWithRetry.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/data_sources_history.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/data_sources_history.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/prettier.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/prettier.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/dist/generated/prisma/enums.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/generated/prisma/enums.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/docs/openapi.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/docs/openapi.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/generated/prisma/internal/class.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/generated/prisma/internal/class.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/generated/prisma/internal/prismaNamespace.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/generated/prisma/internal/prismaNamespace.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/generated/prisma/internal/prismaNamespaceBrowser.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/generated/prisma/internal/prismaNamespaceBrowser.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/middleware/validation.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/middleware/validation.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/assignment/subject/subject.assignment.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/assignment/subject/subject.assignment.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/assignment/subject/subject.assignment.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/assignment/subject/subject.assignment.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/assignment/subject/subject.assignment.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/assignment/subject/subject.assignment.service.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teaching.assignment.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teaching.assignment.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teachingAssignment.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teachingAssignment.controller.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teachingAssignment.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teachingAssignment.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teachingAssignment.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teachingAssignment.route.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teachingAssignment.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/teachingAssignment.schema.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/test/unit/teaching.assignment.service.test.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/assignment/teacher/test/unit/teaching.assignment.service.test.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/authentication/auth.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/authentication/auth.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/authentication/auth.repository.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/authentication/auth.repository.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/authentication/auth.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/authentication/auth.schema.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/authentication/auth.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/authentication/auth.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/authentication/route.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/authentication/route.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/arm.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/arm.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/arm.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/arm.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/arm.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/arm.schema.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/arm.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/arm.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/test/unit/arm.test.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/class/level/arm/test/unit/arm.test.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/class/level/class.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/class/level/class.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/period/Schedule/schedule.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/period/Schedule/schedule.repo.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/model/period/period.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/period/period.repo.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/model/period/period.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/period/period.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/school/school.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/school/school.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.container.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.container.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.route.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.schema.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/subject/subject.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/subject/test/unit/subject.test.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/subject/test/unit/subject.test.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/teacher/teacher.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/teacher/teacher.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/teacher/teacher.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/teacher/teacher.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/teacher/teacher.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/teacher/teacher.service.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetabel-entry.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetabel-entry.repo.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.container.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.container.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.controller.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.route.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.schema.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/entry/timetable-entry.service.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/timetable.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/timetable.controller.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/timetable.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/timetable.route.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/timetable.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/timetable.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/model/timetable/timetable.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/model/timetable/timetable.schema.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/routes/index.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/routes/index.route.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/dist/seeds/school.seeds.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/seeds/school.seeds.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/dist/utils/cleaner.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/utils/cleaner.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/dist/utils/errorHandler.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/utils/errorHandler.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/dist/utils/session.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/dist/utils/session.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/docs/generator-design.md" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/docs/generator-design.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/prisma/migrations/20261028104201_added_period_schedule/migration.sql" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/prisma/migrations/20261028104201_added_period_schedule/migration.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/prisma/migrations/20261110123000_scope_period_sequence_to_schedule/migration.sql" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/prisma/migrations/20261110123000_scope_period_sequence_to_schedule/migration.sql" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/prisma/schema.prisma" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/school/school.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/school/school.controller.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/availability.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/availability/availability.controller.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/availability.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/availability/availability.interface.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/availability.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/availability/availability.repo.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/availability.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/availability/availability.route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/availability.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/availability/availability.schema.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/availability.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/availability/availability.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/docs/openapi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/docs/openapi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/middleware/validation.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/middleware/validation.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.container.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.container.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/subject/subject.assignment.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teaching.assignment.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teaching.assignment.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/teachingAssignment.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/test/unit/teaching.assignment.service.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/assignment/teacher/test/unit/teaching.assignment.service.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.repository.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.repository.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/authentication/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/authentication/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/arm.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/test/unit/arm.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/class/level/arm/test/unit/arm.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/class/level/class.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/class/level/class.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/period/Schedule/schedule.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/period/Schedule/schedule.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/period/Schedule/schedule.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/period/Schedule/schedule.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/period/Schedule/schedule.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/period/Schedule/schedule.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/period/period.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/period/period.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/period/period.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/period/period.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/period/period.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/period/period.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/period/period.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/period/period.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/period/period.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/period/period.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/period/period.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/period/period.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/school/school.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/school/school.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/subject/subject.container.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/subject/subject.container.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/subject/subject.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/subject/subject.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/subject/subject.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/subject/subject.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/subject/subject.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/subject/subject.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/subject/subject.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/subject/subject.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/subject/subject.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/subject/subject.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/subject/subject.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/subject/subject.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/subject/test/unit/subject.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/subject/test/unit/subject.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/teacher.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/teacher.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/teacher.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/teacher.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/teacher.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/teacher.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/teacher/teacher.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/teacher/teacher.service.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetabel-entry.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetabel-entry.repo.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.container.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.container.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.controller.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.interface.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.schema.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetable-entry.service.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.controller.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.interface.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/timetable.schema.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/src/routes/index.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/routes/index.route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/seeds/school.seeds.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/seeds/school.seeds.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/service/conflict-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/service/conflict-service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/seeds/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/seeds/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/seeds/period.seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/seeds/period.seed.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/seeds/subject.seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/seeds/subject.seed.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/seeds/teacher.seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/seeds/teacher.seed.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/service/generator/helper/generate-available-slots.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/service/generator/helper/generate-available-slots.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/service/generator/helper/generator.helper.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/service/generator/helper/generator.helper.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/src/test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/test.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/utils/cleaner.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/utils/cleaner.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/src/utils/errorHandler.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/utils/errorHandler.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/utils/session.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/utils/session.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/package.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/TimetableEditor.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/TimetableView.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/timetable/TimetableView.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/AuthLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/auth/AuthLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/timetable/Timetables.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/timetable/Timetables.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/AssignSubject.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Assignment.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/ClassArm.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Class_Level.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/DashBoard.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Index.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/NotFound.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/NotImplemented.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/PastSessions.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Period.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Rooms.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/SessionDetails.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Sessions.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/SubjectTeacherAssignment.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Subjects.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Teachers/TeacherAssignment.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Teachers/TeacherAvailability.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/teachers/TeacherAvailability.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/Teachers/Teachers.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/teachers/Teachers.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/AuthForm.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/AuthLayout.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/ChangePassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/auth/ChangePassword.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/ForgotPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/auth/ForgotPassword.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/Login.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/auth/Login.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/ResetPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/auth/ResetPassword.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/authUi.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/timetable/TimetableEditor.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/timetable/TimetableEditor.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/timetable/TimetableView.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/timetable/TimetableView.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/src/components/Breadcrumbs.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/Breadcrumbs.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/components/NetworkBanner.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/NetworkBanner.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/Header.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/Header.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/Loader/LoadElement.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/Loader/LoadElement.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/Session/Banner.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/Session/Banner.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/Session/Content.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/Session/Content.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/src/components/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/Sidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/SubjectMatrix.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/SubjectMatrix.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/TitleCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/TitleCard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/class/ClassArmTable.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/class/ClassArmTable.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/class/ClassCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/class/ClassCard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/class/ClassFilter.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/class/ClassFilter.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/class/ClassInspector.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/class/ClassInspector.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/class/classTypes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/class/classTypes.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/src/components/error/ErrorElement.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/error/ErrorElement.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/components/timetable/TimetableCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/TimetableCard.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/components/useNetworkStatus.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/hooks/useNetworkStatus.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/context/SidebarContext.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/context/SidebarContext.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/form/SearchableSelect.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/form/SearchableSelect.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/AddClass_armModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/AddClass_armModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/AddRoomModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/AddRoomModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/AddSessionModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/AddSessionModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/AddTeacherModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/AddTeacherModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/AddTermModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/AddTermModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/AssignTeacherModal.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/ConfirmModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/ConfirmModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/CreateTimetable.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/CreateTimetable.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/ImportSubjectModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/ImportSubjectModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/ImportTeacherModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/ImportTeacherModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/PeriodModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/PeriodModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/SubjectModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/SubjectModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/modal/TeacherAvailabilityModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/modal/TeacherAvailabilityModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/subjects/Subject.type.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/subjects/Subject.type.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/subjects/SubjectFilter.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/subjects/SubjectFilter.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/teacher/TeacherFilter.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/teacher/TeacherFilter.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/timetable/ClassView.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/ClassView.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/ScheduleBody.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/timetable/class-view/ScheduleBody.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/config/navigation.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/config/navigation.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/data/assignment.mock.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/data/assignment.mock.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/data/lesson.mock.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/data/lesson.mock.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/hooks/Guest.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/hooks/Guest.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/index.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/src/interface/Teaching-assignment.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/interface/Teaching-assignment.interface.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/interface/common.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/interface/common.interface.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/interface/timetable-entry.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/interface/timetable-entry.interface.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/interface/timetable.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/interface/timetable.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/interface/classArm.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/interface/classArm.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/interface/period.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/interface/period.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/interface/schedule.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/interface/schedule.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/interface/subject.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/interface/subject.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/layout/MainLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/layout/MainLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/layout/RootLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/layout/RootLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/lib/axios.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/lib/axios.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/lib/request.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/lib/request.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/src/loader/Loader1.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/loader/Loader1.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/root/session.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/root/session.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/store/academic-session.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/store/academic-session.store.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/web/src/store/assignment.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/store/assignment.store.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/store/teacher-availability.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/store/teacher-availability.store.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/store/timetable.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/store/timetable.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/store/auth.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/store/auth.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/store/class.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/store/class.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/store/period.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/store/period.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/store/subject.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/store/subject.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/utils/PeriodUtils.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/utils/PeriodUtils.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/utils/sessionUtils.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/utils/sessionUtils.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/.package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/.package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/generated/prisma/enums.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/generated/prisma/enums.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/docs/openapi.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/docs/openapi.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/generated/prisma/internal/class.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/generated/prisma/internal/class.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/generated/prisma/internal/prismaNamespace.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/generated/prisma/internal/prismaNamespace.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/generated/prisma/internal/prismaNamespaceBrowser.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/generated/prisma/internal/prismaNamespaceBrowser.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/middleware/validation.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/middleware/validation.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/subject/subject.assignment.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/subject/subject.assignment.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/subject/subject.assignment.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/subject/subject.assignment.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/subject/subject.assignment.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/subject/subject.assignment.service.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teaching.assignment.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teaching.assignment.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teachingAssignment.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teachingAssignment.controller.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teachingAssignment.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teachingAssignment.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teachingAssignment.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teachingAssignment.route.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teachingAssignment.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/teachingAssignment.schema.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/test/unit/teaching.assignment.service.test.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/assignment/teacher/test/unit/teaching.assignment.service.test.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/auth.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/auth.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/auth.repository.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/auth.repository.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/auth.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/auth.schema.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/auth.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/auth.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/route.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/authentication/route.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/arm.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/arm.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/arm.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/arm.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/arm.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/arm.schema.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/arm.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/arm.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/test/unit/arm.test.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/arm/test/unit/arm.test.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/class.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/class/level/class.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/period/Schedule/schedule.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/period/Schedule/schedule.repo.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/period/period.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/period/period.repo.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/period/period.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/period/period.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/school/school.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/school/school.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.container.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.container.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.route.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.schema.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/subject.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/test/unit/subject.test.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/subject/test/unit/subject.test.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/teacher/teacher.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/teacher/teacher.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/teacher/teacher.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/teacher/teacher.repo.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/teacher/teacher.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/teacher/teacher.service.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetabel-entry.repo.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetabel-entry.repo.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.container.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.container.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.controller.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.route.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.schema.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/entry/timetable-entry.service.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/timetable.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/timetable.controller.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/timetable.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/timetable.route.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/timetable.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/timetable.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/timetable.schema.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/model/timetable/timetable.schema.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/routes/index.route.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/routes/index.route.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/seeds/school.seeds.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/seeds/school.seeds.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/utils/cleaner.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/utils/cleaner.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/utils/errorHandler.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/utils/errorHandler.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/dist/utils/session.js" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/dist/utils/session.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/docs/generator-design.md" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/docs/generator-design.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/prisma/migrations/20261028104201_added_period_schedule/migration.sql" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/prisma/migrations/20261028104201_added_period_schedule/migration.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/prisma/migrations/20261110123000_scope_period_sequence_to_schedule/migration.sql" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/prisma/migrations/20261110123000_scope_period_sequence_to_schedule/migration.sql" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/prisma/schema.prisma" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/school/school.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/school/school.controller.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/availability.controller.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/availability.interface.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/availability.repo.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/availability.route.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/availability.schema.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/availability.service.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/docs/openapi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/docs/openapi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/middleware/validation.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/middleware/validation.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.container.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.container.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/subject/subject.assignment.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teaching.assignment.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teaching.assignment.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/teachingAssignment.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/test/unit/teaching.assignment.service.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/assignment/teacher/test/unit/teaching.assignment.service.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.repository.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.repository.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/arm.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/test/unit/arm.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/arm/test/unit/arm.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/class.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/class/level/class.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/Schedule/schedule.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/Schedule/schedule.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/Schedule/schedule.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/Schedule/schedule.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/Schedule/schedule.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/Schedule/schedule.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/period/period.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/school/school.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/school/school.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.container.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.container.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/subject.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/test/unit/subject.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/subject/test/unit/subject.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/teacher.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/teacher.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/teacher.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/teacher.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/teacher.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/teacher.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/teacher.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/teacher/teacher.service.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetabel-entry.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetabel-entry.repo.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.container.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.container.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.controller.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.interface.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.schema.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetable-entry.service.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.controller.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.interface.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/timetable.schema.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/routes/index.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/routes/index.route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/school.seeds.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/school.seeds.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/service/conflict-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/service/conflict-service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/period.seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/period.seed.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/subject.seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/subject.seed.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/teacher.seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/seeds/teacher.seed.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/test.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/utils/cleaner.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/utils/cleaner.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/utils/errorHandler.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/utils/errorHandler.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/utils/session.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/utils/session.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/package.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/TimetableEditor.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/TimetableView.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/AuthLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/AuthLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/timetable/Timetables.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/timetable/Timetables.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/AssignSubject.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/Assignment.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/ClassArm.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/Class_Level.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/DashBoard.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/Index.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/NotFound.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/NotImplemented.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/PastSessions.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/Period.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/Rooms.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/SessionDetails.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/Sessions.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/SubjectTeacherAssignment.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/Subjects.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/Teachers/TeacherAssignment.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/AuthForm.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/AuthLayout.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ChangePassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ChangePassword.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ForgotPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ForgotPassword.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/Login.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/Login.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ResetPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ResetPassword.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/authUi.ts" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Breadcrumbs.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Breadcrumbs.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/NetworkBanner.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/NetworkBanner.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Header.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Header.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Loader/LoadElement.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Loader/LoadElement.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Session/Banner.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Session/Banner.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Session/Content.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Session/Content.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/Sidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/SubjectMatrix.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/SubjectMatrix.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/TitleCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/TitleCard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/ClassArmTable.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/ClassArmTable.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/ClassCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/ClassCard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/ClassFilter.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/ClassFilter.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/ClassInspector.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/ClassInspector.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/classTypes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/class/classTypes.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/error/ErrorElement.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/error/ErrorElement.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/timetable/TimetableCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/timetable/TimetableCard.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/useNetworkStatus.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/context/SidebarContext.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/context/SidebarContext.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/form/SearchableSelect.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/form/SearchableSelect.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddClass_armModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddClass_armModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddRoomModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddRoomModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddSessionModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddSessionModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddTeacherModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddTeacherModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddTermModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AddTermModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/AssignTeacherModal.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/ConfirmModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/ConfirmModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/CreateTimetable.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/CreateTimetable.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/ImportSubjectModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/ImportSubjectModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/ImportTeacherModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/ImportTeacherModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/PeriodModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/PeriodModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/SubjectModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/SubjectModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/TeacherAvailabilityModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/modal/TeacherAvailabilityModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/subjects/Subject.type.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/subjects/Subject.type.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/subjects/SubjectFilter.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/subjects/SubjectFilter.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/teacher/TeacherFilter.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/teacher/TeacherFilter.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/config/navigation.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/config/navigation.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/data/assignment.mock.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/data/assignment.mock.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/data/lesson.mock.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/data/lesson.mock.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/hooks/Guest.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/hooks/Guest.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/index.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/Teaching-assignment.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/Teaching-assignment.interface.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/common.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/common.interface.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/timetable-entry.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/timetable-entry.interface.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/timetable.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/timetable.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/classArm.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/classArm.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/period.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/period.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/schedule.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/schedule.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/subject.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/interface/subject.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/layout/MainLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/layout/MainLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/layout/RootLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/layout/RootLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/lib/axios.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/lib/axios.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/lib/request.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/lib/request.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/loader/Loader1.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/loader/Loader1.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/root/session.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/root/session.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/academic-session.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/academic-session.store.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/assignment.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/assignment.store.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/teacher-availability.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/teacher-availability.store.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/timetable.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/timetable.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/auth.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/auth.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/class.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/class.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/period.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/period.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/subject.store.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/store/subject.store.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/utils/PeriodUtils.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/utils/PeriodUtils.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/utils/sessionUtils.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/utils/sessionUtils.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
     </list>
@@ -193,6 +477,13 @@
       <entry key="_C:/Projects/ClassGrid" value="3M1HVbRvW7b11ljQg1v309K1RtD" />
     </persistenceIdMap>
   </component>
+  <component name="FormatOnSaveOptions">
+    <option name="myRunOnSave" value="false" />
+    <option name="myAllFileTypesSelected" value="true" />
+    <option name="mySelectedFileTypes">
+      <set />
+    </option>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
@@ -205,7 +496,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/AhmNice/ClassGrid.git&quot;,
-    &quot;accountId&quot;: &quot;83dc33af-76ca-43e0-b639-28ad1c934c74&quot;
+    &quot;accountId&quot;: &quot;222d27b9-bf33-4296-b252-7182d5bc5223&quot;
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
@@ -213,69 +504,69 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0018865943951505" />
-      <entry key="MS500" value="1.2900537189490675" />
-      <entry key="S2" value="1.9948468191864848" />
-      <entry key="S5" value="2.4691595583720645" />
-      <entry key="S10" value="2.7054009462063577" />
-      <entry key="S30" value="2.8943641108440947" />
-      <entry key="S60" value="2.946672386240313" />
-      <entry key="M2" value="3.0381694777910697" />
-      <entry key="M5" value="4.546881349504842" />
-      <entry key="M10" value="7.955593563267238" />
-      <entry key="M15" value="11.036800176670889" />
-      <entry key="M30" value="19.93710380722346" />
-      <entry key="H1" value="36.23406593506496" />
-      <entry key="H2" value="56.634493810497595" />
-      <entry key="H4" value="77.7119612372647" />
-      <entry key="D1" value="285.78766781794394" />
-      <entry key="W1" value="669.5138800998484" />
+      <entry key="MS100" value="1.0390103296531754" />
+      <entry key="MS500" value="1.5226800501025823" />
+      <entry key="S2" value="1.8502741600641959" />
+      <entry key="S5" value="1.9371812526712149" />
+      <entry key="S10" value="1.968081222145753" />
+      <entry key="S30" value="1.9892451553577075" />
+      <entry key="S60" value="1.9946080430223527" />
+      <entry key="M2" value="1.997476960923008" />
+      <entry key="M5" value="2.2070522388516682" />
+      <entry key="M10" value="5.092669431768258" />
+      <entry key="M15" value="10.916788836006653" />
+      <entry key="M30" value="31.61713668063779" />
+      <entry key="H1" value="67.48995640356924" />
+      <entry key="H2" value="163.02151163362737" />
+      <entry key="H4" value="427.05858345710305" />
+      <entry key="D1" value="2297.7537914488557" />
+      <entry key="W1" value="5220.192109662139" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
-      <entry key="S2" value="6.296989853589982E-109" />
-      <entry key="S5" value="5.243885466044297E-44" />
-      <entry key="S10" value="2.2899961117170723E-22" />
-      <entry key="S30" value="6.373856994491575E-8" />
-      <entry key="S60" value="3.2659143395928245E-4" />
-      <entry key="M2" value="0.03064373129797668" />
-      <entry key="M5" value="0.5942970792660451" />
-      <entry key="M10" value="2.3428428280598927" />
-      <entry key="M15" value="4.78041189704082" />
-      <entry key="M30" value="13.680020400179766" />
-      <entry key="H1" value="30.274777034158124" />
-      <entry key="H2" value="50.35848871842855" />
-      <entry key="H4" value="69.13209000590807" />
-      <entry key="D1" value="182.10862013246782" />
-      <entry key="W1" value="346.10232918030397" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="4.732210365300931E-220" />
+      <entry key="S60" value="2.1753644926861412E-110" />
+      <entry key="M2" value="1.4754277081303277E-55" />
+      <entry key="M5" value="1.2783453050053665E-22" />
+      <entry key="M10" value="1.74383007476069E-11" />
+      <entry key="M15" value="1.0539488674479069E-7" />
+      <entry key="M30" value="8.173145525576593E-4" />
+      <entry key="H1" value="0.13328329614830192" />
+      <entry key="H2" value="2.5236778016059365" />
+      <entry key="H4" value="12.137997666420206" />
+      <entry key="D1" value="96.89057681656797" />
+      <entry key="W1" value="502.844820558559" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.002748609038358416" />
-      <entry key="MS500" value="0.5330962849649699" />
-      <entry key="S2" value="1.6860100907964921" />
-      <entry key="S5" value="2.3271351802920024" />
-      <entry key="S10" value="2.630450003418488" />
-      <entry key="S30" value="2.868394539519081" />
-      <entry key="S60" value="2.933873504669308" />
-      <entry key="M2" value="3.0615244132381516" />
-      <entry key="M5" value="5.131904433900369" />
-      <entry key="M10" value="10.286047934889833" />
-      <entry key="M15" value="15.80370402779393" />
-      <entry key="M30" value="33.60193404027403" />
-      <entry key="H1" value="66.49322810215698" />
-      <entry key="H2" value="106.98018266662406" />
-      <entry key="H4" value="146.83511263699546" />
-      <entry key="D1" value="467.8906040068691" />
-      <entry key="W1" value="1015.6142482234745" />
+      <entry key="MS100" value="0.9557453428758961" />
+      <entry key="MS500" value="1.4779827951422302" />
+      <entry key="S2" value="1.8341820828010027" />
+      <entry key="S5" value="1.930216667613052" />
+      <entry key="S10" value="1.9645048535733527" />
+      <entry key="S30" value="1.9880315298289104" />
+      <entry key="S60" value="1.9939985043380843" />
+      <entry key="M2" value="1.997171461292297" />
+      <entry key="M5" value="2.2068793363859314" />
+      <entry key="M10" value="5.091991308115316" />
+      <entry key="M15" value="10.9154958755247" />
+      <entry key="M30" value="31.61598443805125" />
+      <entry key="H1" value="67.62128001187989" />
+      <entry key="H2" value="165.54256476548426" />
+      <entry key="H4" value="439.1928180883145" />
+      <entry key="D1" value="2394.6405969111524" />
+      <entry key="W1" value="5723.034087239595" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="ProjectErrors" />
   </component>
   <component name="ProjectColorInfo">{
-  &quot;customColor&quot;: &quot;&quot;,
-  &quot;associatedIndex&quot;: 0
+  &quot;associatedIndex&quot;: 7,
+  &quot;fromUser&quot;: true
 }</component>
   <component name="ProjectId" id="3M1G269J3boqm42zQsbTis2RAl3" />
   <component name="ProjectLevelVcsManager">
@@ -284,13 +575,13 @@
   <component name="ProjectSessionTemplates">
     <option name="inlineTemplate">
       <template>
-        <option name="ensembleEnabled" value="true" />
-        <option name="ensembleTierId" value="balance" />
+        <option name="fusionEnabled" value="true" />
+        <option name="migratedFromRetiredEnsemble" value="true" />
         <option name="modeId" value="Agent" />
         <option name="model">
           <model>
             <option name="modelType" value="builtin_id" />
-            <option name="modelValue" value="ensemble" />
+            <option name="modelValue" value="fusion" />
           </model>
         </option>
         <option name="targetType" value="BACKGROUND" />
@@ -299,13 +590,13 @@
     </option>
     <option name="panelTemplate">
       <template>
-        <option name="ensembleEnabled" value="true" />
-        <option name="ensembleTierId" value="balance" />
-        <option name="modeId" value="Ask" />
+        <option name="fusionEnabled" value="true" />
+        <option name="fusionTierId" value="balance" />
+        <option name="modeId" value="Agent" />
         <option name="model">
           <model>
             <option name="modelType" value="builtin_id" />
-            <option name="modelValue" value="ensemble" />
+            <option name="modelValue" value="fusion" />
           </model>
         </option>
         <option name="targetType" value="BACKGROUND" />
@@ -330,16 +621,19 @@
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Projects/ClassGrid&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.standard&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.standard&quot;: &quot;&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
     &quot;prettierjs.PrettierConfiguration.Package&quot;: &quot;C:\\Projects\\ClassGrid\\node_modules\\prettier&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Projects\\ClassGrid\\apps\\web\\node_modules\\typescript\\lib&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;terminal&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Projects\\ClassGrid\\apps\\api\\node_modules\\typescript\\lib&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
   &quot;keyToStringList&quot;: {
@@ -350,16 +644,17 @@
 }</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Projects\ClassGrid\.agent" />
+      <recent name="C:\Projects\ClassGrid\apps\api\src\service\generator\__tests__\unit" />
+      <recent name="C:\Projects\ClassGrid\apps\api\src\service\generator\__tests__\integration" />
+      <recent name="C:\Projects\ClassGrid\apps\api\src\modules" />
       <recent name="C:\Projects\ClassGrid\apps\api\src\service\generator\helper" />
-      <recent name="C:\Projects\ClassGrid\apps\web\src\hooks" />
-      <recent name="C:\Projects\ClassGrid\apps\web\src\Pages\timetable" />
-      <recent name="C:\Projects\ClassGrid\apps\api\src\model\teacher\availability" />
     </key>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-WS-263.7307.202" />
+        <option value="bundled-js-predefined-d6986cc7102b-9f26556bf277-JavaScript-WS-263.9005.87" />
       </set>
     </attachedChunks>
   </component>
@@ -391,11 +686,54 @@
       <workItem from="1795255141656" duration="781000" />
       <workItem from="1795255968177" duration="10241000" />
       <workItem from="1795267324746" duration="501000" />
-      <workItem from="1795276789213" duration="811000" />
+      <workItem from="1795276789213" duration="1926000" />
+      <workItem from="1795433197909" duration="1742000" />
+      <workItem from="1795717130311" duration="598000" />
+      <workItem from="1795721209467" duration="809000" />
+      <workItem from="1795722457104" duration="752000" />
+      <workItem from="1795788236957" duration="597000" />
+      <workItem from="1795862662595" duration="11303000" />
+      <workItem from="1795960515663" duration="686000" />
+      <workItem from="1796205463842" duration="2950000" />
+      <workItem from="1796284112398" duration="825000" />
+      <workItem from="1796470306659" duration="9290000" />
+      <workItem from="1796497112992" duration="6271000" />
+      <workItem from="1796546295547" duration="373000" />
+      <workItem from="1796641481111" duration="6740000" />
+      <workItem from="1796832790821" duration="4081000" />
+      <workItem from="1796845468497" duration="2948000" />
+      <workItem from="1796890500165" duration="7022000" />
+      <workItem from="1796973879532" duration="1271000" />
+      <workItem from="1796992312487" duration="1041000" />
+      <workItem from="1797054858335" duration="14860000" />
+      <workItem from="1797364785194" duration="33929000" />
+      <workItem from="1797569813148" duration="14433000" />
+      <workItem from="1797599857895" duration="46879000" />
+      <workItem from="1797842360686" duration="1169000" />
+      <workItem from="1797843562238" duration="548000" />
+      <workItem from="1797844131841" duration="2161000" />
+      <workItem from="1797846341446" duration="5953000" />
+      <workItem from="1797852420594" duration="15476000" />
+      <workItem from="1797882212059" duration="9164000" />
+      <workItem from="1797916455070" duration="5309000" />
+      <workItem from="1797935038023" duration="3013000" />
     </task>
+    <task id="LOCAL-00001" summary="Feat: Implement timetable generation and editing workflow&#10;&#10;- Add timetable constraint-based generation and conflict detection&#10;- Add teacher availability management&#10;- Add timetable entry CRUD operations and editor UI&#10;- Improve timetable viewing, saving, and offline draft handling&#10;- Add generator helpers, scoring, solver logic, and tests&#10;- Update timetable and school configuration APIs">
+      <option name="closed" value="true" />
+      <created>1795277806493</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1795277806493</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Feat: Implement timetable generation and editing workflow&#10;&#10;- Add timetable constraint-based generation and conflict detection&#10;- Add teacher availability management&#10;- Add timetable entry CRUD operations and editor UI&#10;- Improve timetable viewing, saving, and offline draft handling&#10;- Add generator helpers, scoring, solver logic, and tests&#10;- Update timetable and school configuration APIs" />
+    <option name="LAST_COMMIT_MESSAGE" value="Feat: Implement timetable generation and editing workflow&#10;&#10;- Add timetable constraint-based generation and conflict detection&#10;- Add teacher availability management&#10;- Add timetable entry CRUD operations and editor UI&#10;- Improve timetable viewing, saving, and offline draft handling&#10;- Add generator helpers, scoring, solver logic, and tests&#10;- Update timetable and school configuration APIs" />
   </component>
 </project>

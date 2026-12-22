@@ -1,4 +1,4 @@
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Loader, X } from "lucide-react";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -56,7 +56,7 @@ const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(" ");
 
 const INPUT =
-  "w-full rounded-sm border bg-(--input-bg) px-space-md py-space-sm text-sm text-on-surface placeholder:text-on-surface-variant/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full rounded-control border bg-(--input-bg) px-space-md py-space-sm text-sm text-on-surface placeholder:text-on-surface-variant/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
@@ -64,19 +64,29 @@ const FOCUS_RING =
 const borderFor = (hasError: boolean) =>
   hasError ? "border-error" : "border-(--input-border)";
 
+/** "FIRST" -> "First Term" */
+const termLabel = (name: string) =>
+  `${name.charAt(0)}${name.slice(1).toLowerCase()} Term`;
+
 interface FieldProps {
   label: string;
   htmlFor: string;
   error?: string;
+  hint?: string;
   children: React.ReactNode;
 }
 
-const Field = ({ label, htmlFor, error, children }: FieldProps) => (
+const Field = ({ label, htmlFor, error, hint, children }: FieldProps) => (
   <div className="space-y-space-xs">
     <label htmlFor={htmlFor} className="text-sm font-medium text-on-surface">
       {label}
     </label>
     {children}
+    {hint && !error && (
+      <p id={`${htmlFor}-hint`} className="text-xs text-on-surface-variant">
+        {hint}
+      </p>
+    )}
     {error && (
       <p id={`${htmlFor}-error`} role="alert" className="text-xs text-error">
         {error}
@@ -104,6 +114,8 @@ const AddTermModal = ({
 
   const uid = useId();
   const titleId = `${uid}-title`;
+  const descId = `${uid}-description`;
+  const currentHintId = `${uid}-current-hint`;
   const ids = {
     name: `${uid}-name`,
     start: `${uid}-start`,
@@ -118,7 +130,7 @@ const AddTermModal = ({
 
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Only exams are optional now; mid-term break is required.
+  // Only exams are optional; the mid-term break is required.
   const hasExams = !!(term?.examStartDate || term?.examEndDate);
   const [showExtras, setShowExtras] = useState(hasExams);
   const updateTerm = useAcademicSessionStore((state) => state.updateTerm);
@@ -168,6 +180,7 @@ const AddTermModal = ({
   // Escape closes; Tab stays inside the dialog.
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
+      e.stopPropagation();
       close();
       return;
     }
@@ -213,6 +226,19 @@ const AddTermModal = ({
     return true;
   };
 
+  /** Break and exam dates depend on the term dates, so re-check any already filled in. */
+  const revalidateInnerDates = () => {
+    const dependents = (
+      [
+        "midTermStartDate",
+        "midTermEndDate",
+        "examStartDate",
+        "examEndDate",
+      ] as const
+    ).filter((key) => getValues(key));
+    if (dependents.length > 0) void trigger(dependents);
+  };
+
   // Mid-term break is REQUIRED: both dates are mandatory, in order,
   // and inside the term.
   const breakRules = {
@@ -222,7 +248,7 @@ const AddTermModal = ({
         return withinTerm(value);
       },
       onChange: () => {
-        if (getValues("midTermEndDate")) trigger("midTermEndDate");
+        if (getValues("midTermEndDate")) void trigger("midTermEndDate");
       },
     },
     end: {
@@ -250,7 +276,7 @@ const AddTermModal = ({
         return withinTerm(value);
       },
       onChange: () => {
-        if (getValues("examEndDate")) trigger("examEndDate");
+        if (getValues("examEndDate")) void trigger("examEndDate");
       },
     },
     end: {
@@ -274,6 +300,55 @@ const AddTermModal = ({
     }
   };
 
+  const applyServerErrors = (
+    serverErrors: Array<{ field: string; message: string }>,
+    fallback: string,
+  ) => {
+    const fieldKeys: Array<keyof TermFormValues> = [
+      "name",
+      "startDate",
+      "endDate",
+      "isCurrent",
+      "midTermStartDate",
+      "midTermEndDate",
+      "examStartDate",
+      "examEndDate",
+    ];
+    const banner: string[] = [];
+    let focused = false;
+
+    for (const { field, message } of serverErrors) {
+      const fieldName = field.split(".").pop() ?? field;
+      const key = fieldName.replace(/_([a-z])/g, (_, char: string) =>
+        char.toUpperCase(),
+      );
+      if (fieldKeys.includes(key as keyof TermFormValues)) {
+        const typedKey = key as keyof TermFormValues;
+        setError(
+          typedKey,
+          { type: "server", message },
+          { shouldFocus: !focused },
+        );
+        focused = true;
+      } else {
+        banner.push(message);
+      }
+    }
+
+    if (banner.length) {
+      setError("root.server", { message: banner.join(" ") });
+    } else if (!focused) {
+      setError("root.server", { message: fallback });
+    }
+    if (
+      serverErrors.some((error) =>
+        /exam(Start|End|_start|_end)/i.test(error.field),
+      )
+    ) {
+      setShowExtras(true);
+    }
+  };
+
   const submit = async (values: TermFormValues) => {
     const data: ITermCreate = {
       sessionId,
@@ -291,8 +366,17 @@ const AddTermModal = ({
       const res = isEditing
         ? await updateTerm(sessionId, term.id, data)
         : await createTerm(sessionId, data);
-      console.log("AddTermModal: submit result", res);
       if (res && res.success) onClose();
+      else if (res?.errors?.length) {
+        applyServerErrors(
+          res.errors,
+          res.message || "Could not save the term. Try again.",
+        );
+      } else {
+        setError("root.server", {
+          message: res?.message || "Could not save the term. Try again.",
+        });
+      }
     } catch (err) {
       setError("root.server", {
         message:
@@ -309,23 +393,24 @@ const AddTermModal = ({
     id: string,
     key: keyof TermFormValues,
     options: UseFormRegisterReturn,
-    extra?: { min?: string; max?: string },
+    extra?: { min?: string; max?: string; required?: boolean },
   ) => (
     <input
       id={id}
       type="date"
       min={extra?.min || undefined}
       max={extra?.max || undefined}
+      aria-required={extra?.required ? "true" : undefined}
       aria-invalid={!!errors[key]}
       aria-describedby={errors[key] ? `${id}-error` : undefined}
-      className={cx(INPUT, borderFor(!!errors[key]))}
+      className={cx(INPUT, "num", borderFor(!!errors[key]))}
       {...options}
     />
   );
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-md sm:p-space-lg"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -335,22 +420,33 @@ const AddTermModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={descId}
         onKeyDown={handleKeyDown}
-        className="max-h-full w-full max-w-lg overflow-y-auto rounded-xl bg-surface shadow-xl"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col rounded-overlay border border-border bg-surface shadow-modal"
       >
-        <div className="flex items-center justify-between gap-space-md border-b border-outline-variant/30 p-space-lg">
-          <h2
-            id={titleId}
-            className="font-heading text-lg font-semibold text-on-surface"
-          >
-            {isEditing && term ? `Edit ${term.name}` : "Add term"}
-          </h2>
+        {/* Header */}
+        <div className="flex items-start justify-between gap-space-md border-b border-border px-space-xl py-space-lg">
+          <div className="min-w-0">
+            <h2
+              id={titleId}
+              className="font-heading text-lg font-semibold text-on-surface"
+            >
+              {isEditing && term ? `Edit ${termLabel(term.name)}` : "Add term"}
+            </h2>
+            <p
+              id={descId}
+              className="mt-space-xs text-sm text-on-surface-variant"
+            >
+              Term, break and exam dates must fall inside the session.
+            </p>
+          </div>
           <button
             type="button"
             onClick={close}
+            disabled={isSubmitting}
             aria-label="Close"
             className={cx(
-              "grid h-8 w-8 shrink-0 place-items-center rounded-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface motion-reduce:transition-none",
+              "grid h-8 w-8 shrink-0 place-items-center rounded-control text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
               FOCUS_RING,
             )}
           >
@@ -358,13 +454,18 @@ const AddTermModal = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(submit, onInvalid)} noValidate>
-          <div className="space-y-space-lg p-space-lg">
+        {/* Form: only the body scrolls, so the actions stay in view */}
+        <form
+          onSubmit={handleSubmit(submit, onInvalid)}
+          noValidate
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="scrollable-container flex-1 space-y-space-lg px-space-xl py-space-lg">
             {/* Limits the dates must fit inside */}
-            <div className="space-y-space-xs rounded-sm bg-surface-container p-space-md text-sm text-on-surface-variant">
+            <div className="space-y-space-xs rounded-card border border-border bg-surface-container-low p-space-md text-on-surface-variant">
               <p className="text-xs">
                 Session runs{" "}
-                <span className="font-mono text-on-surface">
+                <span className="num font-mono text-on-surface">
                   {formatRange(sessionStart, sessionEnd)}
                 </span>
               </p>
@@ -374,7 +475,7 @@ const AddTermModal = ({
                   {others
                     .map(
                       (o) =>
-                        `${o.name} (${formatRange(o.startDate ?? null, o.endDate ?? null)})`,
+                        `${termLabel(o.name)} (${formatRange(o.startDate ?? null, o.endDate ?? null)})`,
                     )
                     .join(", ")}
                 </p>
@@ -384,15 +485,20 @@ const AddTermModal = ({
             {errors.root?.server && (
               <p
                 role="alert"
-                className="rounded-sm bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
+                className="rounded-control border border-error/40 bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
               >
                 {errors.root.server.message}
               </p>
             )}
 
-            <Field label="Term" htmlFor={ids.name} error={errors.name?.message}>
+            <Field
+              label="Term (required)"
+              htmlFor={ids.name}
+              error={errors.name?.message}
+            >
               <select
                 id={ids.name}
+                aria-required="true"
                 aria-invalid={!!errors.name}
                 aria-describedby={errors.name ? `${ids.name}-error` : undefined}
                 className={cx(INPUT, borderFor(!!errors.name))}
@@ -400,7 +506,7 @@ const AddTermModal = ({
                   validate: (value) => {
                     if (!value) return "Select a term";
                     if (others.some((o) => o.name === value)) {
-                      return `${value} already exists in this session`;
+                      return `${termLabel(value)} already exists in this session`;
                     }
                     return true;
                   },
@@ -415,7 +521,7 @@ const AddTermModal = ({
                     value={name}
                     disabled={others.some((o) => o.name === name)}
                   >
-                    {name.charAt(0) + name.slice(1).toLowerCase()} Term
+                    {termLabel(name)}
                   </option>
                 ))}
               </select>
@@ -423,7 +529,7 @@ const AddTermModal = ({
 
             <div className="grid gap-space-lg sm:grid-cols-2">
               <Field
-                label="Start date"
+                label="Start date (required)"
                 htmlFor={ids.start}
                 error={errors.startDate?.message}
               >
@@ -433,17 +539,18 @@ const AddTermModal = ({
                   register("startDate", {
                     validate: (value) =>
                       value ? withinSession(value) : "Choose a start date",
-                    // Re-check the end date, but only once one has been picked.
+                    // Re-check the end date (once picked) and any inner dates.
                     onChange: () => {
-                      if (getValues("endDate")) trigger("endDate");
+                      if (getValues("endDate")) void trigger("endDate");
+                      revalidateInnerDates();
                     },
                   }),
-                  { min: sessionStartStr, max: sessionEndStr },
+                  { min: sessionStartStr, max: sessionEndStr, required: true },
                 )}
               </Field>
 
               <Field
-                label="End date"
+                label="End date (required)"
                 htmlFor={ids.end}
                 error={errors.endDate?.message}
               >
@@ -468,39 +575,49 @@ const AddTermModal = ({
                           )
                         : undefined;
                       if (clash) {
-                        return `Overlaps ${clash.name} (${formatRange(
+                        return `Overlaps ${termLabel(clash.name)} (${formatRange(
                           clash.startDate ?? null,
                           clash.endDate ?? null,
                         )})`;
                       }
                       return true;
                     },
+                    onChange: revalidateInnerDates,
                   }),
-                  { min: sessionStartStr, max: sessionEndStr },
+                  { min: sessionStartStr, max: sessionEndStr, required: true },
                 )}
               </Field>
             </div>
 
-            {/* Current term checkbox */}
-            <div className="flex items-center gap-space-sm">
-              <input
-                type="checkbox"
-                id={ids.isCurrent}
-                aria-describedby={
-                  errors.isCurrent ? `${ids.isCurrent}-error` : undefined
-                }
-                className={cx(
-                  "h-4 w-4 shrink-0 rounded-sm border text-primary accent-primary",
-                  FOCUS_RING,
-                  errors.isCurrent && "border-error",
-                )}
-                {...register("isCurrent")}
-              />
+            {/* Current term */}
+            <div className="space-y-space-xs">
               <label
                 htmlFor={ids.isCurrent}
-                className="text-sm font-medium text-on-surface"
+                className="flex cursor-pointer items-start gap-space-sm text-sm text-on-surface"
               >
-                Current term
+                <input
+                  type="checkbox"
+                  id={ids.isCurrent}
+                  aria-describedby={cx(
+                    currentHintId,
+                    errors.isCurrent && `${ids.isCurrent}-error`,
+                  )}
+                  className={cx(
+                    "mt-0.5 h-4 w-4 shrink-0 rounded-sm border accent-primary",
+                    FOCUS_RING,
+                    errors.isCurrent && "border-error",
+                  )}
+                  {...register("isCurrent")}
+                />
+                <span>
+                  <span className="font-medium">Current term</span>
+                  <span
+                    id={currentHintId}
+                    className="mt-space-xs block text-xs text-on-surface-variant"
+                  >
+                    Marks the term the school is in right now.
+                  </span>
+                </span>
               </label>
               {errors.isCurrent?.message && (
                 <p
@@ -513,12 +630,12 @@ const AddTermModal = ({
               )}
             </div>
 
-            {/* Mid-term break — always visible and required */}
+            {/* Mid-term break: always visible and required */}
             <fieldset className="space-y-space-sm">
               <legend className="text-sm font-medium text-on-surface">
-                Mid-term break
+                Mid-term break (required)
               </legend>
-              <div className="grid gap-space-lg sm:grid-cols-2">
+              <div className="grid gap-space-lg pt-space-xs sm:grid-cols-2">
                 <Field
                   label="From"
                   htmlFor={ids.breakStart}
@@ -528,6 +645,7 @@ const AddTermModal = ({
                     ids.breakStart,
                     "midTermStartDate",
                     register("midTermStartDate", breakRules.start),
+                    { required: true },
                   )}
                 </Field>
                 <Field
@@ -539,12 +657,13 @@ const AddTermModal = ({
                     ids.breakEnd,
                     "midTermEndDate",
                     register("midTermEndDate", breakRules.end),
+                    { required: true },
                   )}
                 </Field>
               </div>
             </fieldset>
 
-            {/* Optional details — exams only */}
+            {/* Optional details: exams only */}
             <div>
               <button
                 type="button"
@@ -552,7 +671,7 @@ const AddTermModal = ({
                 aria-expanded={showExtras}
                 aria-controls={ids.extras}
                 className={cx(
-                  "inline-flex items-center gap-space-xs rounded-sm text-sm font-medium text-on-surface",
+                  "inline-flex items-center gap-space-xs rounded-control px-space-xs py-space-xs text-sm font-medium text-on-surface hover:bg-surface-container motion-reduce:transition-none",
                   FOCUS_RING,
                 )}
               >
@@ -574,9 +693,7 @@ const AddTermModal = ({
                 className="mt-space-md space-y-space-lg"
               >
                 <fieldset className="space-y-space-sm">
-                  <legend className="text-sm font-medium text-on-surface">
-                    Examinations
-                  </legend>
+                  <legend className="sr-only">Examinations</legend>
                   <div className="grid gap-space-lg sm:grid-cols-2">
                     <Field
                       label="From"
@@ -606,13 +723,14 @@ const AddTermModal = ({
             </div>
           </div>
 
-          <div className="flex justify-end gap-space-sm border-t border-outline-variant/30 p-space-lg">
+          {/* Footer */}
+          <div className="flex justify-end gap-space-sm border-t border-border px-space-xl py-space-md">
             <button
               type="button"
               onClick={close}
               disabled={isSubmitting}
               className={cx(
-                "rounded-sm px-space-lg py-space-sm text-sm font-medium text-on-surface transition-colors hover:bg-surface-container disabled:opacity-60 motion-reduce:transition-none",
+                "rounded-control px-space-lg py-space-sm text-sm font-medium text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
                 FOCUS_RING,
               )}
             >
@@ -622,15 +740,25 @@ const AddTermModal = ({
               type="submit"
               disabled={isSubmitting}
               className={cx(
-                "rounded-sm bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-60 motion-reduce:transition-none",
+                "inline-flex items-center gap-space-sm rounded-control bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
                 FOCUS_RING,
               )}
             >
-              {isSubmitting
-                ? "Saving…"
-                : isEditing
-                  ? "Save changes"
-                  : "Add term"}
+              {isSubmitting ? (
+                <>
+                  <Loader
+                    size={16}
+                    strokeWidth={2}
+                    className="motion-safe:animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>Saving…</span>
+                </>
+              ) : isEditing ? (
+                "Save changes"
+              ) : (
+                "Add term"
+              )}
             </button>
           </div>
         </form>

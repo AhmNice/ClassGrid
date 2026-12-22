@@ -13,7 +13,7 @@ import { useClassStore } from "../../store/class.store.ts";
 import { useTimetableEntryStore } from "../../store/timetable-entry.ts";
 import { useTimetableStore } from "../../store/timetable.store.ts";
 import { usePeriodStore } from "../../store/period.store.ts";
-import { slotKey } from "../../components/timetable/class-view/ScheduleBody.tsx";
+import { slotKey } from "../../components/timetable/class-view/scheduleUtils.ts";
 
 const TimetableView = () => {
   const { id } = useParams<{ id: string }>();
@@ -33,7 +33,9 @@ const TimetableView = () => {
   const fetchClassEntries = useTimetableEntryStore(
     (state) => state.fetchClassEntries,
   );
+  const periods = usePeriodStore((state) => state.periods);
   const periodsLoading = usePeriodStore((state) => state.loading);
+  const getPeriods = usePeriodStore((state) => state.getPeriods);
 
   const [classArmId, setClassArmId] = useState("");
   const [view, setView] = useState<EditorView>("class");
@@ -42,6 +44,10 @@ const TimetableView = () => {
     if (id) void getTimetable(id);
     if (classArms.length === 0) void getClassArms();
   }, [id, getTimetable, getClassArms, classArms.length]);
+
+  useEffect(() => {
+    if (periods.length === 0) void getPeriods();
+  }, [getPeriods, periods.length]);
 
   const sortedClassArms = useMemo(
     () =>
@@ -58,17 +64,17 @@ const TimetableView = () => {
     [classArms],
   );
 
+  const selectedClassArmId = classArmId || sortedClassArms[0]?.id || "";
+
   useEffect(() => {
-    if (!classArmId && sortedClassArms[0]) {
-      setClassArmId(sortedClassArms[0].id);
+    if (id && selectedClassArmId) {
+      void fetchClassEntries(id, selectedClassArmId);
     }
-  }, [classArmId, sortedClassArms]);
+  }, [id, selectedClassArmId, fetchClassEntries]);
 
-  useEffect(() => {
-    if (id && classArmId) void fetchClassEntries(id, classArmId);
-  }, [id, classArmId, fetchClassEntries]);
-
-  const selectedClass = sortedClassArms.find((arm) => arm.id === classArmId);
+  const selectedClass = sortedClassArms.find(
+    (arm) => arm.id === selectedClassArmId,
+  );
   const lessonEntries = useMemo<Record<string, LessonData>>(
     () =>
       Object.fromEntries(
@@ -126,7 +132,7 @@ const TimetableView = () => {
             <>
               <ClassArmSelect
                 arms={sortedClassArms}
-                value={classArmId}
+                value={selectedClassArmId}
                 onChange={setClassArmId}
               />
               {selectedClass && (
@@ -149,7 +155,9 @@ const TimetableView = () => {
             <button
               type="button"
               onClick={() => {
-                if (id && classArmId) void fetchClassEntries(id, classArmId);
+                if (id && selectedClassArmId) {
+                  void fetchClassEntries(id, selectedClassArmId);
+                }
               }}
               className="inline-flex cursor-pointer items-center gap-space-xs font-medium hover:underline"
             >

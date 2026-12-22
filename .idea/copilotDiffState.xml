@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="$PROJECT_DIR$/apps/web/src/utils/lazyWithRetry.tsx">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/apps/web/src/utils/lazyWithRetry.tsx" />
+              <option name="originalContent" value="import { lazy, type ComponentType } from &quot;react&quot;;&#10;&#10;export function lazyWithRetry&lt;T extends ComponentType&lt;any&gt;&gt;(&#10;  factory: () =&gt; Promise&lt;{ default: T }&gt;,&#10;) {&#10;  return lazy(async () =&gt; {&#10;    try {&#10;      const mod = await factory();&#10;      sessionStorage.removeItem(&quot;chunk-retry&quot;);&#10;      return mod;&#10;    } catch (err) {&#10;      if (!sessionStorage.getItem(&quot;chunk-retry&quot;)) {&#10;        sessionStorage.setItem(&quot;chunk-retry&quot;, &quot;1&quot;);&#10;        window.location.reload();&#10;        return new Promise&lt;never&gt;(() =&gt; {}); // wait for the reload&#10;      }&#10;      throw err; // already retried, let ErrorElement handle it&#10;    }&#10;  });&#10;}&#10;" />
+              <option name="updatedContent" value="import { lazy, type ComponentType } from &quot;react&quot;;&#10;&#10;export function lazyWithRetry&lt;T extends ComponentType&lt;never&gt;&gt;(&#10;  factory: () =&gt; Promise&lt;{ default: T }&gt;,&#10;) {&#10;  return lazy(async () =&gt; {&#10;    try {&#10;      const mod = await factory();&#10;      sessionStorage.removeItem(&quot;chunk-retry&quot;);&#10;      return mod;&#10;    } catch (err) {&#10;      if (!sessionStorage.getItem(&quot;chunk-retry&quot;)) {&#10;        sessionStorage.setItem(&quot;chunk-retry&quot;, &quot;1&quot;);&#10;        window.location.reload();&#10;        return new Promise&lt;never&gt;(() =&gt; {}); // wait for the reload&#10;      }&#10;      throw err; // already retried, let ErrorElement handle it&#10;    }&#10;  });&#10;}&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

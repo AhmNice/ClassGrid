@@ -1,6 +1,8 @@
 export interface IClassArm {
   id: string;
+  schoolId: string;
   classLevelId: string;
+  academicTrackId: string | null;
   name: string;
   isActive: boolean;
   createdAt: Date;
@@ -12,8 +14,9 @@ export interface ISummaryClassArmItem {
   classLevelId: string;
   className: string;
   classStage: string;
+  academicTrackId: string | null;
   isActive: boolean;
-  track?: string;
+  track: string | null;
   // subjects?:Subject[];
   room?: string;
   createdAt: Date;
@@ -27,18 +30,22 @@ export interface IClassLevelSummary {
 }
 export interface IClassArmItem extends IClassArm {
   classLevel: IClassLevelSummary;
+  academicTrack: { name: string } | null;
 }
 export interface IClassArmCreate {
   classLevelId: string;
   name: string;
   isActive?: boolean;
+  academicTrackId?: string | null;
 }
 export interface IClassArmUpdate {
   name?: string;
   isActive?: boolean;
+  academicTrackId?: string | null;
 }
 
 export interface IClassArmListQuery {
+  schoolId: string;
   query?: string;
   isActive?: boolean;
   page: number;

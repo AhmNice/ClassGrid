@@ -9,6 +9,9 @@ import {
   teacherTeachingAssignmentsReqSchema,
   teachingAssignmentListReqSchema,
   updateTeachingAssignmentReqSchema,
+  bulkCreateTeachingAssignmentsReqSchema,
+  bulkUpdateTeachingAssignmentsReqSchema,
+  bulkUnassignTeachingAssignmentsReqSchema,
 } from "./teachingAssignment.schema.js";
 
 const teachingAssignmentRouter = express.Router();
@@ -23,6 +26,21 @@ teachingAssignmentRouter.post(
   "/",
   validate(createTeachingAssignmentReqSchema),
   teachingAssignmentController.create,
+);
+teachingAssignmentRouter.post(
+  "/bulk",
+  validate(bulkCreateTeachingAssignmentsReqSchema),
+  teachingAssignmentController.bulkCreate,
+);
+teachingAssignmentRouter.patch(
+  "/bulk",
+  validate(bulkUpdateTeachingAssignmentsReqSchema),
+  teachingAssignmentController.bulkUpdate,
+);
+teachingAssignmentRouter.delete(
+  "/bulk",
+  validate(bulkUnassignTeachingAssignmentsReqSchema),
+  teachingAssignmentController.bulkUnassign,
 );
 teachingAssignmentRouter.get(
   "/teachers/:teacherId",

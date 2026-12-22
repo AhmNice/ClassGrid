@@ -161,26 +161,35 @@ export class SessionService {
         SessionService.clearSessionCookies(res);
     }
     static async logout(req, res) {
-        const accessToken = req.cookies[config.ACCESS_TOKEN_NAME];
-        const refreshToken = req.cookies[config.REFRESH_TOKEN_NAME];
+        const tokens = [
+            [req.cookies?.[config.ACCESS_TOKEN_NAME], "access"],
+            [req.cookies?.[config.REFRESH_TOKEN_NAME], "refresh"],
+        ];
         try {
-            const decoded = accessToken
-                ? SessionService.verifyTokenOfType(accessToken, "access", {
-                    ignoreExpiration: true,
-                })
-                : refreshToken
-                    ? SessionService.verifyTokenOfType(refreshToken, "refresh", {
+            const sessions = new Map();
+            for (const [token, type] of tokens) {
+                if (typeof token !== "string")
+                    continue;
+                try {
+                    const decoded = SessionService.verifyTokenOfType(token, type, {
                         ignoreExpiration: true,
-                    })
-                    : null;
-            if (decoded) {
-                await TokenService.invalidateToken(decoded.userId, decoded.sessionId);
+                    });
+                    if (typeof decoded.userId === "string" &&
+                        typeof decoded.sessionId === "string") {
+                        sessions.set(JSON.stringify([decoded.userId, decoded.sessionId]), decoded);
+                    }
+                }
+                catch {
+                    // Invalid or malformed cookies must not prevent clearing the others.
+                }
             }
+            const results = await Promise.allSettled([...sessions.values()].map(({ userId, sessionId }) => TokenService.invalidateToken(userId, sessionId)));
+            const failure = results.find((result) => result.status === "rejected");
+            if (failure?.status === "rejected")
+                throw failure.reason;
         }
-        catch {
-            // Bad signature or DB error: still clear the cookies below.
+        finally {
+            SessionService.clearSessionCookies(res);
         }
-        SessionService.clearSessionCookies(res);
-        return { success: true };
     }
 }

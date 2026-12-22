@@ -75,6 +75,8 @@ const toCreateData = (e) => ({
     roomId: e.roomId || null,
     isLocked: e.isLocked ?? false,
     note: e.note ?? null,
+    ...(e.createdById !== undefined && { createdById: e.createdById }),
+    ...(e.updatedById !== undefined && { updatedById: e.updatedById }),
 });
 export class TimetableEntryRepo {
     db;

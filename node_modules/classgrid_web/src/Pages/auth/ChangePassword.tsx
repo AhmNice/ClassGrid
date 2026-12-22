@@ -1,7 +1,7 @@
 import toast from "react-hot-toast";
 import { useForm } from "react-hook-form";
-import { FormError, PasswordInput, SubmitButton } from "./AuthForm";
-import { showServerFailure, wait, type ActionResult } from "./authUi";
+import { FormError, PasswordInput, SubmitButton } from "../../components/auth/AuthForm";
+import { showServerFailure, wait, type ActionResult } from "../../utils/authUi";
 
 interface ChangePasswordFormValues {
   currentPassword: string;

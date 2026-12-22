@@ -1,0 +1,22 @@
+/* Append inside the existing `@layer components { ... }` block in index.css.
+   No existing token values are changed. */
+
+/* Faint grid lines behind the hero, drawn from the existing border token */
+.landing-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border-color) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border-color) 55%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 60% 35%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 35%, #000 25%, transparent 75%);
+}
+
+/* One-time soft entrance for the hero preview */
+.enter-fade {
+  opacity: 0;
+  animation: fade-in 400ms ease-out 80ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-fade { opacity: 1; animation: none; }
+}

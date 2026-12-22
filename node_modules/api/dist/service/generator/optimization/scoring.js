@@ -1,0 +1,33 @@
+/**
+ * Counts how many distinct days of the week a given teaching assignment
+ * (`assignmentId`) currently appears on in the timetable.
+ */
+export const countTeachingDays = (timetable, assignmentId) => {
+    // Deduplicate days with a Set so multiple lessons on the same day count once.
+    const teachingDays = new Set(timetable
+        .filter((placedLesson) => placedLesson.lesson.assignmentId === assignmentId)
+        .map((placedLesson) => placedLesson.day));
+    return teachingDays.size;
+};
+/**
+ * Computes the spread score for an assignment based on how many distinct days
+ * its lessons are distributed across (higher means more spread out).
+ */
+export const calculateDistributionScore = (timetable, assignmentId) => {
+    return countTeachingDays(timetable, assignmentId);
+};
+/**
+ * Returns the marginal gain (`1` or `0`) in spread score if `candidate` is
+ * added to `timetable`: `1` when placing `candidate` introduces a new day for
+ * that assignment, or `0` when the assignment already has a lesson that day.
+ */
+export const calculateDistributionGain = (timetable, candidate) => {
+    const assignmentId = candidate.lesson.assignmentId;
+    const currentScore = calculateDistributionScore(timetable, assignmentId);
+    // Avoid extra array allocation/filtering: a new day is gained only if this
+    // assignment has no existing lesson on `candidate.day`.
+    const hasLessonOnCandidateDay = timetable.some((placedLesson) => placedLesson.lesson.assignmentId === assignmentId &&
+        placedLesson.day === candidate.day);
+    const newScore = hasLessonOnCandidateDay ? currentScore : currentScore + 1;
+    return newScore - currentScore;
+};

@@ -15,6 +15,9 @@ import { teachingAssignmentRouter } from "@/model/assignment/teacher/teachingAss
 import { teacherSubjectRouter } from "@/model/assignment/teacher-subject/teacher-subject.route.js";
 import timetableRouter from "@/model/timetable/timetable.route.js";
 import timetableEntryRouter from "@/model/timetable/entry/timetable-entry.route.js";
+import timetableConfigRouter from "@/model/timetable-config/timetable-config.route.js";
+import academicTrackRouter from "@/model/academic-track/academic-track.route.js";
+import subjectCatalogueRouter from "@/model/subject/catalogue/catalogue.route.js";
 const router = express.Router();
 router.get("/health", (req, res) => {
     res.status(200).json({ status: "ok" });
@@ -25,7 +28,9 @@ router.use("/academic-sessions/:sessionId/terms", termRouter);
 router.use("/class-levels", classLevelRouter);
 router.use("/teachers/:teacherId/availability", teacherAvailabilityRouter);
 router.use("/teachers", teacherRouter);
+router.use("/subjects/catalogue", subjectCatalogueRouter);
 router.use("/subjects", subjectRouter);
+router.use("/academic-tracks", academicTrackRouter);
 router.use("/rooms", roomRouter);
 router.use("/periods", periodRouter);
 router.use("/period-schedules", periodScheduleRouter);
@@ -35,4 +40,5 @@ router.use("/assignments/teaching", teachingAssignmentRouter);
 router.use("/assignments/teacher-subjects", teacherSubjectRouter);
 router.use("/timetables", timetableRouter);
 router.use("/timetables", timetableEntryRouter);
+router.use("/timetable-config", timetableConfigRouter);
 export default router;

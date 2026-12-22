@@ -4,25 +4,28 @@ export interface IClassArm {
   classLevelId: string;
   className: string;
   classStage: string;
-  isActive:boolean;
-  track?:string;
-  subjects?:Subject[];
-  room?:string,
+  isActive: boolean;
+  academicTrackId?: string | null;
+  track?: string | null;
+  subjects?: Subject[];
+  room?: string;
   createdAt: Date;
   updatedAt: Date;
 }
 export interface Subject {
-  name:string;
+  name: string;
   teacher: string;
 }
 export interface IClassArmCreate {
   classLevelId: string;
   name: string;
   isActive?: boolean;
+  academicTrackId?: string | null;
 }
 export interface IClassArmUpdate {
   name?: string;
   isActive?: boolean;
+  academicTrackId?: string | null;
 }
 
 export interface IClassArmListQuery {

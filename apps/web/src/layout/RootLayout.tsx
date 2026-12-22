@@ -1,4 +1,3 @@
-import React from 'react'
 import { Outlet } from 'react-router-dom'
 import SessionChecker from '../root/session'
 import TopLoader from '../components/TopLoader'

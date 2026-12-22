@@ -3,7 +3,6 @@ export interface IClassLevelSubject {
   schoolId: string;
   classLevelId: string;
   subjectId: string;
-
 }
 export interface IClassLevelSubjectCreate {
   schoolId: string;

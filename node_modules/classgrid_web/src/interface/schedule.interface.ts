@@ -3,7 +3,7 @@ export type DayOfWeek = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" |"FRIDAY
 export type PeriodScheduleKind = "WEEKDAY_SCHEDULE" | "FRIDAY_SCHEDULE";
 
 export interface IPeriodSchedule {
-  scheduleId: string;
+  id: string;
   schoolId: string;
   name: PeriodScheduleKind;
   applicableDays: DayOfWeek[];

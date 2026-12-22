@@ -1,21 +1,48 @@
 import { ApiError } from "@/utils/errorHandler.js";
 import { classLevelRepo } from "../class.repo.js";
 import { classArmRepo } from "./arm.repo.js";
+import { academicTrackRepo } from "../../../academic-track/academic-track.repo.js";
 export class ClassArmService {
     repo;
     classLevelRepo;
-    constructor(repo, classLevelRepo) {
+    academicTrackRepo;
+    constructor(repo, classLevelRepo, academicTrackRepo) {
         this.repo = repo;
         this.classLevelRepo = classLevelRepo;
+        this.academicTrackRepo = academicTrackRepo;
     }
-    async ensureClassLevelExists(classLevelId) {
-        if (!(await this.classLevelRepo.getClassLevelById(classLevelId))) {
+    async ensureClassLevelExists(classLevelId, schoolId) {
+        const level = await this.classLevelRepo.getClassLevelById(classLevelId);
+        if (!level || level.schoolId !== schoolId) {
             throw new ApiError(404, "Class level not found");
         }
     }
-    async validateUniqueName(classLevelId, name, currentId) {
+    async validateTrack(stage, schoolId, academicTrackId, existingTrackId) {
+        if (stage === "JSS") {
+            if (academicTrackId != null) {
+                throw new ApiError(422, "JSS class arms cannot have an academic track");
+            }
+            return;
+        }
+        if (academicTrackId == null) {
+            throw new ApiError(422, "An academic track is required for SS class arms");
+        }
+        // Keep an existing assignment when editing another field, even if its
+        // track was later deactivated. New or changed assignments must be active.
+        if (academicTrackId === existingTrackId)
+            return;
+        const track = await this.academicTrackRepo.getAcademicTrackById(schoolId, academicTrackId);
+        if (!track) {
+            throw new ApiError(404, "Academic track not found");
+        }
+        if (!track.isActive) {
+            throw new ApiError(422, "Inactive academic tracks cannot be assigned");
+        }
+    }
+    async validateUniqueName(classLevelId, schoolId, name, currentId) {
         const normalized = name.trim().toLowerCase();
         const arms = (await this.repo.getClassArms(classLevelId, {
+            schoolId,
             page: 1,
             limit: 100,
             sortBy: "name",
@@ -25,15 +52,19 @@ export class ClassArmService {
             throw new ApiError(422, "Class arm name already exists");
         }
     }
-    async createClassArm(data) {
-        await this.ensureClassLevelExists(data.classLevelId);
+    async createClassArm(data, schoolId) {
+        const level = await this.classLevelRepo.getClassLevelById(data.classLevelId);
+        if (!level || level.schoolId !== schoolId) {
+            throw new ApiError(404, "Class level not found");
+        }
+        await this.validateTrack(level.stage, schoolId, data.academicTrackId);
         const name = data.name.trim();
-        await this.validateUniqueName(data.classLevelId, name);
-        return await this.repo.createClassArm({ ...data, name });
+        await this.validateUniqueName(data.classLevelId, schoolId, name);
+        return await this.repo.createClassArm({ ...data, name }, schoolId);
     }
-    async getClassArms(classLevelId, query) {
-        await this.ensureClassLevelExists(classLevelId);
-        return await this.repo.getClassArms(classLevelId, query);
+    async getClassArms(classLevelId, query, schoolId) {
+        await this.ensureClassLevelExists(classLevelId, schoolId);
+        return await this.repo.getClassArms(classLevelId, { ...query, schoolId });
     }
     async getAllClassArms(query) {
         const result = await this.repo.getAllClassArms(query);
@@ -46,7 +77,8 @@ export class ClassArmService {
                 className: item.classLevel.name,
                 classStage: item.classLevel.stage,
                 isActive: item.isActive,
-                // track: item.classLevel.track,
+                academicTrackId: item.academicTrackId,
+                track: item.academicTrack?.name ?? null,
                 // subjects: item?.subjects,
                 // room: item.room,
                 createdAt: item.createdAt,
@@ -54,23 +86,32 @@ export class ClassArmService {
             })),
         };
     }
-    async getClassArmById(classLevelId, id) {
-        await this.ensureClassLevelExists(classLevelId);
-        return await this.repo.getClassArmById(classLevelId, id);
+    async getClassArmById(classLevelId, id, schoolId) {
+        await this.ensureClassLevelExists(classLevelId, schoolId);
+        return await this.repo.getClassArmById(classLevelId, id, schoolId);
     }
-    async updateClassArm(classLevelId, id, data) {
-        const existing = await this.repo.getClassArmById(classLevelId, id);
+    async updateClassArm(classLevelId, id, data, schoolId) {
+        await this.ensureClassLevelExists(classLevelId, schoolId);
+        const existing = await this.repo.getClassArmById(classLevelId, id, schoolId);
         if (!existing)
             return null;
+        const level = await this.classLevelRepo.getClassLevelById(classLevelId);
+        if (!level || level.schoolId !== schoolId) {
+            throw new ApiError(404, "Class level not found");
+        }
         if (data.name !== undefined) {
             const name = data.name.trim();
-            await this.validateUniqueName(classLevelId, name, id);
+            await this.validateUniqueName(classLevelId, schoolId, name, id);
             data = { ...data, name };
         }
-        return await this.repo.updateClassArm(classLevelId, id, data);
+        await this.validateTrack(level.stage, schoolId, data.academicTrackId === undefined
+            ? existing.academicTrackId
+            : data.academicTrackId, existing.academicTrackId);
+        return await this.repo.updateClassArm(classLevelId, id, data, schoolId);
     }
-    async deleteClassArm(classLevelId, id) {
-        return await this.repo.deleteClassArm(classLevelId, id);
+    async deleteClassArm(classLevelId, id, schoolId) {
+        await this.ensureClassLevelExists(classLevelId, schoolId);
+        return await this.repo.deleteClassArm(classLevelId, id, schoolId);
     }
 }
-export const classArmService = new ClassArmService(classArmRepo, classLevelRepo);
+export const classArmService = new ClassArmService(classArmRepo, classLevelRepo, academicTrackRepo);

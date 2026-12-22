@@ -12,8 +12,8 @@ export class ClassLevelSubjectRepo {
             where: { classLevelId },
         });
     }
-    async getAllClassLevelSubjects() {
-        return await this.db.classLevelSubject.findMany();
+    async getAllClassLevelSubjects(schoolId) {
+        return await this.db.classLevelSubject.findMany({ where: { schoolId } });
     }
     async getClassLevelSubjectsBySubjectId(subjectId) {
         return await this.db.classLevelSubject.findMany({ where: { subjectId } });

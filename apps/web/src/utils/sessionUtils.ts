@@ -146,7 +146,7 @@ export const toApiDate = (
 ): string | null | undefined => {
   if (date === undefined) return undefined;
   if (date === null) return null;
-  return `${toInputDate(date)}T00:00:00.000Z`;
+  return toInputDate(date);
 };
 export const formatDateTime = (date: Date | null | undefined) => {
   if (!date) return "—";

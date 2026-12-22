@@ -1,6 +1,8 @@
 import { OpenApiGeneratorV3 } from "@asteasolutions/zod-to-openapi";
 import { registry } from "./registry.js";
 import "@/model/authentication/auth.docs.js";
+import "@/model/class/level/arm/arm.docs.js";
+import "@/model/subject/subject.docs.js";
 import config from "@/config/config.js";
 const generator = new OpenApiGeneratorV3(registry.definitions);
 export const openApiDocument = generator.generateDocument({

@@ -7,7 +7,7 @@ import type {
 import type { RequestResponse } from "../../interface/common.interface";
 import { useForm } from "react-hook-form";
 import { useEffect, useId, useRef } from "react";
-import { borderFor, cx, FOCUS_RING, INPUT } from "../../Pages/auth/authUi";
+import { borderFor, cx, FOCUS_RING, INPUT } from "../../utils/authUi";
 import { X, Trash2 } from "lucide-react";
 import { Field } from "../../utils/formHelper";
 import { usePeriodStore } from "../../store/period.store";
@@ -24,7 +24,7 @@ interface PeriodModalProps {
 interface FormValues {
   name: string;
   kind: PeriodKind;
-  periodScheduleScheduleId: string;
+  periodScheduleId: string;
   sequence: number;
   startTime: string;
   endTime: string;
@@ -36,7 +36,12 @@ const periodKinds: { value: PeriodKind; label: string }[] = [
   { value: "BREAK", label: "Break" },
 ];
 
-const PeriodModal = ({ onClose, period, onDelete, onSubmit }: PeriodModalProps) => {
+const PeriodModal = ({
+  onClose,
+  period,
+  onDelete,
+  onSubmit,
+}: PeriodModalProps) => {
   const isEdit = !!period;
 
   // Pull real schedules + the actions from the store.
@@ -60,10 +65,8 @@ const PeriodModal = ({ onClose, period, onDelete, onSubmit }: PeriodModalProps) 
     defaultValues: {
       name: period?.name ?? "",
       kind: period?.kind ?? "LESSON",
-      periodScheduleScheduleId:
-        period?.periodScheduleScheduleId ??
-        periodSchedules[0]?.scheduleId ??
-        "",
+      periodScheduleId:
+        period?.periodScheduleId ?? periodSchedules[0]?.id ?? "",
       sequence: period?.sequence ?? 1,
       startTime: period?.startTime ?? "",
       endTime: period?.endTime ?? "",
@@ -79,7 +82,7 @@ const PeriodModal = ({ onClose, period, onDelete, onSubmit }: PeriodModalProps) 
     endTime: `${uid}-end-time`,
     sequence: `${uid}-sequence`,
     kind: `${uid}-kind`,
-    periodScheduleScheduleId: `${uid}-period-schedule`,
+    periodScheduleId: `${uid}-period-schedule`,
     isActive: `${uid}-isActive`,
   };
 
@@ -132,7 +135,7 @@ const PeriodModal = ({ onClose, period, onDelete, onSubmit }: PeriodModalProps) 
     const data: IPeriodCreate = {
       name: values.name.trim(),
       kind: values.kind,
-      periodScheduleScheduleId: values.periodScheduleScheduleId,
+      periodScheduleId: values.periodScheduleId,
       sequence: values.sequence,
       startTime: values.startTime,
       endTime: values.endTime,
@@ -166,7 +169,7 @@ const PeriodModal = ({ onClose, period, onDelete, onSubmit }: PeriodModalProps) 
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-md sm:p-space-lg"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -177,7 +180,7 @@ const PeriodModal = ({ onClose, period, onDelete, onSubmit }: PeriodModalProps) 
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
-        className="max-h-full w-full max-w-lg overflow-y-auto rounded-xl bg-surface shadow-xl"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-overlay border border-outline-variant/50 bg-surface shadow-modal"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-space-md border-b border-outline-variant/30 p-space-lg">
@@ -265,22 +268,19 @@ const PeriodModal = ({ onClose, period, onDelete, onSubmit }: PeriodModalProps) 
 
               <Field
                 label="Schedule"
-                htmlFor={ids.periodScheduleScheduleId}
-                error={errors.periodScheduleScheduleId?.message}
+                htmlFor={ids.periodScheduleId}
+                error={errors.periodScheduleId?.message}
               >
                 <select
-                  id={ids.periodScheduleScheduleId}
-                  aria-invalid={!!errors.periodScheduleScheduleId}
+                  id={ids.periodScheduleId}
+                  aria-invalid={!!errors.periodScheduleId}
                   aria-describedby={
-                    errors.periodScheduleScheduleId
-                      ? `${ids.periodScheduleScheduleId}-error`
+                    errors.periodScheduleId
+                      ? `${ids.periodScheduleId}-error`
                       : undefined
                   }
-                  className={cx(
-                    INPUT,
-                    borderFor(!!errors.periodScheduleScheduleId),
-                  )}
-                  {...register("periodScheduleScheduleId", {
+                  className={cx(INPUT, borderFor(!!errors.periodScheduleId))}
+                  {...register("periodScheduleId", {
                     validate: (value) =>
                       value.trim().length > 0 || "Choose a schedule",
                   })}
@@ -289,7 +289,7 @@ const PeriodModal = ({ onClose, period, onDelete, onSubmit }: PeriodModalProps) 
                     Select a schedule
                   </option>
                   {periodSchedules.map((s) => (
-                    <option key={s.scheduleId} value={s.scheduleId}>
+                    <option key={s.id} value={s.id}>
                       {s.name.replaceAll("_", " ")}
                     </option>
                   ))}

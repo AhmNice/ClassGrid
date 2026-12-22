@@ -1,95 +1,71 @@
+import type { CSSProperties } from "react";
+import { useThemeStore } from "../store/theme.store";
+import { getClassGridLogo } from "../config/brandAssets";
+
 type FancyLoaderProps = {
   label?: string;
 };
 
+/** Mini timetable: 5 days across, 4 periods down. */
+const COLUMNS = 5;
+const ROWS = 4;
+const CELLS = Array.from({ length: COLUMNS * ROWS }, (_, i) => {
+  const col = i % COLUMNS;
+  const row = Math.floor(i / COLUMNS);
+  return {
+    key: i,
+    /** Diagonal distance from the top-left cell; drives the animation delay. */
+    wave: col + row,
+    /** Spreads the 8 subject tones across the grid so it reads like a real timetable. */
+    tone: ((col * 2 + row * 3) % 8) + 1,
+  };
+});
+
 const FancyLoader = ({ label = "Loading…" }: FancyLoaderProps) => {
+  const isDark = useThemeStore((state) => state.resolvedTheme === "dark");
+  const logo = getClassGridLogo(isDark ? "dark" : "light");
+
   return (
-    <div className="flex flex-col items-center justify-center h-screen gap-8 bg-background overflow-hidden">
-      {/* Bouncing mark — the one bold, animated element */}
-      <div className="flex items-end gap-2 h-10" aria-hidden="true">
-        <span className="fancy-loader-dot h-3 w-3 rounded-full bg-primary" />
-        <span
-          className="fancy-loader-dot h-3 w-3 rounded-full bg-primary"
-          style={{ animationDelay: "0.15s" }}
-        />
-        <span
-          className="fancy-loader-dot h-3 w-3 rounded-full bg-primary"
-          style={{ animationDelay: "0.3s" }}
-        />
+    // fade-in-delayed keeps quick loads from flashing a loader at all.
+    <div className="fade-in-delayed relative flex min-h-dvh w-full flex-col items-center justify-center gap-space-xl bg-background px-space-lg">
+      <div className="loader-stage">
+        <div aria-hidden="true" className="loader-glow" />
+
+        {/* App-icon style tile holding the timetable that fills in diagonally. */}
+        <div aria-hidden="true" className="loader-tile">
+          <div
+            className="grid gap-space-xs"
+            style={{ gridTemplateColumns: `repeat(${COLUMNS}, 0.875rem)` }}
+          >
+            {CELLS.map(({ key, wave, tone }) => (
+              <span
+                key={key}
+                data-tone={tone}
+                className="grid-loader-cell h-3.5 w-3.5 rounded-[4px]"
+                style={{ "--wave": wave } as CSSProperties}
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* Quiet wordmark + label */}
-      <div className="text-center">
-        <img src="/logo.png" alt="ClassGrid" className="mx-auto h-10 w-auto max-w-48 object-contain" />
-        <p
-          className="font-body text-body-sm text-on-surface-variant mt-1"
-          role="status"
-        >
-          {label}
-        </p>
-      </div>
+      <p role="status" className="loader-label text-sm font-medium">
+        {label}
+      </p>
 
-      <style>{`
-        .fancy-loader-dot {
-          animation: fancy-loader-bounce 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-        }
-        @keyframes fancy-loader-bounce {
-          0%, 80%, 100% {
-            transform: translateY(0);
-            opacity: 0.6;
-          }
-          40% {
-            transform: translateY(-14px);
-            opacity: 1;
-          }
-        }
-        .fancy-loader-shimmer {
-          background: linear-gradient(
-            100deg,
-            var(--tw-prose-body, currentColor) 40%,
-            var(--color-primary, #6d5efc) 50%,
-            var(--tw-prose-body, currentColor) 60%
-          );
-          background-size: 200% 100%;
-          -webkit-background-clip: text;
-          background-clip: text;
-          color: transparent;
-          animation: fancy-loader-shimmer 2.2s ease-in-out infinite;
-        }
-        @keyframes fancy-loader-shimmer {
-          0% {
-            background-position: 120% 0;
-          }
-          100% {
-            background-position: -20% 0;
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .fancy-loader-dot,
-          .fancy-loader-shimmer {
-            animation: none;
-          }
-          .fancy-loader-dot {
-            opacity: 0.6;
-          }
-          .fancy-loader-shimmer {
-            color: inherit;
-            background: none;
-          }
-        }
-      `}</style>
+      {/* Brand sits quietly at the bottom, like a boot screen. */}
+      <img
+        src={logo}
+        alt="ClassGrid"
+        className="absolute bottom-space-xl h-6 w-auto max-w-40 object-contain opacity-60"
+      />
     </div>
   );
 };
 
+/** Same loader; the label is required for full-screen gates. */
 const FullScreenLoader = ({ label }: { label: string }) => (
-  <div className="flex flex-col items-center justify-center h-screen gap-3 bg-background">
-    {/* <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" /> */}
-    <FancyLoader label={label} />
-    <p className="font-body text-body-sm text-on-surface-variant" role="status">
-      {label}
-    </p>
-  </div>
+  <FancyLoader label={label} />
 );
 
-export  { FancyLoader, FullScreenLoader };
+export { FancyLoader, FullScreenLoader };

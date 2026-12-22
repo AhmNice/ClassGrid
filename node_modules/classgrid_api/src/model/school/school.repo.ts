@@ -14,12 +14,22 @@ const isNotFound = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError &&
   error.code === "P2025";
 
+const DEFAULT_ACADEMIC_TRACKS = ["Science", "Arts", "Commercial"] as const;
+
 class SchoolRepository implements ISchoolRepo {
   async createSchool(data: ICreateSchool): Promise<ISchool> {
     return await prisma.school.create({
       data: {
         ...data,
         workingDays: data.workingDays as PrismaDayOfWeek[] | undefined,
+        academicTracks: {
+          create: DEFAULT_ACADEMIC_TRACKS.map((name) => ({
+            name,
+            isActive: true,
+            isDefault: true,
+            catalogueKey: name.toLowerCase(),
+          })),
+        },
       },
     });
   }

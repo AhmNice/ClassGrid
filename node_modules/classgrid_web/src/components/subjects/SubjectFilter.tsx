@@ -1,12 +1,11 @@
 import { Search } from "lucide-react";
 import type { ISubject } from "../../interface/subject.interface";
-import { DEFAULT_SUBJECT_FILTERS, type SubjectFilterState } from "./Subject.type";
-import type { ClassStage } from "../../interface/class.interface";
 import {
-  CLASS_STAGES,
-  CLASS_TRACKS,
-  type ClassTrack,
-} from "../class/classTypes";
+  DEFAULT_SUBJECT_FILTERS,
+  type SubjectFilterState,
+} from "./Subject.type";
+import type { ClassStage } from "../../interface/class.interface";
+import { CLASS_STAGES } from "../class/classTypes";
 
 interface SubjectFilterProps {
   subjects: ISubject[];
@@ -31,7 +30,22 @@ const SubjectFilter = ({
 }: SubjectFilterProps) => {
   // Only render stage/track groups when the data actually carries them.
   const supportsStages = subjects.some((s) => Array.isArray(s.classStage));
-  const supportsTracks = subjects.some((s) => Array.isArray(s.Track));
+  const tracks = Array.from(
+    new Map(
+      subjects
+        .filter((subject) => subject.academicTrack)
+        .map((subject) => [
+          subject.academicTrack!.id,
+          subject.academicTrack!.name,
+        ]),
+    ),
+  );
+  const hasGeneralSubjects = subjects.some(
+    (subject) =>
+      subject.classStage?.includes("SS") &&
+      !subject.classStage.includes("JSS") &&
+      !subject.academicTrackId,
+  );
 
   const stageChips: {
     value: ClassStage | "ALL";
@@ -52,22 +66,31 @@ const SubjectFilter = ({
     : [];
 
   const trackChips: {
-    value: ClassTrack | "ALL";
+    value: string;
     label: string;
     count: number;
-  }[] = supportsTracks
-    ? [
-        { value: "ALL", label: "All Tracks", count: subjects.length },
-        ...CLASS_TRACKS.filter((track) =>
-          subjects.some((sub) => sub.Track?.includes(track)),
-        ).map((track) => ({
-          value: track,
-          label: track,
-          count: subjects.filter((sub) => sub.Track?.includes(track))
-            .length,
-        })),
-      ]
-    : [];
+  }[] = [
+    ...tracks.map(([id, name]) => ({
+      value: id,
+      label: name,
+      count: subjects.filter((subject) => subject.academicTrackId === id)
+        .length,
+    })),
+    ...(hasGeneralSubjects
+      ? [
+          {
+            value: "__general",
+            label: "General",
+            count: subjects.filter(
+              (subject) =>
+                subject.classStage?.includes("SS") &&
+                !subject.classStage.includes("JSS") &&
+                !subject.academicTrackId,
+            ).length,
+          },
+        ]
+      : []),
+  ];
 
   const set = <K extends keyof SubjectFilterState>(
     key: K,

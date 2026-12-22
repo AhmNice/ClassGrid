@@ -3,6 +3,7 @@ import { seedPeriods } from "./period.seed.js";
 import { seedSchool } from "./school.seeds.js";
 import { seedSubjects } from "./subject.seed.js";
 import { seedTeachers } from "./teacher.seed.js";
+import { seedSubjectCatalogue } from "@/seeds/subjectCatalogue.seed.js";
 
 async function seedAll(): Promise<void> {
   console.log("Starting database seed...");
@@ -11,6 +12,7 @@ async function seedAll(): Promise<void> {
   await seedTeachers();
   await seedSubjects();
   await seedPeriods();
+  await seedSubjectCatalogue();
 
   console.log("Database seed completed.");
 }

@@ -54,7 +54,7 @@ export class PeriodScheduleRepo implements IPeriodScheduleRepo {
     scheduleId: string,
   ): Promise<IPeriodSchedule | null> {
     return await prisma.periodSchedule.findFirst({
-      where: { scheduleId, schoolId },
+      where: { id: scheduleId, schoolId },
     });
   }
 
@@ -67,24 +67,22 @@ export class PeriodScheduleRepo implements IPeriodScheduleRepo {
       where: {
         schoolId,
         name,
-        ...(excludeId ? { NOT: { scheduleId: excludeId } } : {}),
+        ...(excludeId ? { NOT: { id: excludeId } } : {}),
       },
     });
   }
 
   async update(
     schoolId: string,
-    scheduleId: string,
+    id: string,
     data: IPeriodScheduleUpdate,
   ): Promise<IPeriodSchedule | null> {
     try {
       return await prisma.periodSchedule.update({
-        where: { scheduleId },
+        where: { id },
         data: {
           ...data,
-          applicableDays: data.applicableDays as
-            | DayOfWeek[]
-            | undefined,
+          applicableDays: data.applicableDays as DayOfWeek[] | undefined,
         },
       });
     } catch (error) {
@@ -93,9 +91,9 @@ export class PeriodScheduleRepo implements IPeriodScheduleRepo {
     }
   }
 
-  async delete(schoolId: string, scheduleId: string): Promise<boolean> {
+  async delete(schoolId: string, id: string): Promise<boolean> {
     const result = await prisma.periodSchedule.deleteMany({
-      where: { scheduleId, schoolId },
+      where: { id, schoolId },
     });
     return result.count > 0;
   }

@@ -2,7 +2,7 @@
 CREATE TYPE "PeriodScheduleKind" AS ENUM ('WEEKDAY_SCHEDULE', 'FRIDAY_SCHEDULE');
 
 -- AlterTable
-ALTER TABLE "Period" ADD COLUMN     "periodScheduleScheduleId" UUID;
+ALTER TABLE "Period" ADD COLUMN     "periodScheduleId" UUID;
 
 -- CreateTable
 CREATE TABLE "PeriodSchedule" (
@@ -19,7 +19,7 @@ CREATE TABLE "PeriodSchedule" (
 CREATE INDEX "PeriodSchedule_schoolId_isActive_idx" ON "PeriodSchedule"("schoolId", "isActive");
 
 -- AddForeignKey
-ALTER TABLE "Period" ADD CONSTRAINT "Period_periodScheduleScheduleId_fkey" FOREIGN KEY ("periodScheduleScheduleId") REFERENCES "PeriodSchedule"("scheduleId") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Period" ADD CONSTRAINT "Period_periodScheduleId_fkey" FOREIGN KEY ("periodScheduleId") REFERENCES "PeriodSchedule"("scheduleId") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "PeriodSchedule" ADD CONSTRAINT "PeriodSchedule_schoolId_fkey" FOREIGN KEY ("schoolId") REFERENCES "School"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

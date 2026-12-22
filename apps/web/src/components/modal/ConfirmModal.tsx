@@ -7,6 +7,7 @@ interface ConfirmModalProps {
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
+  isProcessing?: boolean;
   onConfirm: () => void;
   onClose: () => void;
 }
@@ -20,6 +21,7 @@ const ConfirmModal = ({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   destructive = false,
+  isProcessing = false,
   onConfirm,
   onClose,
 }: ConfirmModalProps) => {
@@ -34,9 +36,7 @@ const ConfirmModal = ({
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    dialogRef.current
-      ?.querySelector<HTMLElement>("[data-autofocus]")
-      ?.focus();
+    dialogRef.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
 
     return () => {
       document.body.style.overflow = previousOverflow;
@@ -44,10 +44,14 @@ const ConfirmModal = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (isProcessing) dialogRef.current?.focus();
+  }, [isProcessing]);
+
   // Escape closes; Tab stays inside the dialog.
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
-      onClose();
+      if (!isProcessing) onClose();
       return;
     }
     if (e.key !== "Tab") return;
@@ -57,7 +61,11 @@ const ConfirmModal = ({
         "button:not([disabled])",
       ) ?? [],
     );
-    if (focusable.length === 0) return;
+    if (focusable.length === 0) {
+      e.preventDefault();
+      dialogRef.current?.focus();
+      return;
+    }
 
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -73,9 +81,9 @@ const ConfirmModal = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-md sm:p-space-lg"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && !isProcessing) onClose();
       }}
     >
       <div
@@ -84,8 +92,9 @@ const ConfirmModal = ({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={messageId}
+        tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className="w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-xl"
+        className="w-full max-w-md overflow-hidden rounded-overlay border border-outline-variant/50 bg-surface shadow-modal"
       >
         <div className="space-y-space-sm p-space-lg">
           <h2
@@ -104,14 +113,17 @@ const ConfirmModal = ({
             type="button"
             data-autofocus
             onClick={onClose}
-            className={`rounded-sm px-space-lg py-space-sm text-sm font-medium text-on-surface transition-colors hover:bg-surface-container motion-reduce:transition-none ${FOCUS_RING}`}
+            disabled={isProcessing}
+            className={`rounded-sm px-space-lg py-space-sm text-sm font-medium text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${FOCUS_RING}`}
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`rounded-sm px-space-lg py-space-sm text-sm font-medium transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
+            disabled={isProcessing}
+            aria-busy={isProcessing}
+            className={`rounded-sm px-space-lg py-space-sm text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${FOCUS_RING} ${
               destructive
                 ? "bg-error text-on-error hover:bg-error/90"
                 : "bg-primary text-on-primary hover:bg-primary-hover"

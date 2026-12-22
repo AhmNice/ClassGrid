@@ -28,6 +28,7 @@ const validateTimes = (startTime: string, endTime: string): void => {
 
 export interface IPeriodService {
   createPeriod(data: IPeriodCreate): Promise<IPeriod>;
+  createManyPeriods(data: IPeriodCreate[]): Promise<IPeriod[]>;
   getPeriods(
     query: IPeriodListQuery,
   ): Promise<IPaginatedResult<IPeriodListItem>>;
@@ -50,22 +51,41 @@ export class PeriodService implements IPeriodService {
     if (clean.isActive !== false) {
       const duplicate = await this.repo.findDuplicateSequence(
         clean.schoolId,
-        clean.periodScheduleScheduleId,
+        clean.periodScheduleId,
         clean.sequence,
       );
       if (duplicate) {
         throw new ApiError(422, "Active period sequence already exists");
       }
       const validSchedule =
-        clean.periodScheduleScheduleId === null
+        clean.periodScheduleId === null
           ? null
           : await this.scheduleRepo.findById(
               clean.schoolId,
-              clean.periodScheduleScheduleId,
+              clean.periodScheduleId,
             );
       if (!validSchedule) throw new ApiError(400, "Invalid schedule");
     }
     return await this.repo.createPeriod(clean);
+  }
+
+  async createManyPeriods(data: IPeriodCreate[]): Promise<IPeriod[]> {
+    if (!data.length) throw new ApiError(422, "At least one period is required");
+    const clean = data.map((item) => normalize(item) as IPeriodCreate);
+    const scheduleId = clean[0].periodScheduleId;
+    if (!scheduleId || clean.some((item) => item.periodScheduleId !== scheduleId)) throw new ApiError(422, "Bulk periods must belong to one schedule");
+    const schedule = await this.scheduleRepo.findById(clean[0].schoolId, scheduleId);
+    if (!schedule) throw new ApiError(400, "Invalid schedule");
+    const sequences = new Set<number>();
+    for (const item of clean) {
+      if (!item.name) throw new ApiError(422, "Period name cannot be empty");
+      validateTimes(item.startTime, item.endTime);
+      if (item.isActive !== false) {
+        if (sequences.has(item.sequence) || await this.repo.findDuplicateSequence(item.schoolId, scheduleId, item.sequence)) throw new ApiError(422, "Active period sequence already exists");
+        sequences.add(item.sequence);
+      }
+    }
+    return this.repo.createManyPeriods(clean);
   }
 
   async getPeriods(
@@ -92,7 +112,7 @@ export class PeriodService implements IPeriodService {
     if (isActive) {
       const duplicate = await this.repo.findDuplicateSequence(
         existing.schoolId,
-        clean.periodScheduleScheduleId ?? existing.periodScheduleScheduleId,
+        clean.periodScheduleId ?? existing.periodScheduleId,
         clean.sequence ?? existing.sequence,
         id,
       );

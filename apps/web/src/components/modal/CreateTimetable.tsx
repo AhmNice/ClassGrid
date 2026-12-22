@@ -1,8 +1,8 @@
 import { createPortal } from "react-dom";
 import { useEffect, useId, useRef } from "react";
 import { useForm } from "react-hook-form";
-import { X } from "lucide-react";
-import { borderFor, cx, FOCUS_RING, INPUT } from "../../Pages/auth/authUi";
+import { Loader, X } from "lucide-react";
+import { borderFor, cx, FOCUS_RING, INPUT } from "../../utils/authUi";
 import { Field } from "../../utils/formHelper";
 import type {
   ITimetableCreate,
@@ -30,11 +30,16 @@ const CreateTimetableModal = ({
   onClose,
 }: CreateTimetableModalProps) => {
   const uid = useId();
-  const titleId = `create-timetable-title-${uid}`;
+  const titleId = `${uid}-title`;
+  const descId = `${uid}-description`;
+  const termWarningId = `${uid}-term-warning`;
   const ids = {
     name: `${uid}-name`,
     version: `${uid}-version`,
   };
+
+  const isDuplicate = Boolean(basedOn);
+  const hasTerm = Boolean(termId);
 
   const {
     register,
@@ -47,8 +52,6 @@ const CreateTimetableModal = ({
       version: basedOn ? basedOn.version + 1 : 1,
     },
   });
-
-  const isDuplicate = Boolean(basedOn);
 
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -69,8 +72,10 @@ const CreateTimetableModal = ({
     if (!isSubmitting) onClose();
   };
 
+  // Escape closes; Tab stays inside the dialog.
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
+      e.stopPropagation();
       close();
       return;
     }
@@ -110,7 +115,7 @@ const CreateTimetableModal = ({
           message: res.message ?? "Could not create the timetable.",
         });
       }
-      // Caller closes on success — this modal doesn't know if the parent
+      // Caller closes on success: this modal doesn't know if the parent
       // wants to navigate, stay open, etc.
     } catch (err) {
       setError("root.server", {
@@ -124,7 +129,7 @@ const CreateTimetableModal = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-md sm:p-space-lg"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -134,34 +139,45 @@ const CreateTimetableModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={descId}
         onKeyDown={handleKeyDown}
-        className="max-h-full w-full max-w-md overflow-y-auto rounded-xl bg-surface shadow-xl"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col rounded-overlay border border-border bg-surface shadow-modal"
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-space-md border-b border-outline-variant/30 p-space-lg">
+        <div className="flex items-start justify-between gap-space-md border-b border-border px-space-xl py-space-lg">
           <div className="min-w-0">
             <h2
               id={titleId}
               className="font-heading text-lg font-semibold text-on-surface"
             >
-              {isDuplicate ? "Duplicate Timetable" : "Create Timetable"}
+              {isDuplicate ? "Duplicate timetable" : "Create timetable"}
             </h2>
-            {isDuplicate && basedOn && (
-              <p className="mt-space-xs text-sm text-on-surface-variant">
-                Based on{" "}
-                <span className="font-medium text-on-surface">
-                  {basedOn.name}
-                </span>{" "}
-                <span className="font-mono text-xs">v{basedOn.version}</span>
-              </p>
-            )}
+            <p
+              id={descId}
+              className="mt-space-xs text-sm text-on-surface-variant"
+            >
+              {isDuplicate && basedOn ? (
+                <>
+                  Based on{" "}
+                  <span className="font-medium text-on-surface">
+                    {basedOn.name}
+                  </span>{" "}
+                  <span className="num font-mono text-xs">
+                    v{basedOn.version}
+                  </span>
+                </>
+              ) : (
+                "Name the timetable and set its version number."
+              )}
+            </p>
           </div>
           <button
             type="button"
             onClick={close}
+            disabled={isSubmitting}
             aria-label="Close"
             className={cx(
-              "grid h-8 w-8 shrink-0 place-items-center rounded-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface motion-reduce:transition-none",
+              "grid h-8 w-8 shrink-0 place-items-center rounded-control text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
               FOCUS_RING,
             )}
           >
@@ -169,27 +185,34 @@ const CreateTimetableModal = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(submit)} noValidate>
-          <div className="space-y-space-lg p-space-lg">
+        {/* Form: only the body scrolls, so the actions stay in view */}
+        <form
+          onSubmit={handleSubmit(submit)}
+          noValidate
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="scrollable-container flex-1 space-y-space-lg px-space-xl py-space-lg">
             {errors.root?.server && (
               <p
                 role="alert"
-                className="rounded-sm bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
+                className="rounded-control border border-error/40 bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
               >
                 {errors.root.server.message}
               </p>
             )}
-            {!termId && (
+            {!hasTerm && (
               <p
+                id={termWarningId}
                 role="alert"
-                className="rounded-sm bg-warning-container px-space-md py-space-sm text-sm text-on-warning-container"
+                className="rounded-control border border-warning/40 bg-warning-container px-space-md py-space-sm text-sm text-on-warning-container"
               >
                 Choose an academic session and a term before creating a
                 timetable.
               </p>
             )}
+
             <Field
-              label="Timetable name"
+              label="Timetable name (required)"
               htmlFor={ids.name}
               error={errors.name?.message}
             >
@@ -198,6 +221,7 @@ const CreateTimetableModal = ({
                 type="text"
                 autoComplete="off"
                 placeholder="Weekday Schedule"
+                aria-required="true"
                 aria-invalid={!!errors.name}
                 aria-describedby={errors.name ? `${ids.name}-error` : undefined}
                 className={cx(INPUT, borderFor(!!errors.name))}
@@ -209,35 +233,43 @@ const CreateTimetableModal = ({
             </Field>
 
             <Field
-              label="Version"
+              label="Version (required)"
               htmlFor={ids.version}
               error={errors.version?.message}
+              hint="A whole number, 1 or more."
             >
               <input
                 id={ids.version}
                 type="number"
                 min={1}
+                step={1}
                 inputMode="numeric"
+                aria-required="true"
                 aria-invalid={!!errors.version}
                 aria-describedby={
-                  errors.version ? `${ids.version}-error` : undefined
+                  errors.version
+                    ? `${ids.version}-error`
+                    : `${ids.version}-hint`
                 }
-                className={cx(INPUT, borderFor(!!errors.version))}
+                className={cx(INPUT, "num", borderFor(!!errors.version))}
                 {...register("version", {
                   valueAsNumber: true,
-                  min: { value: 1, message: "Must be at least 1" },
+                  validate: (v) =>
+                    (Number.isInteger(v) && v >= 1) ||
+                    "Enter a whole number of 1 or more",
                 })}
               />
             </Field>
           </div>
 
-          <div className="flex justify-end gap-space-sm border-t border-outline-variant/30 p-space-lg">
+          {/* Footer */}
+          <div className="flex justify-end gap-space-sm border-t border-border px-space-xl py-space-md">
             <button
               type="button"
               onClick={close}
               disabled={isSubmitting}
               className={cx(
-                "rounded-sm px-space-lg py-space-sm text-sm font-medium text-on-surface transition-colors hover:bg-surface-container disabled:opacity-60 motion-reduce:transition-none",
+                "rounded-control px-space-lg py-space-sm text-sm font-medium text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
                 FOCUS_RING,
               )}
             >
@@ -245,19 +277,28 @@ const CreateTimetableModal = ({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || !termId}
+              disabled={isSubmitting || !hasTerm}
+              aria-describedby={!hasTerm ? termWarningId : undefined}
               className={cx(
-                "rounded-sm bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-60 motion-reduce:transition-none",
+                "inline-flex items-center gap-space-sm rounded-control bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
                 FOCUS_RING,
               )}
             >
-              {isSubmitting
-                ? isDuplicate
-                  ? "Duplicating…"
-                  : "Creating…"
-                : isDuplicate
-                  ? "Create copy"
-                  : "Create timetable"}
+              {isSubmitting ? (
+                <>
+                  <Loader
+                    size={16}
+                    strokeWidth={2}
+                    className="motion-safe:animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>{isDuplicate ? "Duplicating…" : "Creating…"}</span>
+                </>
+              ) : isDuplicate ? (
+                "Create copy"
+              ) : (
+                "Create timetable"
+              )}
             </button>
           </div>
         </form>

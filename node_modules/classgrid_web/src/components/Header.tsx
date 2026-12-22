@@ -5,23 +5,25 @@ import { useSidebar } from "../context/SidebarContext";
 import Notification from "./Notification";
 import SearchButton from "./SearchButton";
 import ThemeToggle from "./ThemeToggle";
+import { useAuthStore } from "../store/auth.store";
 
 /* --------------------------------- helpers -------------------------------- */
 
 const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(" ");
 
-const SETTINGS_PATH = "/settings";
+const PROFILE_PATH = "/profile";
+const SETTINGS_PATH = "/profile/settings";
 
 const FOCUS_RING = cx(
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-  "focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+  "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 );
 
 const MENU_ITEM = cx(
   "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-on-surface",
   "transition-colors hover:bg-surface-container focus:bg-surface-container focus:outline-none",
-  "motion-reduce:transition-none"
+  "motion-reduce:transition-none",
 );
 
 /* -------------------------------- user menu ------------------------------- */
@@ -39,7 +41,7 @@ const UserMenu = ({ onLogout }: UserMenuProps) => {
 
   const getItems = () =>
     Array.from(
-      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
+      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
     );
 
   useEffect(() => {
@@ -65,8 +67,8 @@ const UserMenu = ({ onLogout }: UserMenuProps) => {
 
   useEffect(() => {
     setTimeout(() => {
-      setOpen(false)
-    },100);
+      setOpen(false);
+    }, 100);
   }, [pathname]);
 
   useEffect(() => {
@@ -110,9 +112,9 @@ const UserMenu = ({ onLogout }: UserMenuProps) => {
         aria-haspopup="menu"
         aria-expanded={open}
         className={cx(
-          "grid h-9 w-9 place-items-center rounded-md bg-primary text-on-primary",
-          "transition-colors hover:bg-primary-container/80 motion-reduce:transition-none",
-          FOCUS_RING
+          "grid h-9 w-9 place-items-center rounded-full border border-border bg-surface-container text-on-surface",
+          "transition-colors hover:bg-surface-container-high motion-reduce:transition-none",
+          FOCUS_RING,
         )}
       >
         <User size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -127,6 +129,17 @@ const UserMenu = ({ onLogout }: UserMenuProps) => {
           className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-outline-variant/30 bg-surface p-1 shadow-lg"
         >
           <NavLink
+            to={PROFILE_PATH}
+            role="menuitem"
+            className={({ isActive }) =>
+              cx(MENU_ITEM, isActive && "bg-surface-container text-primary")
+            }
+          >
+            <User size={16} strokeWidth={1.75} aria-hidden="true" />
+            Profile
+          </NavLink>
+
+          <NavLink
             to={SETTINGS_PATH}
             role="menuitem"
             className={({ isActive }) =>
@@ -134,7 +147,7 @@ const UserMenu = ({ onLogout }: UserMenuProps) => {
             }
           >
             <Settings size={16} strokeWidth={1.75} aria-hidden="true" />
-            Settings
+            Profile settings
           </NavLink>
 
           <div aria-hidden="true" className="my-1 h-px bg-outline-variant/30" />
@@ -159,15 +172,12 @@ const UserMenu = ({ onLogout }: UserMenuProps) => {
 
 /* --------------------------------- header --------------------------------- */
 
-interface HeaderProps {
-  onLogout?: () => void;
-}
-
-const Header = ({ onLogout }: HeaderProps) => {
+const Header = () => {
   const { isMobile, isSidebarOpen, toggleSidebar } = useSidebar();
+  const logout = useAuthStore((state) => state.logout);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-outline-variant/20 bg-background/80 px-4 backdrop-blur lg:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border-subtle bg-background px-4 sm:px-6 xl:px-8">
       {isMobile && (
         <button
           type="button"
@@ -177,7 +187,7 @@ const Header = ({ onLogout }: HeaderProps) => {
           className={cx(
             "-ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-on-surface-variant",
             "transition-colors hover:bg-surface-container hover:text-on-surface motion-reduce:transition-none",
-            FOCUS_RING
+            FOCUS_RING,
           )}
         >
           <MenuIcon size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -185,12 +195,12 @@ const Header = ({ onLogout }: HeaderProps) => {
       )}
 
       <div className="min-w-0 flex-1">
-        <SearchButton/>
+        <SearchButton />
       </div>
-      
-      <ThemeToggle/>
+
+      <ThemeToggle />
       <Notification />
-      <UserMenu onLogout={onLogout} />
+      <UserMenu onLogout={() => void logout()} />
     </header>
   );
 };

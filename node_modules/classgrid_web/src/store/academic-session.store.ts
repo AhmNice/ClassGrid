@@ -4,6 +4,7 @@ import type {
   CurrentAcademicSession,
   IAcademicSession,
   IAcademicSessionCreate,
+  IAcademicSessionUpdate,
   ITerm,
   ITermCreate,
   ITermUpdate,
@@ -28,6 +29,10 @@ interface AcademicSessionState {
 interface AcademicSessionActions {
   createSession: (
     session: IAcademicSessionCreate,
+  ) => Promise<RequestResponse<IAcademicSession>>;
+  updateSession: (
+    sessionId: string,
+    payload: IAcademicSessionUpdate,
   ) => Promise<RequestResponse<IAcademicSession>>;
   getCurrentSession: () => Promise<RequestResponse<CurrentAcademicSession>>;
   getSessions: () => Promise<RequestResponse<IAcademicSession[]>>;
@@ -54,6 +59,7 @@ interface AcademicSessionActions {
 const SESSION_ENDPOINT = "/academic-sessions";
 
 const CREATE_SESSION_ERROR = "Could not create the session. Try again.";
+const UPDATE_SESSION_ERROR = "Could not update the session. Try again.";
 const FETCH_CURRENT_ERROR = "Could not load the current session. Try again.";
 const FETCH_SESSIONS_ERROR = "Could not load sessions. Try again.";
 const FETCH_PAST_ERROR = "Could not load past sessions. Try again.";
@@ -92,6 +98,19 @@ const serializeTermDates = <T extends object>(payload: T) => {
   for (const key of TERM_DATE_KEYS) {
     if (key in payload) {
       out[key] = toApiDate((payload as Record<string, Date | null>)[key]);
+    }
+  }
+  return out;
+};
+
+/** Convert only the session date fields supplied in a create or update payload. */
+const serializeSessionDates = <T extends object>(payload: T) => {
+  const out = { ...payload } as Record<string, unknown>;
+  for (const key of SESSION_DATE_KEYS) {
+    if (key in payload) {
+      out[key] = toApiDate(
+        (payload as Record<string, Date | null | undefined>)[key],
+      );
     }
   }
   return out;
@@ -167,7 +186,13 @@ export const useAcademicSessionStore = create<
     set({ loading: true, error: null });
 
     await handleRequest<IAcademicSession>({
-      request: () => api.post(SESSION_ENDPOINT, session),
+      request: () =>
+        api.post(SESSION_ENDPOINT, {
+          name: session.name,
+          startDate: toApiDate(session.startDate),
+          endDate: toApiDate(session.endDate),
+          isCurrent: session.isCurrent,
+        }),
       onSuccess: async (response) => {
         const created = response.data
           ? normalizeSession(response.data)
@@ -187,6 +212,58 @@ export const useAcademicSessionStore = create<
         const { message, errors } = resolveError(error, CREATE_SESSION_ERROR);
         set({ error: message, loading: false });
         result.success = false;
+        result.message = message;
+        result.errors = errors;
+      },
+      showToast: true,
+    });
+
+    return result;
+  },
+
+  updateSession: async (sessionId, payload) => {
+    const result: RequestResponse<IAcademicSession> = {
+      success: false,
+      message: UPDATE_SESSION_ERROR,
+    };
+    set({ loading: true, error: null });
+
+    await handleRequest<IAcademicSession>({
+      request: () =>
+        api.patch(
+          `${SESSION_ENDPOINT}/${sessionId}`,
+          serializeSessionDates(payload),
+        ),
+      onSuccess: async (response) => {
+        if (!response.data) {
+          set({ loading: false });
+          result.message = UPDATE_SESSION_ERROR;
+          return;
+        }
+
+        const updated = normalizeSession(response.data);
+        result.success = true;
+        result.message = response.message ?? "Session updated";
+        result.data = updated;
+
+        set((state) => ({
+          sessions: state.sessions.map((session) =>
+            session.id === updated.id ? updated : session,
+          ),
+          pastSessions: state.pastSessions.map((session) =>
+            session.id === updated.id ? updated : session,
+          ),
+          loading: false,
+          error: null,
+        }));
+
+        if (get().currentSession?.id === updated.id) {
+          await get().getCurrentSession();
+        }
+      },
+      onError: (error) => {
+        const { message, errors } = resolveError(error, UPDATE_SESSION_ERROR);
+        set({ error: message, loading: false });
         result.message = message;
         result.errors = errors;
       },

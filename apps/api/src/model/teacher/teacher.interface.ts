@@ -17,12 +17,12 @@ export interface ITeacher {
 
 export interface ITeacherCreate {
   schoolId: string;
-  title: string;
+  title: string | null;
   firstName: string;
   lastName: string;
-  email: string;
-  phone: string;
-  staffCode: string;
+  email: string | null;
+  phone: string | null;
+  staffCode: string | null;
   maxPeriodsPerDay: number | null;
   maxPeriodsPerWeek: number | null;
   maxConsecutivePeriods: number | null;

@@ -4,7 +4,7 @@ export type DayOfWeek = PrismaDayOfWeek;
 export type PeriodScheduleKind = "WEEKDAY_SCHEDULE" | "FRIDAY_SCHEDULE";
 
 export interface IPeriodSchedule {
-  scheduleId: string;
+  id: string;
   schoolId: string;
   name: PeriodScheduleKind;
   applicableDays: DayOfWeek[];

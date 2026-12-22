@@ -6,11 +6,11 @@ export class PeriodRepo {
     async createPeriod(data) {
         return await prisma.period.create({ data });
     }
-    async findDuplicateSequence(schoolId, periodScheduleScheduleId, sequence, excludeId) {
+    async findDuplicateSequence(schoolId, periodScheduleId, sequence, excludeId) {
         return await prisma.period.findFirst({
             where: {
                 schoolId,
-                periodScheduleScheduleId,
+                periodScheduleId,
                 sequence,
                 isActive: true,
                 ...(excludeId ? { NOT: { id: excludeId } } : {}),

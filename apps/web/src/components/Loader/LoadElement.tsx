@@ -1,4 +1,5 @@
-import { Check, Loader } from "lucide-react";
+import ProgressLine from "./ProgressLine";
+import StepStatusIcon from "./StepStatusIcon";
 
 export interface LoadingState {
   /** Stable key for React list rendering. Defaults to `message`. */
@@ -18,7 +19,12 @@ interface LoadElementProps {
   size?: number;
 }
 
-const LoadElement = ({ states, title, className, size = 14 }: LoadElementProps) => {
+const LoadElement = ({
+  states,
+  title,
+  className,
+  size = 14,
+}: LoadElementProps) => {
   if (states.length === 0) return null;
 
   const total = states.length;
@@ -32,35 +38,35 @@ const LoadElement = ({ states, title, className, size = 14 }: LoadElementProps) 
       aria-live="polite"
       aria-busy={!allDone}
       className={[
-        "mx-auto w-full max-w-xs rounded-sm border border-outline-variant/40 bg-surface p-space-lg",
+        "card mx-auto w-full max-w-xs overflow-hidden",
         className ?? "",
       ].join(" ")}
     >
+      {/* Overall progress, flush with the top edge. The steps say what is happening. */}
+      <ProgressLine
+        value={percent}
+        complete={allDone}
+        label="Loading progress"
+      />
+
       {title && (
-        <p className="mb-space-md font-heading text-sm font-bold text-on-surface">
-          {title}
-        </p>
+        <div className="card-header flex items-center justify-between gap-3">
+          <p className="min-w-0 truncate text-sm font-semibold text-text-primary">
+            {title}
+          </p>
+          <span
+            className={
+              allDone
+                ? "badge badge-success shrink-0"
+                : "badge badge-neutral shrink-0"
+            }
+          >
+            {allDone ? "Ready" : "In progress"}
+          </span>
+        </div>
       )}
 
-      {/* Overall progress. The steps below say what is happening. */}
-      <div
-        role="progressbar"
-        aria-label="Loading progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="mb-space-md h-1 overflow-hidden rounded-full bg-surface-container-high"
-      >
-        <div
-          className={[
-            "h-full rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none",
-            allDone ? "bg-success" : "bg-primary",
-          ].join(" ")}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-
-      <ul>
+      <ul className="card-body">
         {states.map((s, i) => {
           const key = s.id ?? `${s.message}-${i}`;
           const isLast = i === total - 1;
@@ -69,35 +75,17 @@ const LoadElement = ({ states, title, className, size = 14 }: LoadElementProps) 
             <li
               key={key}
               aria-current={s.loading ? "step" : undefined}
-              className="flex gap-space-md"
+              className="flex gap-3"
             >
-              {/* The status circle, and the line down to the next step. */}
+              {/* Status marker, and the line down to the next step. */}
               <div className="flex flex-col items-center">
-                <span
-                  aria-hidden="true"
-                  className={[
-                    "grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors motion-reduce:transition-none",
-                    s.loading
-                      ? "bg-primary-container text-on-primary-container"
-                      : "bg-success-container text-on-success-container",
-                  ].join(" ")}
-                >
-                  {s.loading ? (
-                    <Loader
-                      size={size}
-                      strokeWidth={2}
-                      className="motion-safe:animate-spin"
-                    />
-                  ) : (
-                    <Check size={size} strokeWidth={2.5} />
-                  )}
-                </span>
+                <StepStatusIcon loading={s.loading} size={size} />
                 {!isLast && (
                   <span
                     aria-hidden="true"
                     className={[
-                      "my-space-xs w-px flex-1 transition-colors motion-reduce:transition-none",
-                      s.loading ? "bg-outline-variant" : "bg-success/50",
+                      "my-1 w-px flex-1 transition-colors duration-150 motion-reduce:transition-none",
+                      s.loading ? "bg-border" : "bg-success/40",
                     ].join(" ")}
                   />
                 )}
@@ -105,24 +93,32 @@ const LoadElement = ({ states, title, className, size = 14 }: LoadElementProps) 
 
               <p
                 className={[
-                  "pt-0.5 text-sm transition-colors motion-reduce:transition-none",
-                  isLast ? "" : "pb-space-md",
+                  "min-w-0 break-words pt-0.5 text-sm transition-colors duration-150 motion-reduce:transition-none",
+                  isLast ? "" : "pb-4",
                   s.loading
-                    ? "font-medium text-on-surface"
-                    : "text-on-surface-variant",
+                    ? "font-medium text-text-primary"
+                    : "text-text-secondary",
                 ].join(" ")}
               >
                 {s.message}
-                <span className="sr-only">{s.loading ? " (loading)" : " (done)"}</span>
+                <span className="sr-only">
+                  {s.loading ? " (loading)" : " (done)"}
+                </span>
               </p>
             </li>
           );
         })}
       </ul>
 
-      <p aria-hidden="true" className="mt-space-md font-mono text-xs text-on-surface-variant">
-        {done} of {total} ready
-      </p>
+      <div
+        aria-hidden="true"
+        className="card-footer flex items-center justify-between text-xs tabular-nums text-text-secondary"
+      >
+        <span>
+          {done} of {total} ready
+        </span>
+        <span>{percent}%</span>
+      </div>
     </div>
   );
 };

@@ -1,5 +1,4 @@
 import { CalendarDays, CalendarRange, Layers } from "lucide-react";
-import React from "react";
 
 interface BannerProps {
   /** Defaults match the current mock data so the banner renders on its own. */
@@ -113,4 +112,3 @@ const Banner = ({
 };
 
 export default Banner;
-

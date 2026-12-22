@@ -26,8 +26,9 @@ class SubjectAssignmentController {
   );
   readonly getAllClassLevelSubjects = asyncHandler(
     async (req: Request, res: Response) => {
+      const schoolId = String(req?.user?.schoolId);
       const classLevelSubjects =
-        await subjectAssignmentService.getAllSubjectAssignments();
+        await subjectAssignmentService.getAllSubjectAssignments(schoolId);
       res.json(
         new ApiResponse(
           200,
@@ -42,8 +43,8 @@ class SubjectAssignmentController {
       const schoolId = String(req?.user?.schoolId);
 
       await subjectAssignmentService.updateSubjectAssignments({
-        schoolId,
         ...req.body,
+        schoolId,
       });
       res.json(
         new ApiResponse(

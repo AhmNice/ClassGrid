@@ -1,9 +1,12 @@
-import { X } from "lucide-react";
+import { Loader, X } from "lucide-react";
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useForm } from "react-hook-form";
 import { Field } from "../../utils/formHelper";
-import type { ITeacher, ITeacherCreate } from "../../interface/teacher.interface";
+import type {
+  ITeacher,
+  ITeacherCreate,
+} from "../../interface/teacher.interface";
 
 /* ---------------------------------- types --------------------------------- */
 
@@ -44,13 +47,16 @@ interface AddTeacherModalProps {
   ) => void | SubmitResult | Promise<void | SubmitResult>;
 }
 
+type LimitKey =
+  "maxPeriodsPerDay" | "maxPeriodsPerWeek" | "maxConsecutivePeriods";
+
 /* --------------------------------- helpers -------------------------------- */
 
 const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(" ");
 
 const INPUT =
-  "w-full rounded-sm border bg-(--input-bg) px-space-md py-space-sm text-sm text-on-surface placeholder:text-on-surface-variant/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full rounded-control border bg-(--input-bg) px-space-md py-space-sm text-sm text-on-surface placeholder:text-on-surface-variant/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
@@ -149,7 +155,10 @@ const AddTeacherModal = ({
   const isEditing = !!teacher;
 
   const uid = useId();
-  const titleId = `add-teacher-modal-title-${uid}`;
+  const titleId = `${uid}-modal-title`;
+  const descId = `${uid}-modal-description`;
+  const limitsHintId = `${uid}-limits-hint`;
+  const activeHintId = `${uid}-active-hint`;
   const ids = {
     title: `${uid}-title`,
     firstName: `${uid}-first-name`,
@@ -157,9 +166,10 @@ const AddTeacherModal = ({
     email: `${uid}-email`,
     phone: `${uid}-phone`,
     staffCode: `${uid}-staff-code`,
-    perDay: `${uid}-per-day`,
-    perWeek: `${uid}-per-week`,
-    consecutive: `${uid}-consecutive`,
+    maxPeriodsPerDay: `${uid}-per-day`,
+    maxPeriodsPerWeek: `${uid}-per-week`,
+    maxConsecutivePeriods: `${uid}-consecutive`,
+    isActive: `${uid}-is-active`,
   };
 
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -207,6 +217,7 @@ const AddTeacherModal = ({
   // Escape closes; Tab stays inside the dialog.
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
+      e.stopPropagation();
       close();
       return;
     }
@@ -216,7 +227,7 @@ const AddTeacherModal = ({
       dialogRef.current?.querySelectorAll<HTMLElement>(
         "button:not([disabled]), input:not([disabled]), select:not([disabled])",
       ) ?? [],
-    );
+    ).filter((el) => el.offsetParent !== null);
     if (focusable.length === 0) return;
 
     const first = focusable[0];
@@ -248,7 +259,11 @@ const AddTeacherModal = ({
 
     result.data.forEach(({ field, message: text }) => {
       if (isFieldKey(field)) {
-        setError(field, { type: "server", message: text }, { shouldFocus: !focused });
+        setError(
+          field,
+          { type: "server", message: text },
+          { shouldFocus: !focused },
+        );
         focused = true;
       } else {
         banner.push(text);
@@ -309,15 +324,71 @@ const AddTeacherModal = ({
     }
   };
 
-  /** A required text box: shared wiring for the aria attributes. */
-  const describe = (id: string, hasError: boolean) => ({
+  /** Shared aria wiring: marks the input invalid and points at its error line. */
+  const describe = (id: string, hasError: boolean, extra?: string) => ({
     "aria-invalid": hasError,
-    "aria-describedby": hasError ? `${id}-error` : undefined,
+    "aria-describedby": cx(hasError && `${id}-error`, extra) || undefined,
   });
+
+  /** The three workload limits share one layout; only the rules differ. */
+  const limitFields: {
+    name: LimitKey;
+    label: string;
+    placeholder: string;
+    rules: Parameters<typeof register<LimitKey>>[1];
+  }[] = [
+    {
+      name: "maxPeriodsPerDay",
+      label: "Per day",
+      placeholder: "6",
+      rules: {
+        validate: (value) => {
+          const limit = checkLimit(value, MAX_PER_DAY);
+          if (limit !== true) return limit;
+
+          const day = toLimit(value);
+          const week = toLimit(getValues("maxPeriodsPerWeek"));
+          if (day !== null && week !== null && day > week) {
+            return "Can’t be more than the weekly limit";
+          }
+          return true;
+        },
+        // These three depend on each other, so re-check them.
+        onChange: () => trigger(["maxPeriodsPerWeek", "maxConsecutivePeriods"]),
+      },
+    },
+    {
+      name: "maxPeriodsPerWeek",
+      label: "Per week",
+      placeholder: "30",
+      rules: {
+        validate: (value) => checkLimit(value, MAX_PER_WEEK),
+        onChange: () => trigger("maxPeriodsPerDay"),
+      },
+    },
+    {
+      name: "maxConsecutivePeriods",
+      label: "In a row",
+      placeholder: "3",
+      rules: {
+        validate: (value) => {
+          const limit = checkLimit(value, MAX_PER_DAY);
+          if (limit !== true) return limit;
+
+          const row = toLimit(value);
+          const day = toLimit(getValues("maxPeriodsPerDay"));
+          if (row !== null && day !== null && row > day) {
+            return "Can’t be more than the daily limit";
+          }
+          return true;
+        },
+      },
+    },
+  ];
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay-bg) p-space-md sm:p-space-lg"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -327,22 +398,34 @@ const AddTeacherModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={descId}
         onKeyDown={handleKeyDown}
-        className="max-h-full w-full max-w-lg overflow-y-auto rounded-xl bg-surface shadow-xl"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col rounded-overlay border border-border bg-surface shadow-modal"
       >
-        <div className="flex items-center justify-between gap-space-md border-b border-outline-variant/30 p-space-lg">
-          <h2
-            id={titleId}
-            className="font-heading text-lg font-semibold text-on-surface"
-          >
-            {isEditing ? "Edit Teacher" : "Add New Teacher"}
-          </h2>
+        {/* Header */}
+        <div className="flex items-start justify-between gap-space-md border-b border-border px-space-xl py-space-lg">
+          <div className="min-w-0">
+            <h2
+              id={titleId}
+              className="font-heading text-lg font-semibold text-on-surface"
+            >
+              {isEditing ? "Edit teacher" : "Add teacher"}
+            </h2>
+            <p
+              id={descId}
+              className="mt-space-xs text-sm text-on-surface-variant"
+            >
+              Contact details and the workload limits the timetable must
+              respect.
+            </p>
+          </div>
           <button
             type="button"
             onClick={close}
+            disabled={isSubmitting}
             aria-label="Close"
             className={cx(
-              "grid h-8 w-8 shrink-0 place-items-center rounded-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface motion-reduce:transition-none",
+              "grid h-8 w-8 shrink-0 place-items-center rounded-control text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
               FOCUS_RING,
             )}
           >
@@ -350,69 +433,113 @@ const AddTeacherModal = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(submit)} noValidate>
-          <div className="space-y-space-lg p-space-lg">
+        {/* Form: only the body scrolls, so the actions stay in view */}
+        <form
+          onSubmit={handleSubmit(submit)}
+          noValidate
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="scrollable-container flex-1 space-y-space-xl px-space-xl py-space-lg">
             {errors.root?.server && (
               <p
                 role="alert"
-                className="rounded-sm bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
+                className="rounded-control border border-error/40 bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
               >
                 {errors.root.server.message}
               </p>
             )}
 
-            {/* Name */}
-            <div className="grid gap-space-lg sm:grid-cols-[7rem_1fr_1fr]">
-              <Field label="Title" htmlFor={ids.title} error={errors.title?.message}>
-                <select
-                  id={ids.title}
-                  className={cx(INPUT, borderFor(!!errors.title))}
-                  {...describe(ids.title, !!errors.title)}
-                  {...register("title", { required: "Select a title" })}
+            {/* Identity */}
+            <div className="space-y-space-lg">
+              <div className="grid gap-space-lg sm:grid-cols-[7rem_1fr_1fr]">
+                <Field
+                  label="Title (required)"
+                  htmlFor={ids.title}
+                  error={errors.title?.message}
                 >
-                  <option value="" disabled>
-                    Select
-                  </option>
-                  {TITLES.map((title) => (
-                    <option key={title} value={title}>
-                      {title}
+                  <select
+                    id={ids.title}
+                    aria-required="true"
+                    className={cx(INPUT, borderFor(!!errors.title))}
+                    {...describe(ids.title, !!errors.title)}
+                    {...register("title", { required: "Select a title" })}
+                  >
+                    <option value="" disabled>
+                      Select
                     </option>
-                  ))}
-                </select>
-              </Field>
+                    {TITLES.map((title) => (
+                      <option key={title} value={title}>
+                        {title}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field
+                  label="First name (required)"
+                  htmlFor={ids.firstName}
+                  error={errors.firstName?.message}
+                >
+                  <input
+                    id={ids.firstName}
+                    type="text"
+                    autoComplete="given-name"
+                    aria-required="true"
+                    className={cx(INPUT, borderFor(!!errors.firstName))}
+                    {...describe(ids.firstName, !!errors.firstName)}
+                    {...register("firstName", {
+                      validate: (value) =>
+                        value.trim().length > 0 || "Enter a first name",
+                    })}
+                  />
+                </Field>
+
+                <Field
+                  label="Last name (required)"
+                  htmlFor={ids.lastName}
+                  error={errors.lastName?.message}
+                >
+                  <input
+                    id={ids.lastName}
+                    type="text"
+                    autoComplete="family-name"
+                    aria-required="true"
+                    className={cx(INPUT, borderFor(!!errors.lastName))}
+                    {...describe(ids.lastName, !!errors.lastName)}
+                    {...register("lastName", {
+                      validate: (value) =>
+                        value.trim().length > 0 || "Enter a last name",
+                    })}
+                  />
+                </Field>
+              </div>
 
               <Field
-                label="First name"
-                htmlFor={ids.firstName}
-                error={errors.firstName?.message}
+                label="Staff code (required)"
+                htmlFor={ids.staffCode}
+                error={errors.staffCode?.message}
+                hint="The school's own ID for this teacher, for example TCH-001."
               >
                 <input
-                  id={ids.firstName}
+                  id={ids.staffCode}
                   type="text"
-                  autoComplete="given-name"
-                  className={cx(INPUT, borderFor(!!errors.firstName))}
-                  {...describe(ids.firstName, !!errors.firstName)}
-                  {...register("firstName", {
+                  autoComplete="off"
+                  placeholder="TCH-001"
+                  aria-required="true"
+                  className={cx(
+                    INPUT,
+                    "font-mono",
+                    borderFor(!!errors.staffCode),
+                  )}
+                  aria-invalid={!!errors.staffCode}
+                  aria-describedby={
+                    errors.staffCode
+                      ? `${ids.staffCode}-error`
+                      : `${ids.staffCode}-hint`
+                  }
+                  {...register("staffCode", {
                     validate: (value) =>
-                      value.trim().length > 0 || "Enter a first name",
-                  })}
-                />
-              </Field>
-
-              <Field
-                label="Last name"
-                htmlFor={ids.lastName}
-                error={errors.lastName?.message}
-              >
-                <input
-                  id={ids.lastName}
-                  type="text"
-                  autoComplete="family-name"
-                  className={cx(INPUT, borderFor(!!errors.lastName))}
-                  {...describe(ids.lastName, !!errors.lastName)}
-                  {...register("lastName", {
-                    validate: (value) =>
-                      value.trim().length > 0 || "Enter a last name",
+                      value.trim().length > 0 || "Enter a staff code",
                   })}
                 />
               </Field>
@@ -420,13 +547,18 @@ const AddTeacherModal = ({
 
             {/* Contact */}
             <div className="grid gap-space-lg sm:grid-cols-2">
-              <Field label="Email" htmlFor={ids.email} error={errors.email?.message}>
+              <Field
+                label="Email (required)"
+                htmlFor={ids.email}
+                error={errors.email?.message}
+              >
                 <input
                   id={ids.email}
                   type="email"
                   inputMode="email"
                   autoComplete="off"
                   placeholder="teacher@school.com"
+                  aria-required="true"
                   className={cx(INPUT, borderFor(!!errors.email))}
                   {...describe(ids.email, !!errors.email)}
                   {...register("email", {
@@ -438,13 +570,18 @@ const AddTeacherModal = ({
                 />
               </Field>
 
-              <Field label="Phone" htmlFor={ids.phone} error={errors.phone?.message}>
+              <Field
+                label="Phone (required)"
+                htmlFor={ids.phone}
+                error={errors.phone?.message}
+              >
                 <input
                   id={ids.phone}
                   type="tel"
                   autoComplete="off"
                   placeholder="0803 000 0000"
-                  className={cx(INPUT, borderFor(!!errors.phone))}
+                  aria-required="true"
+                  className={cx(INPUT, "num", borderFor(!!errors.phone))}
                   {...describe(ids.phone, !!errors.phone)}
                   {...register("phone", {
                     required: "Enter a phone number",
@@ -456,142 +593,78 @@ const AddTeacherModal = ({
               </Field>
             </div>
 
-            <Field
-              label="Staff code"
-              htmlFor={ids.staffCode}
-              error={errors.staffCode?.message}
-              hint="The school's own ID for this teacher, for example TCH-001."
-            >
-              <input
-                id={ids.staffCode}
-                type="text"
-                autoComplete="off"
-                placeholder="TCH-001"
-                className={cx(INPUT, borderFor(!!errors.staffCode))}
-                aria-invalid={!!errors.staffCode}
-                aria-describedby={
-                  errors.staffCode ? `${ids.staffCode}-error` : `${ids.staffCode}-hint`
-                }
-                {...register("staffCode", {
-                  validate: (value) =>
-                    value.trim().length > 0 || "Enter a staff code",
-                })}
-              />
-            </Field>
-
             {/* Workload limits used when building timetables */}
-            <fieldset className="space-y-space-sm">
+            <fieldset
+              aria-describedby={limitsHintId}
+              className="space-y-space-sm"
+            >
               <legend className="text-sm font-medium text-on-surface">
-                Workload limits
+                Workload limits (optional)
               </legend>
-              <p className="text-xs text-on-surface-variant">
-                The timetable won’t go over these. Leave a box empty for no limit.
+              <p id={limitsHintId} className="text-xs text-on-surface-variant">
+                The timetable won’t go over these. Leave a box empty for no
+                limit.
               </p>
 
-              <div className="grid gap-space-lg sm:grid-cols-3">
-                <Field
-                  label="Per day"
-                  htmlFor={ids.perDay}
-                  error={errors.maxPeriodsPerDay?.message}
-                >
-                  <input
-                    id={ids.perDay}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    step={1}
-                    placeholder="6"
-                    className={cx(INPUT, borderFor(!!errors.maxPeriodsPerDay))}
-                    {...describe(ids.perDay, !!errors.maxPeriodsPerDay)}
-                    {...register("maxPeriodsPerDay", {
-                      validate: (value) => {
-                        const limit = checkLimit(value, MAX_PER_DAY);
-                        if (limit !== true) return limit;
-
-                        const week = toLimit(getValues("maxPeriodsPerWeek"));
-                        const day = toLimit(value);
-                        if (day !== null && week !== null && day > week) {
-                          return "Can’t be more than the weekly limit";
-                        }
-                        return true;
-                      },
-                      // These three depend on each other, so re-check them.
-                      onChange: () =>
-                        trigger(["maxPeriodsPerWeek", "maxConsecutivePeriods"]),
-                    })}
-                  />
-                </Field>
-
-                <Field
-                  label="Per week"
-                  htmlFor={ids.perWeek}
-                  error={errors.maxPeriodsPerWeek?.message}
-                >
-                  <input
-                    id={ids.perWeek}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    step={1}
-                    placeholder="30"
-                    className={cx(INPUT, borderFor(!!errors.maxPeriodsPerWeek))}
-                    {...describe(ids.perWeek, !!errors.maxPeriodsPerWeek)}
-                    {...register("maxPeriodsPerWeek", {
-                      validate: (value) => checkLimit(value, MAX_PER_WEEK),
-                      onChange: () => trigger("maxPeriodsPerDay"),
-                    })}
-                  />
-                </Field>
-
-                <Field
-                  label="In a row"
-                  htmlFor={ids.consecutive}
-                  error={errors.maxConsecutivePeriods?.message}
-                >
-                  <input
-                    id={ids.consecutive}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    step={1}
-                    placeholder="3"
-                    className={cx(INPUT, borderFor(!!errors.maxConsecutivePeriods))}
-                    {...describe(ids.consecutive, !!errors.maxConsecutivePeriods)}
-                    {...register("maxConsecutivePeriods", {
-                      validate: (value) => {
-                        const limit = checkLimit(value, MAX_PER_DAY);
-                        if (limit !== true) return limit;
-
-                        const day = toLimit(getValues("maxPeriodsPerDay"));
-                        const row = toLimit(value);
-                        if (row !== null && day !== null && row > day) {
-                          return "Can’t be more than the daily limit";
-                        }
-                        return true;
-                      },
-                    })}
-                  />
-                </Field>
+              <div className="grid gap-space-lg pt-space-xs sm:grid-cols-3">
+                {limitFields.map(({ name, label, placeholder, rules }) => (
+                  <Field
+                    key={name}
+                    label={label}
+                    htmlFor={ids[name]}
+                    error={errors[name]?.message}
+                  >
+                    <input
+                      id={ids[name]}
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      step={1}
+                      placeholder={placeholder}
+                      className={cx(INPUT, "num", borderFor(!!errors[name]))}
+                      {...describe(ids[name], !!errors[name])}
+                      {...register(name, rules)}
+                    />
+                  </Field>
+                ))}
               </div>
             </fieldset>
 
-            <label className="flex cursor-pointer items-center gap-space-sm text-sm text-on-surface">
+            {/* Availability */}
+            <label
+              htmlFor={ids.isActive}
+              className="flex cursor-pointer items-start gap-space-sm text-sm text-on-surface"
+            >
               <input
+                id={ids.isActive}
                 type="checkbox"
-                className="h-4 w-4 accent-primary"
+                aria-describedby={activeHintId}
+                className={cx(
+                  "mt-0.5 h-4 w-4 shrink-0 rounded-sm border accent-primary",
+                  FOCUS_RING,
+                )}
                 {...register("isActive")}
               />
-              Available for timetabling
+              <span>
+                Available for timetabling
+                <span
+                  id={activeHintId}
+                  className="mt-space-xs block text-xs text-on-surface-variant"
+                >
+                  Untick to keep this teacher on file without scheduling them.
+                </span>
+              </span>
             </label>
           </div>
 
-          <div className="flex justify-end gap-space-sm border-t border-outline-variant/30 p-space-lg">
+          {/* Footer */}
+          <div className="flex justify-end gap-space-sm border-t border-border px-space-xl py-space-md">
             <button
               type="button"
               onClick={close}
               disabled={isSubmitting}
               className={cx(
-                "rounded-sm px-space-lg py-space-sm text-sm font-medium text-on-surface transition-colors hover:bg-surface-container disabled:opacity-60 motion-reduce:transition-none",
+                "rounded-control px-space-lg py-space-sm text-sm font-medium text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
                 FOCUS_RING,
               )}
             >
@@ -601,11 +674,25 @@ const AddTeacherModal = ({
               type="submit"
               disabled={isSubmitting}
               className={cx(
-                "rounded-sm bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-60 motion-reduce:transition-none",
+                "inline-flex items-center gap-space-sm rounded-control bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
                 FOCUS_RING,
               )}
             >
-              {isSubmitting ? "Saving…" : isEditing ? "Save changes" : "Add teacher"}
+              {isSubmitting ? (
+                <>
+                  <Loader
+                    size={16}
+                    strokeWidth={2}
+                    className="motion-safe:animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>Saving…</span>
+                </>
+              ) : isEditing ? (
+                "Save changes"
+              ) : (
+                "Add teacher"
+              )}
             </button>
           </div>
         </form>

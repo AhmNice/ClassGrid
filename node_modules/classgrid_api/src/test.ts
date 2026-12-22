@@ -1,4 +1,5 @@
 import type {
+  IGeneratorTeacherAvailability,
   IPlacedLesson,
   ISlot,
 } from "@/service/generator/generator.types.js";
@@ -85,6 +86,47 @@ const slots: ISlot[] = [
       endTime: "10:40",
     },
   },
+  // Wednesday
+  {
+    day: "WEDNESDAY",
+    period: {
+      id: "wed-p1",
+      name: "Period 1",
+      sequence: 1,
+      startTime: "08:00",
+      endTime: "08:40",
+    },
+  },
+  {
+    day: "WEDNESDAY",
+    period: {
+      id: "wed-p2",
+      name: "Period 2",
+      sequence: 2,
+      startTime: "08:40",
+      endTime: "09:20",
+    },
+  },
+  {
+    day: "WEDNESDAY",
+    period: {
+      id: "wed-p3",
+      name: "Period 3",
+      sequence: 3,
+      startTime: "09:20",
+      endTime: "10:00",
+    },
+  },
+  {
+    day: "WEDNESDAY",
+    period: {
+      id: "wed-p4",
+      name: "Period 4",
+      sequence: 4,
+      startTime: "10:00",
+      endTime: "10:40",
+    },
+  },
 ];
 
 const assignments: IGeneratorTeachingAssignment[] = [
@@ -94,7 +136,7 @@ const assignments: IGeneratorTeachingAssignment[] = [
     subjectId: "math",
     subjectName: "Mathematics",
     classArmId: "jss1a",
-    periodsPerWeek: 4,
+    periodsPerWeek: 6,
     isActive: true,
     requiresDoublePeriod: true,
     maxPeriodsPerDay: 2,
@@ -136,8 +178,28 @@ console.log("Generated domains:");
 console.dir(domains, { depth: null });
 
 const timetable: IPlacedLesson[] = [];
-
-const solved = backtrack(domains, timetable);
+const teacherAvailability: IGeneratorTeacherAvailability[] = [
+  {
+    teacherId: "teacher-1",
+    dayOfWeek: "MONDAY",
+    periodId: "mon-p1",
+    status: "PREFERRED",
+  },
+  {
+    teacherId: "teacher-1",
+    dayOfWeek: "MONDAY",
+    periodId: "mon-p2",
+    status: "PREFERRED",
+  },
+];
+const solved = backtrack({
+  domains,
+  timetable,
+  availableSlots: slots,
+  maxConsecutivePeriods: 3,
+  maxTeacherPeriodsPerWeek: 25,
+  teacherAvailability,
+});
 
 console.log("Solved:", solved);
 console.log(

@@ -8,7 +8,7 @@ export interface TeacherSummary {
   firstName: string;
   lastName: string;
   staffCode: string;
-  isActive:boolean;
+  isActive: boolean;
 }
 
 export interface ITeachingAssignment {
@@ -49,7 +49,11 @@ export interface ITeachingAssignmentDetails extends ITeachingAssignment {
 export interface SubjectWithTeachers {
   id: string;
   name: string;
-  code: string;
+  code: string | null;
+  defaultPeriodsPerWeek: number | null;
+  /** False only for historical assignments that must be removed, not edited. */
+  isCompatible?: boolean;
+  compatibilityIssue?: string | null;
   /** Teachers the server considers eligible to teach this subject. */
   eligibleTeachers: TeacherSummary[];
   /** Assignments currently in place for this subject (0 or 1 in practice). */
@@ -63,6 +67,8 @@ export interface TeachingAssignmentSummary {
   subjectId: string;
   teacherId: string;
   periodsPerWeek: number;
+  requiresDoublePeriod: boolean;
+  maxPeriodsPerDay: number | null;
   teacher: TeacherSummary;
 }
 
@@ -93,4 +99,45 @@ export interface ITeachingAssignmentCreate {
   requiresDoublePeriod?: boolean;
   requiredRoomType?: RoomType;
   maxPeriodsPerDay?: number | null;
+}
+
+export interface IBulkAssignmentRow {
+  subjectId: string;
+  teacherId: string;
+  periodsPerWeek: number;
+  requiresDoublePeriod?: boolean;
+  maxPeriodsPerDay?: number | null;
+}
+
+export interface IBulkAssignmentCreate {
+  sessionId: string;
+  classArmId: string;
+  assignments: IBulkAssignmentRow[];
+}
+
+export interface IBulkAssignmentResult {
+  created: Array<{ id: string; subjectId: string }>;
+  failed: Array<{ subjectId: string; message: string }>;
+}
+
+export interface IBulkAssignmentUpdateRow {
+  id: string;
+  teacherId?: string;
+  periodsPerWeek?: number;
+  requiresDoublePeriod?: boolean;
+  maxPeriodsPerDay?: number | null;
+}
+
+export interface IBulkAssignmentUpdate {
+  updates: IBulkAssignmentUpdateRow[];
+}
+
+export interface IBulkAssignmentUpdateResult {
+  updated: Array<{ id: string }>;
+  failed: Array<{ id: string; message: string }>;
+}
+
+export interface IBulkAssignmentRemovalResult {
+  unassigned: string[];
+  failed: Array<{ id: string; message: string }>;
 }

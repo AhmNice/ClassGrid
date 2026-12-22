@@ -14,7 +14,7 @@ import type { EditorView } from "../../components/timetable/ViewToggle";
 import ClassView from "../../components/timetable/ClassView.tsx";
 import type { LessonData } from "../../components/timetable/class-view/LessonCell.tsx";
 import type { HighlightedSlot } from "../../components/timetable/class-view/highlight";
-import { slotKey } from "../../components/timetable/class-view/ScheduleBody.tsx";
+import { slotKey } from "../../components/timetable/class-view/scheduleUtils.ts";
 import type { DayOfWeek } from "../../interface/schedule.interface.ts";
 import type { IPeriod } from "../../interface/period.interface.ts";
 import {

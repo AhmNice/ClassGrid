@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useId } from "react";
 import type { IClassLevel } from "../../interface/class.interface";
 
@@ -15,12 +15,13 @@ interface ClassCardProps {
   arms?: ClassArmSummary[];
   onEdit?: (classLevel: IClassLevel) => void;
   onAddArm?: (classLevel: IClassLevel) => void;
+  onDelete?: (classLevel: IClassLevel) => void;
 }
 
 const BUTTON =
   "inline-flex cursor-pointer items-center justify-center gap-space-xs rounded-sm border border-outline-variant px-space-md py-space-xs text-sm font-medium text-on-surface transition-colors hover:bg-surface-container motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
-const ClassCard = ({ classLevel, arms = [], onEdit, onAddArm }: ClassCardProps) => {
+const ClassCard = ({ classLevel, arms = [], onEdit, onAddArm, onDelete }: ClassCardProps) => {
   const titleId = useId();
   const { name, stage, rank, isActive } = classLevel;
 
@@ -109,6 +110,17 @@ const ClassCard = ({ classLevel, arms = [], onEdit, onAddArm }: ClassCardProps) 
             className={BUTTON}
           >
             Edit
+          </button>
+        )}
+        {onDelete && (
+          <button
+            type="button"
+            onClick={() => onDelete(classLevel)}
+            aria-label={`Delete ${name}`}
+            className={`${BUTTON} text-error hover:bg-error-container`}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            Delete
           </button>
         )}
       </footer>

@@ -2,7 +2,47 @@ import { asyncHandler } from "@/lib/asyncHandler.js";
 import { ApiResponse } from "@/utils/api-response.js";
 import { ApiError } from "@/utils/errorHandler.js";
 import { timetableService } from "./timetable.container.js";
+import { timetableGenerationService } from "./generation/timetable-generation.container.js";
 class TimetableController {
+    generate = asyncHandler(async (req, res) => {
+        const schoolId = req.user?.schoolId;
+        const userId = req.user?.userId;
+        if (!schoolId || !userId) {
+            throw new ApiError(401, "Not authenticated");
+        }
+        const result = await timetableGenerationService.enqueue({
+            termId: req.body.termId,
+            name: req.body.name,
+            schoolId,
+            userId,
+        });
+        res
+            .status(202)
+            .json(new ApiResponse(202, result, "Timetable generation request accepted"));
+    });
+    generationStatus = asyncHandler(async (req, res) => {
+        const schoolId = req.user?.schoolId;
+        if (!schoolId)
+            throw new ApiError(401, "Not authenticated");
+        const status = await timetableGenerationService.getStatus(String(req.params.generationId), schoolId);
+        res
+            .status(200)
+            .json(new ApiResponse(200, status, "Generation status fetched"));
+    });
+    generationHistory = asyncHandler(async (req, res) => {
+        const schoolId = req.user?.schoolId;
+        if (!schoolId)
+            throw new ApiError(401, "Not authenticated");
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 20;
+        const result = await timetableGenerationService.listHistory(schoolId, page, limit);
+        res.status(200).json(new ApiResponse(200, result.items, "Generation history fetched", {
+            page,
+            limit,
+            total: result.total,
+            totalPages: Math.ceil(result.total / limit),
+        }));
+    });
     list = asyncHandler(async (req, res) => {
         const timetables = await timetableService.getTimetables({
             schoolId: String(req.user?.schoolId),

@@ -7,38 +7,42 @@ export interface ISubject {
   name: string;
   code: string | null;
   isActive: boolean;
-  classStage:ClassStage[];
+  classStage: ClassStage[];
   createdAt: Date;
   updatedAt: Date;
   defaultPeriodsPerWeek: number | null;
   defaultMaxPeriodsPerDay: number | null;
-  defaultMaxConsecutive: number | null;
-  defaultAllowConsecutive: boolean;
+  academicTrackId: string | null;
+  academicTrack: { id: string; name: string; isActive: boolean } | null;
 }
 
 export interface ISubjectCreate {
   schoolId: string;
   name: string;
-  classStage:ClassStage[]
+  classStage: ClassStage[];
   code?: string | null;
   isActive?: boolean;
   defaultPeriodsPerWeek?: number | null;
   defaultMaxPeriodsPerDay?: number | null;
-  defaultMaxConsecutive?: number | null;
-  defaultAllowConsecutive?: boolean;
+  academicTrackId?: string | null;
 }
 
 export type ISubjectUpdate = Partial<Omit<ISubjectCreate, "schoolId">>;
 
 export type ISubjectSchedulingRequirements = Pick<
   ISubjectCreate,
-  | "defaultPeriodsPerWeek"
-  | "defaultMaxPeriodsPerDay"
-  | "defaultMaxConsecutive"
-  | "defaultAllowConsecutive"
+  "defaultPeriodsPerWeek" | "defaultMaxPeriodsPerDay"
 >;
 
 export interface ISubjectListQuery extends IListQuery {
   schoolId: string;
   isActive?: boolean;
+}
+
+export interface ISubjectCsvImportRow {
+  rowNumber: number;
+  name: string;
+  code?: string | null;
+  stage: ClassStage;
+  academicTrackId?: string | null;
 }

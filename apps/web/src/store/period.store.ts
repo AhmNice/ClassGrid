@@ -16,6 +16,7 @@ interface storeActions {
   getPeriods: () => Promise<RequestResponse<IPeriod[]>>;
   getPeriodSchedules: () => Promise<RequestResponse<IPeriodSchedule[]>>;
   createPeriod: (period: IPeriodCreate) => Promise<RequestResponse<IPeriod>>;
+  createManyPeriods: (periods: IPeriodCreate[]) => Promise<RequestResponse<IPeriod[]>>;
   updatePeriod: (
     periodId: string,
     data: Partial<IPeriodCreate>,
@@ -184,6 +185,27 @@ export const usePeriodStore = create<storeState & storeActions>((set) => ({
       showToast: true,
     });
 
+    return result;
+  },
+  createManyPeriods: async (periods) => {
+    const result: RequestResponse<IPeriod[]> = { success: false, message: "Could not save generated periods." };
+    await handleRequest<RawPeriod[]>({
+      request: () => api.post(`${PERIOD_ENDPOINT}/bulk`, { periods }),
+      onSuccess: (response) => {
+        const created = (Array.isArray(response.data) ? response.data : []).map(toPeriod);
+        set((state) => ({ periods: [...state.periods, ...created].sort(byStartThenOrder), error: null }));
+        result.success = true;
+        result.message = response.message ?? "Periods saved";
+        result.data = created;
+      },
+      onError: (error) => {
+        const { message, errors } = resolveError(error, "Could not save generated periods.");
+        set({ error: message });
+        result.message = message;
+        result.errors = errors;
+      },
+      showToast: true,
+    });
     return result;
   },
   updatePeriod: async (periodId, data) => {

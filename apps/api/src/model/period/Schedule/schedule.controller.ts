@@ -17,11 +17,7 @@ class PeriodScheduleController {
     res
       .status(201)
       .json(
-        new ApiResponse(
-          201,
-          schedule,
-          "Period schedule created successfully",
-        ),
+        new ApiResponse(201, schedule, "Period schedule created successfully"),
       );
   });
 
@@ -75,9 +71,7 @@ class PeriodScheduleController {
     if (!deleted) throw new ApiError(404, "Period schedule not found");
     res
       .status(200)
-      .json(
-        new ApiResponse(200, null, "Period schedule deleted successfully"),
-      );
+      .json(new ApiResponse(200, null, "Period schedule deleted successfully"));
   });
 }
 

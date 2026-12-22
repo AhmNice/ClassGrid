@@ -1,255 +1,187 @@
 # Timetable Generator Design
 
-**Status:** Design baseline for Phase 4, Day 17  
-**Scope:** CLASSGRID-4.1 through CLASSGRID-4.6  
-**Output:** A valid timetable draft, or an actionable explanation of why no valid draft exists.
+**Status:** Current implementation and planned improvements
 
-## 1. Design goals and boundaries
+This document describes the generator and its API integration as implemented.
+Features listed under **Future improvements** are not implemented and must not
+be assumed by callers.
 
-The generator creates a `DRAFT` timetable for one term. It must satisfy every hard
-constraint before returning success. Soft constraints influence candidate ordering
-and the final score; they must never make an otherwise valid schedule fail.
+## 1. Current scope
 
-Generation is deterministic for the same normalized input and seed. The seed is
-recorded with the generation attempt so a result can be reproduced while still
-allowing a later retry with a different seed. Existing locked entries are treated
-as fixed assignments and are not moved.
+The core generator is a synchronous in-memory service. The authenticated
+`POST /timetables/generate` endpoint persists a `PENDING` job and immediately
+returns HTTP 202 with its generation ID. A separate API worker claims queued
+jobs, loads the selected term's school configuration, invokes the generator,
+and persists successful output as a new DRAFT timetable. It does not publish
+the timetable. The frontend polls `GET /timetables/generations/:generationId`
+and opens the draft when the job succeeds.
+Generation history is available through the school-scoped, paginated
+`GET /timetables/generations` endpoint; it includes the requested name, term,
+status, runtime, and a linkable timetable ID for successful runs.
 
-The generator does not publish a timetable, mutate master data, or silently omit
-an assignment. A generated draft is subsequently checked by the existing timetable
-validation service before it can enter the publish workflow.
+`generateTimetable()` returns an array of placed lessons when it finds a
+solution, or `null` when the solver cannot place all lesson units. The worker
+records successful and failed outcomes in `TimetableGeneration`; the status
+endpoint returns the current state and, on success, the timetable ID.
+Unsatisfiable schedules, generator input/capacity errors, and searches that
+exceed the two-minute execution limit become failed generation jobs. The solver
+checks the deadline while searching and stops at its next check; the core return
+value still does not include a structured failure reason, score breakdown,
+seed, or search diagnostics.
 
-## 2. Generator input model (CLASSGRID-4.1)
+The queue is database-backed, so accepted pending jobs survive API restarts.
+`npm run dev` starts the API worker alongside the web and API processes. If the
+API is run on its own, start exactly one worker with
+`npm run worker --workspace=apps/api` in development, or
+`npm run worker:start --workspace=apps/api` after building for production. The
+API does not process queued jobs itself. On worker startup, jobs left in
+`RUNNING` are returned to `PENDING` so they can be retried after a worker crash.
+Apply the database migration before starting the API and worker.
 
-The input is a complete, school-scoped snapshot. The service should load and
-normalize the following before search begins:
+## 2. Input and slot preparation
 
-```ts
-type DayOfWeek = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY";
-interface GeneratorInput {
-  schoolId: string;
-  term: { id: string; sessionId: string; name: "FIRST" | "SECOND" | "THIRD" };
-  days: Array<DayOfWeek>;
-  periods: Array<{
-    id: string;
-    sequence: number;
-    kind: "LESSON" | "BREAK";
-    applicableDays: DayOfWeek[];
-    periodScheduleId: string;
-  }>;
-  periodSchedules: Array<{
-    id: string;
-    name: "WEEKDAY_SCHEDULE" | "FRIDAY_SCHEDULE";
-    applicableDays: DayOfWeek[];
-    periodIds: string[];
-  }>;
-  assignments: Array<{
-    id: string;
-    teacherId: string;
-    subjectId: string;
-    classArmId: string;
-    periodsPerWeek: number;
-    maxPeriodsPerDay?: number | null;
-    requiresDoublePeriod: boolean;
-    requiredRoomType?: string | null;
-  }>;
-  teachers: Array<{
-    id: string;
-    maxPeriodsPerDay?: number | null;
-    maxPeriodsPerWeek?: number | null;
-    maxConsecutivePeriods?: number | null;
-  }>;
-  rooms: Array<{ id: string; type: string; capacity?: number | null }>;
-  teacherAvailability: Array<{
-    teacherId: string;
-    dayOfWeek: string;
-    periodId: string;
-    status: "UNAVAILABLE" | "PREFERRED";
-  }>;
-  lockedEntries: Array<{
-    id: string;
-    assignmentId: string;
-    teacherId: string;
-    classArmId: string;
-    dayOfWeek: string;
-    periodId: string;
-    roomId?: string | null;
-  }>;
-  preferences?: {
-    avoidGaps?: boolean;
-    spreadSubjectAcrossDays?: boolean;
-    maximizePreferredAvailability?: boolean;
-  };
-  options?: { seed: number; maxSearchNodes: number };
-}
-```
+`POST /timetables/generate` accepts `{ termId, name }`. It uses the authenticated
+user's school and user IDs; callers cannot select a different school. The
+service persists these values on the generation job and the worker loads
+`IGenerateTimetableInput` from
+`src/service/generator/generator.types.ts` using:
 
-`periodSchedules` must contain an active schedule covering every requested day;
-in particular, a Friday request requires one `FRIDAY_SCHEDULE`. A period's
-`periodScheduleId` must match the schedule that lists it. `assignments` is the complete workload for the term: every assignment must
-produce exactly `periodsPerWeek` entries. `periods` excludes `BREAK` periods from
-candidate slots. A missing availability row means available; `PREFERRED` is not
-an exclusion. The loader must reject cross-school, inactive, missing-reference,
-negative-count, duplicate, or otherwise malformed input before search.
+- Requested days, periods, and period schedules.
+- Teaching assignments, including active status, weekly periods, double-period
+  requirement, and optional daily maximum.
+- Teacher availability records (`UNAVAILABLE` or `PREFERRED`).
+- Default assignment daily maximum, maximum teacher consecutive periods, and
+  maximum teacher periods per week.
 
-The model maps directly to `TeachingAssignment`, `Teacher`, `Room`, `Period`,
-`TeacherAvailability`, and `TimetableEntry`. Class-arm availability and room
-availability are not currently first-class tables; until they are added, their
-availability is represented by occupied slots and the active resource lists.
+It does not currently load rooms or locked timetable entries, or accept a
+random seed, search budget, or per-run preference weights. If a school has no
+saved timetable configuration, the service uses the generator defaults from
+the Prisma schema (2 daily periods, 3 consecutive periods, and 25 teacher
+periods per week).
 
-## 3. Hard constraints (CLASSGRID-4.2)
+`generateAvailableSlots()` applies these rules:
 
-Every candidate placement must satisfy all of the following:
+- Requested days must be unique.
+- Exactly one active period schedule may apply to each requested day; multiple
+  applicable active schedules throw an error. A day without an applicable
+  active schedule produces no slots.
+- Only active periods whose schedule ID matches the schedule for that day are
+  considered. Duplicate sequence numbers among those active periods throw an
+  error.
+- Only `LESSON` periods become slots; inactive periods and `BREAK` periods are
+  excluded. Slots are ordered by period sequence.
 
-1. **Complete workload:** each active assignment has exactly its required weekly
-   count; no assignment is duplicated beyond that count.
-2. **Valid slot:** the period is active, has `kind = LESSON`, belongs to the
-   school schedule, and is applicable to the selected day.
-3. **Class-arm clash:** one class arm has at most one entry per day and period.
-4. **Teacher clash:** one teacher has at most one entry per day and period.
-5. **Room clash:** a room has at most one entry per day and period.
-6. **Teacher availability:** a slot marked `UNAVAILABLE` cannot be used.
-7. **Room requirement:** `requiredRoomType`, when set, matches the selected room.
-8. **Workload limits:** teacher weekly and daily maxima are not exceeded.
-9. **Assignment daily limit:** an assignment’s `maxPeriodsPerDay`, when set, is
-   not exceeded.
-10. **Consecutive limits:** a teacher’s `maxConsecutivePeriods` is not exceeded.
-    Subject consecutive settings are enforced when supplied by the assignment or
-    subject configuration.
-11. **Double periods:** `requiresDoublePeriod` uses two adjacent lesson periods on
-    the same day, reserves both slots atomically, and cannot cross a break.
-12. **Locked entries:** locked entries remain unchanged and themselves must pass
-    all conflict checks.
-13. **Resource validity:** every teacher, class arm, room, subject, assignment,
-    day, and period reference is valid and belongs to the same school/term.
+Double slots are derived from single slots. A pair must be on the same day, have
+adjacent sequence numbers, and have matching end/start times. Thus a break or
+time gap cannot be spanned.
 
-These rules intentionally mirror the existing database uniqueness constraints and
-the `TimetableValidationService` checks. A database constraint violation is a
-defect in generation or input normalization, not an acceptable partial result.
+## 3. Assignment validation and lesson units
 
-## 4. Soft constraints and scoring (CLASSGRID-4.3)
+Inactive assignments are ignored. The configured default daily maximum and
+teacher weekly/consecutive limits must be positive integers. Active assignments
+are checked for a positive integer weekly period count and a valid effective
+daily maximum (the assignment override, or the configured default). A
+double-period assignment must require at least two periods per week and have a
+daily maximum of at least two.
 
-Soft constraints are scored only after hard constraints have passed. The initial
-weights are configurable and are applied consistently to every candidate:
+Each assignment is expanded into lesson units. A double-period assignment gets
+one two-period unit; any remaining weekly periods become single-period units.
+Each unit's domain contains only slots matching its duration.
 
-| Preference                       | Default weight | Scoring rule                                                |
-| -------------------------------- | -------------: | ----------------------------------------------------------- |
-| Teacher `PREFERRED` availability |             10 | Add points for each preferred slot used                     |
-| Spread an assignment across days |              5 | Add points when another occurrence is on a different day    |
-| Avoid class gaps                 |              3 | Add points when a class’s occupied periods are contiguous   |
-| Avoid teacher gaps               |              2 | Add points when a teacher’s occupied periods are contiguous |
-| Balance daily teacher load       |              2 | Add points for a lower daily-load variance                  |
+Before solving, the generator also checks:
 
-Weights do not override hard constraints and ties are resolved by stable
-`dayOfWeek`, period sequence, room id, then assignment id ordering. If a preference
-is absent, its weight is zero. The result reports the score and per-preference
-breakdown for review.
+- The available single slots across requested days can accommodate the total
+  weekly periods for each class arm.
+- The number of double-period assignments per class arm does not exceed the
+  number of derived double slots.
+- No single active assignment exceeds the configured teacher weekly maximum.
 
-## 5. Scheduling strategy (CLASSGRID-4.4)
+These are capacity prechecks, not a proof that a complete timetable exists.
+For example, the double-slot count does not account for pairs that overlap each
+other; the solver makes the final placement decision.
 
-The first implementation uses a **Constraint Satisfaction Problem (CSP) approach** with recursive backtracking, Minimum Remaining Values (MRV), and Forward Checking.
+## 4. Implemented hard constraints
 
-The generator treats each lesson unit as a variable, its valid day/period/room combinations as candidate values, and the hard constraints as rules that every assignment must satisfy.
+The solver rejects a placement when it:
 
-### Scheduling process
+- Overlaps another lesson for the same class arm or teacher. Overlap is based
+  on the periods' time intervals on the same day.
+- Exceeds the assignment's daily or weekly period limit.
+- Causes a teacher's total placed periods across assignments to exceed the
+  configured weekly maximum.
+- Causes a teacher's consecutive-period streak to exceed the configured limit.
+  Consecutive periods must be adjacent by sequence and contiguous by time.
+- Uses a period marked `UNAVAILABLE` for that teacher and day.
 
-1. **Normalize and validate input:** Validate all scheduling requirements, resolve day-specific period schedules, and place existing locked entries into the occupancy maps. Reject invalid or conflicting locked entries before search begins.
+Double-period units reserve both periods as one placement. The solver must place
+all generated units to return a timetable; otherwise it returns `null`.
 
-2. **Expand assignments into lesson units:** Expand each teaching assignment into the required number of weekly lesson units. Double-period units remain linked and must be placed atomically.
+The generator does **not** currently validate room conflicts or room
+requirements, preserve locked entries, or return detailed diagnostics for an
+unsatisfiable assignment. The endpoint scopes term lookup and loaded school data
+to the authenticated user's school.
 
-3. **Generate candidate domains:** For every unplaced lesson unit, calculate all valid day/period/room combinations using the applicable period schedule for each day. Exclude BREAK periods, unavailable teacher slots, occupied class-arm slots, occupied teacher slots, and occupied room slots.
+## 5. Implemented search and preferences
 
-4. **Select the next variable using MRV:** Select the unplaced lesson unit with the fewest remaining valid candidates. Break ties by selecting the unit involving the most constrained resources, then use stable assignment identifiers for deterministic ordering.
+The solver uses recursive backtracking with:
 
-5. **Order candidate values:** Rank candidate placements by descending soft-constraint score, followed by stable day, period sequence, room ID, and assignment ID ordering. Soft constraints influence candidate preference only and must never override hard constraints.
+- **Minimum Remaining Values (MRV):** selects a lesson unit with the fewest
+  remaining slots.
+- **Degree tie-break:** for equal-sized domains, prefers a unit sharing a
+  teacher or class arm with more remaining units.
+- **Forward checking:** after a tentative placement, filters the remaining
+  domains against the updated timetable and abandons the branch if any domain
+  becomes empty.
+- **Candidate ordering:** prefers candidates that remove fewer options from
+  remaining domains; ties prefer teacher `PREFERRED` availability, spreading an
+  assignment to another day, and fewer class gaps, in that order.
 
-6. **Apply a candidate and perform Forward Checking:** Tentatively place the selected lesson unit, update occupancy maps and workload counters, and recalculate the available candidates for affected unplaced units. If any remaining unit has no valid candidate, reject the placement immediately and backtrack.
+`PREFERRED` availability is a soft preference; `UNAVAILABLE` is a hard
+constraint. Assignment spread is measured as whether the candidate adds a
+distinct teaching day. Gap counting is scoped to a class arm and day and counts
+free teaching slots between that class-day's first and last placed periods.
 
-7. **Backtrack when necessary:** If a candidate leads to an invalid or unsolvable remaining state, undo the placement, restore occupancy and workload counters, and try the next candidate. Continue recursively until a complete valid timetable is found or the search budget is exhausted.
+These preferences are ordering heuristics, not configurable weighted scoring.
+The generator returns the first solution it finds; it does not report or
+maximize a final quality score. Teacher-gap scoring and daily teacher-load
+balancing are not implemented. There is no seed or explicit search-node limit.
+Each generation job has a two-minute execution deadline, checked throughout
+solver search; if exceeded, the worker records a failed job with a timeout
+message.
 
-8. **Complete or terminate search:** Return success only when every required lesson unit has been placed without violating hard constraints. Stop with a bounded failure when `maxSearchNodes` is reached. Never return a partial timetable as successful.
+## 6. Tests and fixture status
 
-### Timetable quality evaluation
+Generator unit tests cover slot and double-slot generation, lesson-unit and
+domain creation, assignment and capacity validation, placement constraints,
+teacher availability, MRV/degree selection, candidate ordering, forward
+checking, backtracking, gap counting, and scoring helpers. The integration
+suite exercises `generateTimetable()` for valid and unsatisfiable schedules,
+double periods, schedule selection, capacity limits, teacher availability, and
+resource conflicts between teachers and class arms.
 
-After finding a valid timetable, evaluate its quality using configurable soft-constraint weights, including teacher preferred availability, subject distribution across days, class and teacher gaps, and daily teacher workload balance.
+JSON examples are present in `docs/fixtures/generator/`, but the current
+TypeScript tests do not load these files. They are illustrative fixtures, not a
+fixture-driven test contract. The queue service and worker orchestration are
+covered by timetable-generation service tests.
 
-The initial implementation prioritizes finding a valid timetable. Quality optimization must operate within a configurable search budget and must never compromise hard constraints. The generator must report the final score and its per-preference breakdown.
+## 7. Future improvements
 
-### Search diagnostics
+The following are planned possibilities, not current generator behavior:
 
-The engine should expose:
-
-- Explored search node count.
-- Elapsed search time.
-- Generation seed.
-- Deepest conflict explanation.
-- Search termination reason.
-- Final soft-constraint score and breakdown.
-
-The same normalized input and seed must produce deterministic search behavior and reproducible results.
-
-Future implementations may replace the search strategy with a more advanced solver, such as Google OR-Tools CP-SAT or an Integer Linear Programming (ILP) solver, without changing the established input, constraint, fixture, or failure contracts.
-
-## 6. Failure scenarios and diagnostics (CLASSGRID-4.5)
-
-Failure is a structured result, not a generic error:
-
-```ts
-interface GenerationFailure {
-  code:
-    | "INVALID_INPUT"
-    | "NO_CANDIDATE_SLOT"
-    | "CAPACITY_EXCEEDED"
-    | "LOCKED_ENTRY_CONFLICT"
-    | "SEARCH_LIMIT_REACHED";
-  message: string;
-  assignmentId?: string;
-  conflictingResourceIds?: string[];
-  blockedSlots?: Array<{ dayOfWeek: string; periodId: string; reason: string }>;
-  diagnostics: { exploredNodes: number; seed: number };
-}
-```
-
-| Scenario                           | Required explanation                                               |
-| ---------------------------------- | ------------------------------------------------------------------ |
-| Invalid or incomplete input        | Field/reference errors before search, including the offending ids  |
-| Assignment has no legal slot       | Assignment id, all blocked slots, and each blocking rule/resource  |
-| Aggregate capacity is insufficient | Required units versus available class/teacher/room capacity        |
-| Locked entries conflict            | Locked entry ids and the class, teacher, or room collision         |
-| Search limit reached               | Search limit, explored nodes, seed, and the most constrained units |
-
-Diagnostics must be safe to display to an administrator and must not hide an
-unscheduled assignment. A retry may use a different seed or a larger search limit,
-but changing a hard rule requires an explicit configuration change.
-
-## 7. Fixture contract (CLASSGRID-4.6)
-
-Fixtures are JSON snapshots consumed by generator unit tests. They use stable
-human-readable ids, no UUIDs or current timestamps, and include the expected
-result. Tests should assert both the outcome and the important reason/constraint,
-not a particular incidental search path.
-
-| Fixture                                | Expected result                     | Purpose                                           |
-| -------------------------------------- | ----------------------------------- | ------------------------------------------------- |
-| `valid-basic.json`                     | `SUCCESS`                           | Places all lessons without conflicts              |
-| `preferred-slots.json`                 | `SUCCESS` with preferred-slot score | Proves soft constraints affect ranking only       |
-| `impossible-teacher-availability.json` | `FAILURE/NO_CANDIDATE_SLOT`         | Proves `UNAVAILABLE` is hard                      |
-| `locked-entry-conflict.json`           | `FAILURE/LOCKED_ENTRY_CONFLICT`     | Proves locked entries are validated before search |
-| `capacity-exceeded.json`               | `FAILURE/CAPACITY_EXCEEDED`         | Proves aggregate capacity is diagnosed            |
-| `friday-short-schedule.json` | `SUCCESS` | Supports a shorter Friday schedule |
-| `friday-break-exclusion.json` | `SUCCESS` with no break entry | Excludes Friday breaks from candidates |
-| `friday-double-period.json` | `SUCCESS` with a double period | Requires adjacent Friday lesson periods |
-| `missing-friday-schedule.json` | `FAILURE/INVALID_INPUT` | Rejects Friday without a Friday schedule |
-| `friday-period-compatibility.json` | `SUCCESS` using Friday periods only | Prevents weekday-only periods on Friday |
-
-The initial snapshots are in `docs/fixtures/generator/`. They are deliberately
-small enough to make failures understandable and deterministic.
-
-## 8. Result contract and follow-on implementation
-
-On success the generator returns a draft-ready list of entries, score details,
-seed, explored node count, and a normalized input fingerprint. On failure it
-returns no entries and one or more structured `GenerationFailure` records.
-CLASSGRID-4.7 through CLASSGRID-4.12 should implement these contracts first;
-CLASSGRID-4.13 through CLASSGRID-4.19 should add the remaining rule evaluators
-without changing the public failure shape.
+1. Expand input normalization and validation for duplicate records, resource
+   references, active-state consistency, and other malformed database data.
+2. Support rooms and room requirements/conflicts, plus locked timetable entries
+   that are validated and treated as fixed placements.
+3. Return structured failure details for invalid input, capacity failures,
+   locked-entry conflicts, and unsatisfiable search, rather than relying on
+   thrown messages or `null`.
+4. Add search diagnostics such as explored nodes, deepest conflict, and
+   termination reason.
+5. Improve timetable quality with configurable preferences and weights,
+   including teacher gaps and daily teacher-load balance; report the resulting
+   score and breakdown.
+6. Make the JSON fixtures executable inputs to integration tests and keep their
+   expected outcomes aligned with implemented behavior.
+7. Assess more advanced solver strategies only if measured timetable sizes or
+   search performance justify them. Any replacement should retain the current
+   input and hard-constraint behavior.

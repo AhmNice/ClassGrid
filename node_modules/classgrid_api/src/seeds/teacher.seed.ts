@@ -91,6 +91,94 @@ const TEACHERS: Omit<Prisma.TeacherCreateManyInput, "schoolId">[] = [
     maxPeriodsPerWeek: 24,
     maxConsecutivePeriods: 2,
   },
+  {
+    title: "Mr.",
+    firstName: "Tunde",
+    lastName: "Balogun",
+    email: "tunde.balogun@example.com",
+    phone: "+2348000000009",
+    staffCode: "T009",
+    maxPeriodsPerDay: 6,
+    maxPeriodsPerWeek: 28,
+    maxConsecutivePeriods: 3,
+  },
+  {
+    title: "Mrs.",
+    firstName: "Amina",
+    lastName: "Yusuf",
+    email: "amina.yusuf@example.com",
+    phone: "+2348000000010",
+    staffCode: "T010",
+    maxPeriodsPerDay: 5,
+    maxPeriodsPerWeek: 24,
+    maxConsecutivePeriods: 2,
+  },
+  {
+    title: "Mr.",
+    firstName: "Chinedu",
+    lastName: "Obi",
+    email: "chinedu.obi@example.com",
+    phone: "+2348000000011",
+    staffCode: "T011",
+    maxPeriodsPerDay: 6,
+    maxPeriodsPerWeek: 28,
+    maxConsecutivePeriods: 3,
+  },
+  {
+    title: "Mrs.",
+    firstName: "Bisi",
+    lastName: "Adekunle",
+    email: "bisi.adekunle@example.com",
+    phone: "+2348000000012",
+    staffCode: "T012",
+    maxPeriodsPerDay: 5,
+    maxPeriodsPerWeek: 24,
+    maxConsecutivePeriods: 2,
+  },
+  {
+    title: "Mr.",
+    firstName: "Musa",
+    lastName: "Garba",
+    email: "musa.garba@example.com",
+    phone: "+2348000000013",
+    staffCode: "T013",
+    maxPeriodsPerDay: 6,
+    maxPeriodsPerWeek: 28,
+    maxConsecutivePeriods: 3,
+  },
+  {
+    title: "Dr.",
+    firstName: "Adaeze",
+    lastName: "Umeh",
+    email: "adaeze.umeh@example.com",
+    phone: "+2348000000014",
+    staffCode: "T014",
+    maxPeriodsPerDay: 5,
+    maxPeriodsPerWeek: 24,
+    maxConsecutivePeriods: 2,
+  },
+  {
+    title: "Mr.",
+    firstName: "Yusuf",
+    lastName: "Mohammed",
+    email: "yusuf.mohammed@example.com",
+    phone: "+2348000000015",
+    staffCode: "T015",
+    maxPeriodsPerDay: 6,
+    maxPeriodsPerWeek: 28,
+    maxConsecutivePeriods: 3,
+  },
+  {
+    title: "Mrs.",
+    firstName: "Kemi",
+    lastName: "Ojo",
+    email: "kemi.ojo@example.com",
+    phone: "+2348000000016",
+    staffCode: "T016",
+    maxPeriodsPerDay: 5,
+    maxPeriodsPerWeek: 24,
+    maxConsecutivePeriods: 2,
+  },
 ];
 
 export async function seedTeachers(): Promise<void> {
@@ -113,10 +201,12 @@ export async function seedTeachers(): Promise<void> {
         .map((teacher) => teacher.staffCode)
         .filter((staffCode): staffCode is string => staffCode !== null),
     );
-
     const teachers = TEACHERS.filter(
       (teacher) => !existingStaffCodes.has(teacher.staffCode ?? ""),
-    ).map((teacher) => ({ ...teacher, schoolId: school.id }));
+    ).map((teacher) => ({
+      ...teacher,
+      schoolId: school.id,
+    }));
 
     if (teachers.length === 0) {
       console.log(`Teachers already seeded for "${school.name}".`);

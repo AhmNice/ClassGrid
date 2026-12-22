@@ -5,7 +5,11 @@ export {
   hasClassArmConflict,
   hasConflict,
   hasTeacherConflict,
-} from "./lesson-conflicts.js";
-export { createPlacedLesson, filterDomain } from "./lesson-domain.js";
-export { hasExceededDailyLimit } from "./lesson-conflicts.js";
+} from "../constraints/hard.constraints.js";
+export {
+  createPlacedLesson,
+  filterDomain,
+  isValidPlacement,
+} from "./lesson-domain.js";
+export { hasExceededDailyLimit } from "../constraints/hard.constraints.js";
 export { generateAvailableDoubleSlots } from "./generate-available-slots.js";

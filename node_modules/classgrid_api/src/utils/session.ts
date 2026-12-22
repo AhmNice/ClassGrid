@@ -271,28 +271,40 @@ export class SessionService {
   }
 
   static async logout(req: Request, res: Response) {
-    const accessToken = req.cookies[config.ACCESS_TOKEN_NAME];
-    const refreshToken = req.cookies[config.REFRESH_TOKEN_NAME];
-
+    const tokens: Array<[unknown, TokenType]> = [
+      [req.cookies?.[config.ACCESS_TOKEN_NAME], "access"],
+      [req.cookies?.[config.REFRESH_TOKEN_NAME], "refresh"],
+    ];
     try {
-      const decoded = accessToken
-        ? SessionService.verifyTokenOfType(accessToken, "access", {
+      const sessions = new Map<string, SignedTokenPayload>();
+      for (const [token, type] of tokens) {
+        if (typeof token !== "string") continue;
+        try {
+          const decoded = SessionService.verifyTokenOfType(token, type, {
             ignoreExpiration: true,
-          })
-        : refreshToken
-          ? SessionService.verifyTokenOfType(refreshToken, "refresh", {
-              ignoreExpiration: true,
-            })
-          : null;
-
-      if (decoded) {
-        await TokenService.invalidateToken(decoded.userId, decoded.sessionId);
+          });
+          if (
+            typeof decoded.userId === "string" &&
+            typeof decoded.sessionId === "string"
+          ) {
+            sessions.set(
+              JSON.stringify([decoded.userId, decoded.sessionId]),
+              decoded,
+            );
+          }
+        } catch {
+          // Invalid or malformed cookies must not prevent clearing the others.
+        }
       }
-    } catch {
-      // Bad signature or DB error: still clear the cookies below.
+      const results = await Promise.allSettled(
+        [...sessions.values()].map(({ userId, sessionId }) =>
+          TokenService.invalidateToken(userId, sessionId),
+        ),
+      );
+      const failure = results.find((result) => result.status === "rejected");
+      if (failure?.status === "rejected") throw failure.reason;
+    } finally {
+      SessionService.clearSessionCookies(res);
     }
-
-    SessionService.clearSessionCookies(res);
-    return { success: true };
   }
 }

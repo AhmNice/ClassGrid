@@ -9,4 +9,4 @@ export const subjectAssignmentService = new SubjectAssignmentService(
   classLevelSubjectRepo,
   subjectRepo,
   classLevelRepo,
-)
+);

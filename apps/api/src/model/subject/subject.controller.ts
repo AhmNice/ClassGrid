@@ -11,6 +11,38 @@ import {
 import { subjectService } from "./subject.container.js";
 
 class SubjectController {
+  readonly importCsvSubjects = asyncHandler(
+    async (req: Request, res: Response) => {
+      const schoolId = req.user?.schoolId;
+      if (!schoolId) throw new ApiError(401, "A school session is required");
+      const result = await subjectService.importCsvMany(
+        req.body.subjects,
+        schoolId,
+      );
+      res
+        .status(200)
+        .json(
+          new ApiResponse(
+            200,
+            { ...result, processed: req.body.subjects.length, invalid: 0 },
+            "CSV subject import completed",
+          ),
+        );
+    },
+  );
+  readonly importSubjects = asyncHandler(
+    async (req: Request, res: Response) => {
+      const schoolId = req.user?.schoolId;
+      if (!schoolId) throw new ApiError(401, "A school session is required");
+      const result = await subjectService.importMany(
+        req.body.catalogueIds,
+        schoolId,
+      );
+      res
+        .status(200)
+        .json(new ApiResponse(200, result, "Subject import completed"));
+    },
+  );
   readonly createSubject = asyncHandler(async (req: Request, res: Response) => {
     const schoolId = req?.user?.schoolId as string;
     if (!schoolId) {
@@ -64,8 +96,11 @@ class SubjectController {
   });
 
   readonly getSubject = asyncHandler(async (req: Request, res: Response) => {
+    const schoolId = req.user?.schoolId;
+    if (!schoolId) throw new ApiError(401, "A school session is required");
     const subject = await subjectService.getSubjectById(
       String(req.params.subjectId) as string,
+      schoolId,
     );
     if (!subject) throw new ApiError(404, "Subject not found");
     res
@@ -74,8 +109,11 @@ class SubjectController {
   });
 
   readonly updateSubject = asyncHandler(async (req: Request, res: Response) => {
+    const schoolId = req.user?.schoolId;
+    if (!schoolId) throw new ApiError(401, "A school session is required");
     const subject = await subjectService.updateSubject(
       String(req.params.subjectId),
+      schoolId,
       req.body as ISubjectUpdate,
     );
     if (!subject) throw new ApiError(404, "Subject not found");
@@ -86,8 +124,11 @@ class SubjectController {
 
   readonly updateSchedulingRequirements = asyncHandler(
     async (req: Request, res: Response) => {
+      const schoolId = req.user?.schoolId;
+      if (!schoolId) throw new ApiError(401, "A school session is required");
       const subject = await subjectService.updateSchedulingRequirements(
         String(req.params.subjectId),
+        schoolId,
         req.body as ISubjectSchedulingRequirements,
       );
       if (!subject) throw new ApiError(404, "Subject not found");
@@ -104,8 +145,11 @@ class SubjectController {
   );
 
   readonly deleteSubject = asyncHandler(async (req: Request, res: Response) => {
+    const schoolId = req.user?.schoolId;
+    if (!schoolId) throw new ApiError(401, "A school session is required");
     const deleted = await subjectService.deleteSubject(
       String(String(req.params.subjectId)),
+      schoolId,
     );
     if (!deleted) throw new ApiError(404, "Subject not found");
     res

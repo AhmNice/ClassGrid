@@ -10,7 +10,7 @@ export interface IClassLevelSubjectRepo {
   createClassLevelSubject(
     data: IClassLevelSubjectCreate,
   ): Promise<IClassLevelSubject>;
-  getAllClassLevelSubjects(): Promise<IClassLevelSubject[]>;
+  getAllClassLevelSubjects(schoolId: string): Promise<IClassLevelSubject[]>;
   getClassLevelSubjectsByClassLevelId(
     classLevelId: string,
   ): Promise<IClassLevelSubject[]>;
@@ -48,8 +48,10 @@ export class ClassLevelSubjectRepo implements IClassLevelSubjectRepo {
       where: { classLevelId },
     });
   }
-  async getAllClassLevelSubjects(): Promise<IClassLevelSubject[]> {
-    return await this.db.classLevelSubject.findMany();
+  async getAllClassLevelSubjects(
+    schoolId: string,
+  ): Promise<IClassLevelSubject[]> {
+    return await this.db.classLevelSubject.findMany({ where: { schoolId } });
   }
   async getClassLevelSubjectsBySubjectId(
     subjectId: string,

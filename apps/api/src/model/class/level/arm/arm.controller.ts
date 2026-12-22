@@ -11,12 +11,21 @@ import { classArmService } from "./arm.service.js";
 import { normalizeListQuery } from "@/types/pagination.js";
 
 class ClassArmController {
+  private getSchoolId(req: Request): string {
+    const schoolId = req.user?.schoolId;
+    if (!schoolId) throw new ApiError(401, "A school session is required");
+    return schoolId;
+  }
+
   readonly createClassArm = asyncHandler(
     async (req: Request, res: Response) => {
-      const arm = await classArmService.createClassArm({
-        ...(req.body as Omit<IClassArmCreate, "classLevelId">),
-        classLevelId: String(req.params.classLevelId),
-      });
+      const arm = await classArmService.createClassArm(
+        {
+          ...(req.body as Omit<IClassArmCreate, "classLevelId">),
+          classLevelId: String(req.params.classLevelId),
+        },
+        this.getSchoolId(req),
+      );
       res
         .status(201)
         .json(new ApiResponse(201, arm, "Class arm created successfully"));
@@ -27,6 +36,7 @@ class ClassArmController {
     const result = await classArmService.getClassArms(
       String(req.params.classLevelId),
       {
+        schoolId: this.getSchoolId(req),
         ...normalizeListQuery({
           ...(req.query as Record<string, string>),
           page: req.query.page ? Number(req.query.page) : undefined,
@@ -37,6 +47,7 @@ class ClassArmController {
             ? undefined
             : req.query.isActive === "true",
       } as IClassArmListQuery,
+      this.getSchoolId(req),
     );
     const page = Number(req.query.page) || 1;
     const limit = Number(req.query.limit) || 20;
@@ -52,6 +63,7 @@ class ClassArmController {
   readonly getAllClassArms = asyncHandler(
     async (req: Request, res: Response) => {
       const result = await classArmService.getAllClassArms({
+        schoolId: this.getSchoolId(req),
         ...normalizeListQuery({
           ...(req.query as Record<string, string>),
           page: req.query.page ? Number(req.query.page) : undefined,
@@ -79,6 +91,7 @@ class ClassArmController {
     const arm = await classArmService.getClassArmById(
       String(req.params.classLevelId),
       String(req.params.armId),
+      this.getSchoolId(req),
     );
     if (!arm) throw new ApiError(404, "Class arm not found");
     res
@@ -92,6 +105,7 @@ class ClassArmController {
         String(req.params.classLevelId),
         String(req.params.armId),
         req.body as IClassArmUpdate,
+        this.getSchoolId(req),
       );
       if (!arm) throw new ApiError(404, "Class arm not found");
       res
@@ -105,6 +119,7 @@ class ClassArmController {
       const deleted = await classArmService.deleteClassArm(
         String(req.params.classLevelId),
         String(req.params.armId),
+        this.getSchoolId(req),
       );
       if (!deleted) throw new ApiError(404, "Class arm not found");
       res

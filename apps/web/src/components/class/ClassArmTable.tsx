@@ -8,11 +8,6 @@ interface TableProps {
   selected: IClassArm | null;
 }
 
-const TRACK_LABELS: Record<string, string> = {
-  SCIENCE: "Science",
-  ART: "Art",
-};
-
 const TH = "px-space-md py-space-sm text-left text-xs font-medium";
 const TD = "px-space-md py-space-sm align-middle text-sm";
 
@@ -26,7 +21,10 @@ const ClassArmTable = ({ title, data, onSelect, selected }: TableProps) => {
       className="overflow-hidden rounded-sm border border-outline-variant/40 bg-surface"
     >
       <header className="flex items-center gap-space-sm border-b border-outline-variant/40 bg-surface-container px-space-md py-space-sm">
-        <h3 id={headingId} className="font-heading text-sm font-bold text-primary">
+        <h3
+          id={headingId}
+          className="font-heading text-sm font-bold text-primary"
+        >
           {title}
         </h3>
         <span className="rounded-full bg-surface-container-high px-space-sm py-space-xs font-mono text-xs font-medium text-on-surface-variant">
@@ -39,11 +37,21 @@ const ClassArmTable = ({ title, data, onSelect, selected }: TableProps) => {
           <caption className="sr-only">{title}</caption>
           <thead className="text-on-surface-variant">
             <tr className="border-b border-outline-variant/40">
-              <th scope="col" className={TH}>Arm</th>
-              <th scope="col" className={TH}>Class</th>
-              <th scope="col" className={TH}>Stage</th>
-              <th scope="col" className={TH}>Track</th>
-              <th scope="col" className={TH}>Status</th>
+              <th scope="col" className={TH}>
+                Arm
+              </th>
+              <th scope="col" className={TH}>
+                Class
+              </th>
+              <th scope="col" className={TH}>
+                Stage
+              </th>
+              <th scope="col" className={TH}>
+                Track
+              </th>
+              <th scope="col" className={TH}>
+                Status
+              </th>
               <th scope="col" className={`${TH} text-right`}>
                 <span className="sr-only">Actions</span>
               </th>
@@ -110,7 +118,7 @@ const ClassArmTable = ({ title, data, onSelect, selected }: TableProps) => {
                       className={`${TD} ${isSelected ? "text-on-primary-container" : "text-on-surface"}`}
                     >
                       {arm.track ? (
-                        (TRACK_LABELS[arm.track] ?? arm.track)
+                        arm.track
                       ) : (
                         <span className="text-on-surface-variant">
                           —<span className="sr-only">No track</span>

@@ -1,3 +1,5 @@
+import { Prisma } from "@/generated/prisma/client.js";
+import multer from "multer";
 export class ApiError extends Error {
     statusCode;
     details;
@@ -5,8 +7,8 @@ export class ApiError extends Error {
     errors;
     constructor(statusCode, message = "Something went wrong", errors = [], details = null, stack = "") {
         super(message);
+        this.name = this.constructor.name;
         this.statusCode = statusCode;
-        this.message = message;
         this.details = details;
         this.success = false;
         this.errors = errors;
@@ -23,20 +25,64 @@ export class TokenExpiredApiError extends ApiError {
         super(401, `Unauthorized: ${type} token expired.`);
     }
 }
-export const errorHandler = (err, req, res, next) => {
-    let error = err;
-    let _next = next;
-    if (!(error instanceof ApiError)) {
-        error = new ApiError(error.statusCode || 500, error.message || "Internal Server Error", error.errors || [], error.details || null, error.stack);
+const MAX_UPLOAD_MB = 5; // keep in sync with the multer limit
+const fromMulterError = (err) => {
+    switch (err.code) {
+        case "LIMIT_FILE_SIZE":
+            return new ApiError(413, `File too large. Maximum size is ${MAX_UPLOAD_MB}MB.`);
+        case "LIMIT_UNEXPECTED_FILE":
+            return new ApiError(400, `Unexpected file field: ${err.field}`);
+        default:
+            return new ApiError(400, err.message);
     }
-    const response = {
+};
+const fromPrismaError = (err) => {
+    switch (err.code) {
+        case "P2002":
+            return new ApiError(409, "A record with these values already exists.");
+        case "P2003":
+        case "P2004":
+            return new ApiError(409, "This change conflicts with a related record. Check that referenced records exist and are not in use.");
+        case "P2011":
+            return new ApiError(422, "A required field cannot be empty.");
+        case "P2000":
+            return new ApiError(422, "A field value is too long.");
+        case "P2006":
+            return new ApiError(422, "A field value is invalid.");
+        case "P2012":
+            return new ApiError(422, "A required field is missing.");
+        case "P2023":
+            return new ApiError(422, "A field value has an invalid format.");
+        case "P2014":
+            return new ApiError(409, "This change would break a required relationship between records.");
+        case "P2025":
+            return new ApiError(404, "The requested record was not found.");
+        case "P2034":
+            return new ApiError(409, "The record changed during this request. Please try again.");
+        default:
+            return null;
+    }
+};
+const toApiError = (err) => {
+    if (err instanceof ApiError)
+        return err;
+    if (err instanceof multer.MulterError)
+        return fromMulterError(err);
+    if (err instanceof Prisma.PrismaClientKnownRequestError) {
+        const prismaError = fromPrismaError(err);
+        if (prismaError)
+            return prismaError;
+    }
+    return new ApiError(err?.statusCode || 500, err?.message || "Internal Server Error", err?.errors || [], err?.details ?? null, err?.stack);
+};
+export const errorHandler = (err, _req, res, _next) => {
+    const error = toApiError(err);
+    return res.status(error.statusCode).json({
         message: error.message,
         success: false,
         statusCode: error.statusCode,
-        errors: error.errors || [],
-        ...(error.details !== null &&
-            error.details !== undefined && { details: error.details }),
+        errors: error.errors,
+        ...(error.details != null && { details: error.details }),
         ...(process.env.NODE_ENV === "development" && { stack: error.stack }),
-    };
-    return res.status(error.statusCode || 500).json(response);
+    });
 };

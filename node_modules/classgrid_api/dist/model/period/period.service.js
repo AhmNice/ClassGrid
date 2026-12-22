@@ -24,13 +24,13 @@ export class PeriodService {
             throw new ApiError(422, "Period name cannot be empty");
         validateTimes(clean.startTime, clean.endTime);
         if (clean.isActive !== false) {
-            const duplicate = await this.repo.findDuplicateSequence(clean.schoolId, clean.periodScheduleScheduleId, clean.sequence);
+            const duplicate = await this.repo.findDuplicateSequence(clean.schoolId, clean.periodScheduleId, clean.sequence);
             if (duplicate) {
                 throw new ApiError(422, "Active period sequence already exists");
             }
-            const validSchedule = clean.periodScheduleScheduleId === null
+            const validSchedule = clean.periodScheduleId === null
                 ? null
-                : await this.scheduleRepo.findById(clean.schoolId, clean.periodScheduleScheduleId);
+                : await this.scheduleRepo.findById(clean.schoolId, clean.periodScheduleId);
             if (!validSchedule)
                 throw new ApiError(400, "Invalid schedule");
         }
@@ -55,7 +55,7 @@ export class PeriodService {
         validateTimes(startTime, endTime);
         const isActive = clean.isActive ?? existing.isActive;
         if (isActive) {
-            const duplicate = await this.repo.findDuplicateSequence(existing.schoolId, clean.periodScheduleScheduleId ?? existing.periodScheduleScheduleId, clean.sequence ?? existing.sequence, id);
+            const duplicate = await this.repo.findDuplicateSequence(existing.schoolId, clean.periodScheduleId ?? existing.periodScheduleId, clean.sequence ?? existing.sequence, id);
             if (duplicate) {
                 throw new ApiError(422, "Active period sequence already exists");
             }

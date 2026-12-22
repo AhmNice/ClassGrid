@@ -91,6 +91,8 @@ export interface ITimetableEntryCreate {
   roomId: string | null;
   isLocked: boolean;
   note: string | null;
+  createdById?: string;
+  updatedById?: string;
 }
 
 export type ISaveEntryInput = Pick<

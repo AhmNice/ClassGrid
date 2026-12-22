@@ -28,3 +28,24 @@ export const loginReqSchema = z.object({
         password: z.string().min(6),
     }),
 });
+export const updateProfileReqSchema = z.object({
+    body: z.object({
+        firstName: z.string().trim().min(1).max(100),
+        lastName: z.string().trim().min(1).max(100),
+        email: z.string().trim().email().max(254),
+    }),
+});
+export const changePasswordReqSchema = z.object({
+    body: z.object({
+        currentPassword: z.string().min(1),
+        newPassword: z.string().min(8).max(128),
+    }),
+});
+export const createTimetableOfficerReqSchema = z.object({
+    body: z.object({
+        firstName: z.string().trim().min(1).max(100),
+        lastName: z.string().trim().min(1).max(100),
+        email: z.string().trim().email().max(254),
+        password: z.string().min(8).max(128).optional(),
+    }),
+});
