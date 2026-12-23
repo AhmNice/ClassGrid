@@ -142,6 +142,7 @@ export class SubjectService implements ISubjectService {
       ...data,
       name: clean.name,
       code: clean.code,
+      restrictedTimeOfDay: data.restrictedTimeOfDay ?? "NONE",
     });
   }
   async importMany(

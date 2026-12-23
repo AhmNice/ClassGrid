@@ -9,6 +9,8 @@ export interface ISubject {
   createdAt: Date;
   updatedAt: Date;
   classStage: ClassStage[];
+  preferredTimeOfDay: "ANYTIME" | "MORNING" | "AFTERNOON";
+  restrictedTimeOfDay: "NONE" | "MORNING" | "AFTERNOON";
   academicTrackId: string | null;
   academicTrack: { id: string; name: string; isActive: boolean } | null;
   defaultPeriodsPerWeek: number | null;
@@ -20,6 +22,8 @@ export interface ISubjectCreate {
   code?: string | null;
   isActive?: boolean;
   classStage: ClassStage[];
+  preferredTimeOfDay?: "ANYTIME" | "MORNING" | "AFTERNOON";
+  restrictedTimeOfDay?: "NONE" | "MORNING" | "AFTERNOON";
   academicTrackId?: string | null;
   defaultPeriodsPerWeek?: number | null;
   defaultMaxPeriodsPerDay?: number | null;

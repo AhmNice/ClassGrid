@@ -14,9 +14,7 @@ import {
 export class TeacherSubjectService {
   constructor(private readonly repo: ITeacherSubjectRepo) {}
 
-  async assign(
-    data: ITeacherSubjectCreate,
-  ): Promise<ITeacherSubjectDetails> {
+  async assign(data: ITeacherSubjectCreate): Promise<ITeacherSubjectDetails> {
     return await this.assignWithRepo(this.repo, data);
   }
 
@@ -41,11 +39,7 @@ export class TeacherSubjectService {
       );
     }
     if (
-      await repo.findByPair(
-        clean.schoolId,
-        clean.teacherId,
-        clean.subjectId,
-      )
+      await repo.findByPair(clean.schoolId, clean.teacherId, clean.subjectId)
     ) {
       throw new ApiError(409, "Teacher is already assigned to this subject");
     }
@@ -58,7 +52,7 @@ export class TeacherSubjectService {
     if (!schoolId) {
       throw new ApiError(422, "School ID is required");
     }
-    const cleanAdditions = normalize(additions) ;
+    const cleanAdditions = normalize(additions);
     const cleanRemovals = normalize(removals);
     if (cleanAdditions.length === 0 && cleanRemovals.length === 0) {
       throw new ApiError(422, "At least one addition or removal is required");

@@ -38,9 +38,11 @@ export class SubjectRepo {
                 include: subjectTrack,
             });
             const present = data.filter((item) => existing.some((s) => s.name.toLowerCase() === item.name.toLowerCase() ||
-                (!!item.code && s.code?.toLowerCase() === item.code.toLowerCase())));
+                (!!item.code &&
+                    s.code?.toLowerCase() === item.code.toLowerCase())));
             const alreadyPresent = existing.filter((s) => present.some((item) => s.name.toLowerCase() === item.name.toLowerCase() ||
-                (!!item.code && s.code?.toLowerCase() === item.code.toLowerCase())));
+                (!!item.code &&
+                    s.code?.toLowerCase() === item.code.toLowerCase())));
             const pending = data.filter((item) => !present.includes(item));
             const imported = pending.length
                 ? await tx.subject.createManyAndReturn({
@@ -50,7 +52,7 @@ export class SubjectRepo {
                 })
                 : [];
             return { imported, alreadyPresent };
-        });
+        }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     }
     async findDuplicate(schoolId, fields, excludeId) {
         const conditions = [];

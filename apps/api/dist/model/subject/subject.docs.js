@@ -6,13 +6,13 @@ const subjectFields = z.object({
     code: z.string().trim().min(1).nullable().optional(),
     isActive: z.boolean().optional(),
     classStage: z.array(z.enum(["JSS", "SS"])),
+    preferredTimeOfDay: z.enum(["ANYTIME", "MORNING", "AFTERNOON"]).optional(),
     academicTrackId: z.string().uuid().nullable().optional(),
     defaultPeriodsPerWeek: z.number().int().positive().nullable().optional(),
     defaultMaxPeriodsPerDay: z.number().int().positive().nullable().optional(),
-    defaultMaxConsecutive: z.number().int().positive().nullable().optional(),
-    defaultAllowConsecutive: z.boolean().optional(),
 });
 const subjectResponse = subjectFields.extend({
+    preferredTimeOfDay: z.enum(["ANYTIME", "MORNING", "AFTERNOON"]),
     id: z.string().uuid(),
     schoolId: z.string().uuid(),
     code: z.string().nullable(),
@@ -50,8 +50,48 @@ registry.registerPath({
     summary: "Import CSV subject rows into the authenticated school",
     description: "Accepts up to 1,000 validated subject rows. The server verifies stages and active school track ownership; JSS subjects cannot have tracks. Existing subjects are skipped using case insensitive name or code matching.",
     security: [{ cookieAuth: [] }, { bearerAuth: [] }],
-    request: { body: { required: true, content: { "application/json": { schema: z.object({ subjects: z.array(z.object({ rowNumber: z.number().int().positive(), name: z.string().trim().min(1), code: z.string().nullable().optional(), stage: z.enum(["JSS", "SS"]), academicTrackId: z.string().uuid().nullable().optional() })).min(1).max(1000) }) } } } },
-    responses: { 200: { description: "Import summary", content: { "application/json": { schema: z.object({ statusCode: z.number(), data: z.object({ imported: z.array(subjectResponse), alreadyPresent: z.array(subjectResponse), processed: z.number(), invalid: z.number() }), message: z.string() }) } } }, 401: { description: "Authentication required" }, 422: { description: "A subject or academic track is invalid" } },
+    request: {
+        body: {
+            required: true,
+            content: {
+                "application/json": {
+                    schema: z.object({
+                        subjects: z
+                            .array(z.object({
+                            rowNumber: z.number().int().positive(),
+                            name: z.string().trim().min(1),
+                            code: z.string().nullable().optional(),
+                            stage: z.enum(["JSS", "SS"]),
+                            academicTrackId: z.string().uuid().nullable().optional(),
+                        }))
+                            .min(1)
+                            .max(1000),
+                    }),
+                },
+            },
+        },
+    },
+    responses: {
+        200: {
+            description: "Import summary",
+            content: {
+                "application/json": {
+                    schema: z.object({
+                        statusCode: z.number(),
+                        data: z.object({
+                            imported: z.array(subjectResponse),
+                            alreadyPresent: z.array(subjectResponse),
+                            processed: z.number(),
+                            invalid: z.number(),
+                        }),
+                        message: z.string(),
+                    }),
+                },
+            },
+        },
+        401: { description: "Authentication required" },
+        422: { description: "A subject or academic track is invalid" },
+    },
 });
 registry.registerPath({
     method: "post",

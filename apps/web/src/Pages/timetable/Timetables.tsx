@@ -1,56 +1,50 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarSearch, Plus } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
+import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import MainLayout from "../../layout/MainLayout";
 import TitleCard from "../../components/TitleCard";
-import LoadElement from "../../components/Loader/LoadElement";
 import QueryField from "../../components/timetable/QueryField";
-import TimetableCard from "../../components/timetable/TimetableCard";
-
+import TimetableToolbar, {
+  type StatusFilter,
+} from "../../components/timetable/TimetableToolbar";
+import TimetableGrid, {
+  type TimetableActions,
+} from "../../components/timetable/TimetableGrid";
+import TimetableEmptyState from "../../components/timetable/TimetableEmptyState";
+import CreateTimetableModal from "../../components/modal/CreateTimetable";
 import { useAcademicSessionStore } from "../../store/academic-session.store";
 import { useTimetableStore } from "../../store/timetable.store";
-import type {
-  ITimetableCreate,
-  ITimetableListItem,
-} from "../../interface/timetable.interface";
-import CreateTimetableModal from "../../components/modal/CreateTimetable";
+import type { ITimetableCreate } from "../../interface/timetable.interface";
 
-interface Iquery {
-  sessionId: string;
-  termId: string;
-}
+const BUTTON =
+  "inline-flex items-center gap-space-xs rounded-control border border-outline-variant px-space-md py-space-sm text-sm font-medium transition-colors hover:bg-surface-container disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const Timetables = () => {
   const navigate = useNavigate();
+  const [query, setQuery] = useState({ sessionId: "", termId: "" });
+  const [status, setStatus] = useState<StatusFilter>("ALL");
+  const [search, setSearch] = useState("");
+  const [sessionsLoaded, setSessionsLoaded] = useState(false);
+  const [openCreate, setOpenCreate] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
 
-  /* ------------------------------- selection ------------------------------- */
-  const [query, setQuery] = useState<Iquery>({ sessionId: "", termId: "" });
-  const hasSelection = query.sessionId !== "" && query.termId !== "";
-
-  /* -------------------------------- stores --------------------------------- */
-  const sessions = useAcademicSessionStore((a) => a.sessions);
-  const getSessions = useAcademicSessionStore((a) => a.getSessions);
-
+  const sessions = useAcademicSessionStore((s) => s.sessions);
+  const getSessions = useAcademicSessionStore((s) => s.getSessions);
   const timeTables = useTimetableStore((s) => s.timeTables);
   const getTimeTables = useTimetableStore((s) => s.getTimeTables);
   const createTimetable = useTimetableStore((s) => s.createTimetable);
   const publishTimetable = useTimetableStore((s) => s.publishTimetable);
   const archiveTimetable = useTimetableStore((s) => s.archiveTimetable);
-  // ASSUMPTION: returns { success: boolean; message?: string } like publish/archive.
   const duplicateTimetable = useTimetableStore((s) => s.duplicateTimetable);
-  const timetablesLoading = useTimetableStore((s) => s.loading);
-  const timetablesError = useTimetableStore((s) => s.error);
+  const loading = useTimetableStore((s) => s.loading);
+  const error = useTimetableStore((s) => s.error);
+  const publishErrors = useTimetableStore((s) => s.publishErrors);
   const resetErrorState = useTimetableStore((s) => s.resetErrorState);
 
-  const selectedSession = sessions.find((s) => s.id === query.sessionId);
+  const hasSelection = query.sessionId !== "" && query.termId !== "";
+  const terms = sessions.find((s) => s.id === query.sessionId)?.terms ?? [];
 
-  /* --------------------------------- state --------------------------------- */
-  const [sessionsLoaded, setSessionsLoaded] = useState(false);
-  const [openCreate, setOpenCreate] = useState(false);
-  // Guards against double-clicks while a duplicate request is in flight.
-  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
-
-  /* --------------------------- initial session load ------------------------ */
   useEffect(() => {
     let cancelled = false;
     Promise.resolve(getSessions()).finally(() => {
@@ -61,33 +55,50 @@ const Timetables = () => {
     };
   }, [getSessions]);
 
-  /* ---------------------- fetch timetables on selection -------------------- */
   useEffect(() => {
-    if (!hasSelection) return;
-    if (timetablesError) resetErrorState();
+    if (!query.sessionId || !query.termId) return;
+    resetErrorState();
+    void getTimeTables({ sessionId: query.sessionId, termId: query.termId });
+  }, [query.sessionId, query.termId, getTimeTables, resetErrorState]);
 
-    getTimeTables(query);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query.sessionId, query.termId]);
+  const termItems = useMemo(
+    () =>
+      hasSelection ? timeTables.filter((t) => t.termId === query.termId) : [],
+    [timeTables, hasSelection, query.termId],
+  );
 
-  /* ---------------------------- client-side filter ------------------------- */
-  // Assumes the API returns all timetables. Replace with server-side filtering
-  // by changing getTimeTables to accept `{ sessionId, termId }` and dropping
-  // this memo.
-  const visibleTimetables = useMemo<ITimetableListItem[]>(() => {
-    if (!hasSelection) return [];
-    return timeTables.filter((t) => t.termId === query.termId);
-  }, [timeTables, hasSelection, query.termId]);
+  const searched = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q
+      ? termItems.filter((t) =>
+          `${t.name} v${t.version}`.toLowerCase().includes(q),
+        )
+      : termItems;
+  }, [termItems, search]);
 
-  /* -------------------------------- handlers ------------------------------- */
-  const refresh = () => {
-    if (!hasSelection) return;
-    getTimeTables(query);
+  const visible =
+    status === "ALL" ? searched : searched.filter((t) => t.status === status);
+  const count = (value: StatusFilter) =>
+    value === "ALL"
+      ? searched.length
+      : searched.filter((t) => t.status === value).length;
+  const counts = {
+    ALL: count("ALL"),
+    DRAFT: count("DRAFT"),
+    PUBLISHED: count("PUBLISHED"),
+    ARCHIVED: count("ARCHIVED"),
   };
 
-  const handleCreate = async (
-    data: ITimetableCreate,
-  ): Promise<{ success: boolean; message?: string }> => {
+  const refresh = () => {
+    if (hasSelection) void getTimeTables(query);
+  };
+
+  const create = () => {
+    if (hasSelection) setOpenCreate(true);
+    else toast.error("Choose a session and term first.");
+  };
+
+  const handleCreate = async (data: ITimetableCreate) => {
     const res = await createTimetable(data);
     if (res.success) {
       setOpenCreate(false);
@@ -96,37 +107,147 @@ const Timetables = () => {
     return res;
   };
 
-  const handleView = (t: ITimetableListItem) => {
-    navigate(`/timetables/${t.id}`);
+  const actions: TimetableActions = {
+    onView: (t) => navigate(`/timetables/${t.id}`),
+    onEdit: (t) => navigate(`/timetable-editor/${t.id}/edit`),
+    onPublish: async (t) => {
+      if ((await publishTimetable(t.id)).success) refresh();
+    },
+    onArchive: async (t) => {
+      if ((await archiveTimetable(t.id)).success) refresh();
+    },
+    onDuplicate: async (t) => {
+      if (duplicatingId) return;
+      setDuplicatingId(t.id);
+      try {
+        if ((await duplicateTimetable(t.id, `${t.name} (Copy)`)).success)
+          refresh();
+      } finally {
+        setDuplicatingId(null);
+      }
+    },
   };
 
-  const handleEdit = (t: ITimetableListItem) => {
-    navigate(`/timetable-editor/${t.id}/edit`);
-  };
-
-  const handlePublish = async (t: ITimetableListItem) => {
-    const res = await publishTimetable(t.id);
-    if (res.success) refresh();
-  };
-
-  const handleArchive = async (t: ITimetableListItem) => {
-    const res = await archiveTimetable(t.id);
-    if (res.success) refresh();
-  };
-
-  const handleDuplicate = async (t: ITimetableListItem) => {
-    if (duplicatingId) return;
-    setDuplicatingId(t.id);
-    try {
-      const res = await duplicateTimetable(t.id);
-      // The copy is a new draft; refresh so it appears in the list.
-      if (res.success) refresh();
-    } finally {
-      setDuplicatingId(null);
+  const renderResults = () => {
+    if (!hasSelection) {
+      return (
+        <TimetableEmptyState
+          title="Select a term"
+          description="Choose an academic session and a term to see its timetables."
+        />
+      );
     }
+
+    return (
+      <>
+        <TimetableToolbar
+          search={search}
+          status={status}
+          counts={counts}
+          onSearch={setSearch}
+          onStatus={setStatus}
+        />
+
+        <div className="flex items-center justify-between gap-space-sm text-xs text-on-surface-variant">
+          <span aria-live="polite">
+            {!loading &&
+              `Showing ${visible.length} of ${termItems.length} timetables`}
+          </span>
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={loading}
+            className={BUTTON}
+          >
+            <RefreshCw
+              size={14}
+              aria-hidden="true"
+              className={loading ? "motion-safe:animate-spin" : undefined}
+            />
+            Refresh
+          </button>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-space-md rounded-control bg-error-container px-space-lg py-space-md text-sm text-on-error-container"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{error}</p>
+              {publishErrors.length > 0 && (
+                <ul className="mt-space-sm list-disc space-y-1 pl-5 text-xs">
+                  {publishErrors.map((item, index) => (
+                    <li key={`${item.code}-${item.details?.assignmentId ?? index}`}>
+                      {item.message}
+                      {item.details?.assignmentId && (
+                        <span className="ml-1 break-all opacity-80">
+                          (Assignment {item.details.assignmentId})
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="flex gap-space-md font-medium">
+              <button
+                type="button"
+                onClick={() => {
+                  resetErrorState();
+                  refresh();
+                }}
+                className="underline focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={resetErrorState}
+                className="underline focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
+        {loading || visible.length > 0 ? (
+          <TimetableGrid
+            timetables={visible}
+            loading={loading}
+            actions={actions}
+          />
+        ) : error && termItems.length === 0 ? null : termItems.length === 0 ? (
+          <TimetableEmptyState
+            title="No timetables yet"
+            description="Nothing has been created for this term."
+          >
+            <button type="button" onClick={create} className={BUTTON}>
+              <Plus size={14} aria-hidden="true" /> Create the first timetable
+            </button>
+          </TimetableEmptyState>
+        ) : (
+          <TimetableEmptyState
+            title="No matches"
+            description="No timetables match your search and status filter."
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setStatus("ALL");
+              }}
+              className={BUTTON}
+            >
+              Clear filters
+            </button>
+          </TimetableEmptyState>
+        )}
+      </>
+    );
   };
 
-  /* --------------------------------- render -------------------------------- */
   return (
     <MainLayout>
       <section className="flex flex-col gap-space-lg">
@@ -135,132 +256,34 @@ const Timetables = () => {
           description="Build and review class timetables by selecting an academic session and term."
           showActionButton
           actionLabel="Create Timetable"
-          onButtonClick={() => setOpenCreate(true)}
+          onButtonClick={create}
           secondaryAction={null}
         />
 
-        {/* Session / term selector */}
         {!sessionsLoaded ? (
           <div
             role="status"
             aria-busy="true"
-            className="h-20 rounded-sm bg-surface-container motion-safe:animate-pulse"
+            className="h-20 rounded-xl bg-surface-container motion-safe:animate-pulse"
           >
             <span className="sr-only">Loading sessions…</span>
           </div>
         ) : sessions.length === 0 ? (
-          <p
-            role="status"
-            className="rounded-sm border border-dashed border-outline-variant p-space-xl text-center text-sm text-on-surface-variant"
+          <TimetableEmptyState
+            title="No academic sessions"
+            description="Timetables belong to a session and term."
           >
-            There are no academic sessions yet.{" "}
-            <Link to="/sessions" className="font-medium text-primary underline">
-              Create one first
+            <Link to="/sessions" className={BUTTON}>
+              Create a session
             </Link>
-            .
-          </p>
+          </TimetableEmptyState>
         ) : (
-          <QueryField
-            setQuery={setQuery}
-            sessions={sessions}
-            terms={selectedSession?.terms ?? []}
-          />
-        )}
-
-        {/* Results */}
-        {sessionsLoaded && sessions.length > 0 && hasSelection && (
           <>
-            {timetablesLoading ? (
-              <div className="flex items-center justify-center p-6">
-                <LoadElement
-                  states={[{ message: "Loading timetables…", loading: true }]}
-                />
-              </div>
-            ) : timetablesError ? (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-space-md rounded-sm bg-error-container px-space-md py-space-sm text-sm text-on-error-container"
-              >
-                <p>{timetablesError}</p>
-                <div className="flex gap-space-sm">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetErrorState();
-                      refresh();
-                    }}
-                    className="cursor-pointer rounded-sm px-space-sm py-space-xs font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    Retry
-                  </button>
-                  <button
-                    type="button"
-                    onClick={resetErrorState}
-                    className="cursor-pointer rounded-sm px-space-sm py-space-xs font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    Dismiss
-                  </button>
-                </div>
-              </div>
-            ) : visibleTimetables.length === 0 ? (
-              <div
-                role="status"
-                className="flex flex-col items-center gap-space-sm rounded-sm border border-dashed border-outline-variant p-space-xl text-center"
-              >
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-container text-on-surface-variant">
-                  <CalendarSearch size={24} aria-hidden="true" />
-                </span>
-                <p className="text-sm text-on-surface-variant">
-                  No timetables exist for this term yet.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setOpenCreate(true)}
-                  className="mt-space-sm inline-flex cursor-pointer items-center gap-space-xs rounded-sm bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Plus size={14} aria-hidden="true" />
-                  Create the first timetable
-                </button>
-              </div>
-            ) : (
-              <ul
-                role="list"
-                className="grid gap-space-md sm:grid-cols-2 xl:grid-cols-3"
-              >
-                {visibleTimetables.map((timetable) => (
-                  <li key={timetable.id}>
-                    <TimetableCard
-                      timetable={timetable}
-                      mode="manage"
-                      onView={handleView}
-                      onEdit={handleEdit}
-                      onPublish={handlePublish}
-                      onArchive={handleArchive}
-                      onDuplicate={handleDuplicate}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
+            <QueryField setQuery={setQuery} sessions={sessions} terms={terms} />
+            {renderResults()}
           </>
         )}
 
-        {/* Pre-selection prompt */}
-        {sessionsLoaded && sessions.length > 0 && !hasSelection && (
-          <div
-            role="status"
-            className="flex flex-col items-center gap-space-sm rounded-sm border border-dashed border-outline-variant p-space-xl text-center"
-          >
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-container text-on-surface-variant">
-              <CalendarSearch size={24} aria-hidden="true" />
-            </span>
-            <p className="text-sm text-on-surface-variant">
-              Choose an academic session and a term to see its timetables.
-            </p>
-          </div>
-        )}
-
-        {/* Create modal */}
         {openCreate && (
           <CreateTimetableModal
             termId={query.termId}

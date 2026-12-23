@@ -24,6 +24,8 @@ interface SubjectFormValues {
   code: string;
   isActive: boolean;
   classStage: ClassStage[];
+  preferredTimeOfDay: "ANYTIME" | "MORNING" | "AFTERNOON";
+  restrictedTimeOfDay: "NONE" | "MORNING" | "AFTERNOON";
   academicTrackId: string;
   defaultPeriodsPerWeek: number;
   defaultMaxPeriodsPerDay: number;
@@ -134,6 +136,8 @@ const getChanges = (
   if (!sameStages(next.classStage, original.classStage)) {
     changes.classStage = next.classStage;
   }
+  if (next.preferredTimeOfDay !== original.preferredTimeOfDay) changes.preferredTimeOfDay = next.preferredTimeOfDay;
+  if (next.restrictedTimeOfDay !== original.restrictedTimeOfDay) changes.restrictedTimeOfDay = next.restrictedTimeOfDay;
   if (differs(next.academicTrackId, original.academicTrackId)) {
     changes.academicTrackId = next.academicTrackId;
   }
@@ -187,6 +191,8 @@ const SubjectModal = ({
       code: subject?.code ?? "",
       isActive: subject?.isActive ?? true,
       classStage: subject?.classStage ?? [],
+      preferredTimeOfDay: subject?.preferredTimeOfDay ?? "ANYTIME",
+      restrictedTimeOfDay: subject?.restrictedTimeOfDay ?? "NONE",
       academicTrackId: subject?.academicTrackId ?? "",
       defaultPeriodsPerWeek: subject?.defaultPeriodsPerWeek ?? 0,
       defaultMaxPeriodsPerDay: subject?.defaultMaxPeriodsPerDay ?? 0,
@@ -287,6 +293,8 @@ const SubjectModal = ({
       code: values.code.trim() || null,
       isActive: values.isActive,
       classStage: Array.isArray(values.classStage) ? values.classStage : [],
+      preferredTimeOfDay: values.preferredTimeOfDay,
+      restrictedTimeOfDay: values.restrictedTimeOfDay,
       academicTrackId:
         values.classStage.includes("SS") && !values.classStage.includes("JSS")
           ? values.academicTrackId || null
@@ -588,6 +596,21 @@ const SubjectModal = ({
             )}
 
             {/* Scheduling defaults */}
+            <Field label="Preferred Time of Day" htmlFor={`${uid}-preferred-time`}>
+              <select id={`${uid}-preferred-time`} className={INPUT} {...register("preferredTimeOfDay")}>
+                <option value="ANYTIME">Anytime — No preferred time of day</option>
+                <option value="MORNING">Morning — Prioritize morning periods</option>
+                <option value="AFTERNOON">Afternoon — Prioritize afternoon periods</option>
+              </select>
+            </Field>
+            <Field label="Scheduling restriction" htmlFor={`${uid}-restricted-time`}>
+              <select id={`${uid}-restricted-time`} className={INPUT} {...register("restrictedTimeOfDay")}>
+                <option value="NONE">No restriction</option>
+                <option value="MORNING">Morning only</option>
+                <option value="AFTERNOON">Afternoon only</option>
+              </select>
+              <p className="mt-space-xs text-xs text-on-surface-variant">Limits when this subject may be scheduled during the school day.</p>
+            </Field>
             <fieldset
               aria-describedby={countsHintId}
               className="space-y-space-sm"

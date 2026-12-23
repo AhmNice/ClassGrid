@@ -1,4 +1,13 @@
-import type { DayOfWeek } from "@/model/school/school.interface.js";
+import type {
+  DayOfWeek,
+  PreferredTimeOfDay,
+} from "@/model/school/school.interface.js";
+import { RestrictedTimeOfDay } from "@/model/subject/subject.interface.js";
+
+export interface ITimeOfDaySettings {
+  morningStartTime: string;
+  afternoonStartTime: string;
+}
 
 export interface IGenerateTimetableInput {
   days: DayOfWeek[];
@@ -6,6 +15,7 @@ export interface IGenerateTimetableInput {
   periodSchedules: IGeneratorPeriodSchedule[];
   assignments: IGeneratorTeachingAssignment[];
   teacherAvailability: IGeneratorTeacherAvailability[];
+  timeOfDaySettings: ITimeOfDaySettings;
   defaultMaxPeriodsPerDay: number;
   maxConsecutivePeriods: number;
   maxTeacherPeriodsPerWeek: number;
@@ -47,6 +57,8 @@ export interface ILessonUnit {
   duration: 1 | 2;
   maxPeriodsPerDay: number;
   periodsPerWeek: number;
+  preferredTimeOfDay: PreferredTimeOfDay | null;
+  restrictedTimeOfDay: RestrictedTimeOfDay;
 }
 export interface IGeneratorTeachingAssignment {
   id: string;
@@ -59,6 +71,8 @@ export interface IGeneratorTeachingAssignment {
   isActive: boolean;
   requiresDoublePeriod: boolean;
   maxPeriodsPerDay: number | null;
+  preferredTimeOfDay: PreferredTimeOfDay | null;
+  restrictedTimeOfDay: RestrictedTimeOfDay;
 }
 export interface IDoubleSlot {
   day: DayOfWeek;

@@ -627,71 +627,116 @@ export class TeachingAssignmentRepo implements ITeachingAssignmentRepo {
     if (result.count === 0) return null;
     return this.db.teachingAssignment.findUnique({ where: { id } });
   }
+
   async update(
     id: string,
     schoolId: string,
     data: ITeachingAssignmentUpdate,
   ): Promise<ITeachingAssignment | null> {
-    const current = await this.db.teachingAssignment.findFirst({
-      where: { id, session: { schoolId } },
-    });
-    if (!current) return null;
+    return this.db.$transaction(async (tx) => {
+      // 1. Lock the teaching assignment.
+      await tx.$queryRaw`
+      SELECT "id"
+      FROM "TeachingAssignment"
+      WHERE "id" = ${id}
+      FOR UPDATE
+    `;
 
-    if (data.teacherId && data.teacherId !== current.teacherId) {
-      const entries = await this.db.timetableEntry.findMany({
-        where: { assignmentId: id },
-        select: { timetableId: true, dayOfWeek: true, periodId: true },
+      const current = await tx.teachingAssignment.findFirst({
+        where: { id, session: { schoolId } },
       });
 
-      if (entries.length > 0) {
-        await this.db.$executeRaw`
-          SET CONSTRAINTS "TimetableEntry_assignmentId_teacherId_classArmId_fkey" DEFERRED
+      if (!current) return null;
+
+      if (
+        data.teacherId !== undefined &&
+        data.teacherId !== current.teacherId
+      ) {
+        // 2. Lock the target teacher.
+        await tx.$queryRaw`
+        SELECT "id"
+        FROM "Teacher"
+        WHERE "id" = ${data.teacherId}
+        FOR UPDATE
+      `;
+
+        const entries = await tx.timetableEntry.findMany({
+          where: { assignmentId: id },
+          select: {
+            timetableId: true,
+            dayOfWeek: true,
+            periodId: true,
+          },
+        });
+
+        if (entries.length > 0) {
+          // 3. Defer the composite foreign-key constraint.
+          await tx.$executeRaw`
+          SET CONSTRAINTS
+          "TimetableEntry_assignmentId_teacherId_classArmId_fkey"
+          DEFERRED
         `;
 
-        const slots = new Set(
-          entries.map(
-            (entry) =>
-              `${entry.timetableId}:${entry.dayOfWeek}:${entry.periodId}`,
-          ),
-        );
-        const otherEntries = await this.db.timetableEntry.findMany({
-          where: {
-            teacherId: data.teacherId,
-            timetableId: {
-              in: [...new Set(entries.map((entry) => entry.timetableId))],
+          // 4. Identify the slots occupied by this assignment.
+          const slots = new Set(
+            entries.map(
+              (entry) =>
+                `${entry.timetableId}:${entry.dayOfWeek}:${entry.periodId}`,
+            ),
+          );
+
+          // 5. Find the target teacher's existing timetable entries.
+          const otherEntries = await tx.timetableEntry.findMany({
+            where: {
+              teacherId: data.teacherId,
+              timetableId: {
+                in: [...new Set(entries.map((entry) => entry.timetableId))],
+              },
+              assignmentId: { not: id },
             },
-            assignmentId: { not: id },
-          },
-          select: { timetableId: true, dayOfWeek: true, periodId: true },
+            select: {
+              timetableId: true,
+              dayOfWeek: true,
+              periodId: true,
+            },
+          });
+
+          // 6. Check for overlapping periods.
+          const hasConflict = otherEntries.some((entry) =>
+            slots.has(
+              `${entry.timetableId}:${entry.dayOfWeek}:${entry.periodId}`,
+            ),
+          );
+
+          if (hasConflict) {
+            throw new TimetableTeacherConflictError();
+          }
+        }
+
+        // 7. Update the teaching assignment.
+        const updated = await tx.teachingAssignment.update({
+          where: { id },
+          data,
         });
-        const hasConflict = otherEntries.some((entry) =>
-          slots.has(
-            `${entry.timetableId}:${entry.dayOfWeek}:${entry.periodId}`,
-          ),
-        );
-        if (hasConflict) throw new TimetableTeacherConflictError();
+
+        // 8. Update its existing timetable entries.
+        if (entries.length > 0) {
+          await tx.timetableEntry.updateMany({
+            where: { assignmentId: id },
+            data: { teacherId: data.teacherId },
+          });
+        }
+
+        return updated;
       }
 
-      const updated = await this.db.teachingAssignment.update({
+      return tx.teachingAssignment.update({
         where: { id },
         data,
       });
-      if (entries.length > 0) {
-        await this.db.timetableEntry.updateMany({
-          where: { assignmentId: id },
-          data: { teacherId: data.teacherId },
-        });
-      }
-      return updated;
-    }
-
-    const result = await this.db.teachingAssignment.updateMany({
-      where: { id, session: { schoolId } },
-      data,
     });
-    if (result.count === 0) return null;
-    return this.findById(id, schoolId);
   }
+
   async reassign(
     id: string,
     schoolId: string,

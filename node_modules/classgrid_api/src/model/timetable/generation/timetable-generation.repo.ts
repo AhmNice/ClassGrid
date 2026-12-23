@@ -250,6 +250,8 @@ export class TimetableGenerationRepo implements ITimetableGenerationRepo {
                     defaultMaxPeriodsPerDay: true,
                     defaultMaxConsecutiveBlocks: true,
                     defaultMaxTeacherPeriodsPerWeek: true,
+                    morningStartTime: true,
+                    afternoonStartTime: true,
                   },
                 },
               },
@@ -268,7 +270,13 @@ export class TimetableGenerationRepo implements ITimetableGenerationRepo {
             id: true,
             teacherId: true,
             subjectId: true,
-            subject: { select: { name: true } },
+            subject: {
+              select: {
+                name: true,
+                preferredTimeOfDay: true,
+                restrictedTimeOfDay: true,
+              },
+            },
             classArmId: true,
             classArm: {
               select: {
@@ -318,13 +326,19 @@ export class TimetableGenerationRepo implements ITimetableGenerationRepo {
       sessionId: term.sessionId,
       input: {
         days: term.session.school.workingDays,
+        timeOfDaySettings: {
+          morningStartTime: config?.morningStartTime ?? "08:00",
+          afternoonStartTime: config?.afternoonStartTime ?? "12:00",
+        },
         periods,
         periodSchedules,
         assignments: assignments.map(
           ({ subject, classArm, ...assignment }) => ({
             ...assignment,
             subjectName: subject.name,
-          classArmName: `${classArm.classLevel.name} ${classArm.name}`,
+            classArmName: `${classArm.classLevel.name} ${classArm.name}`,
+            preferredTimeOfDay: subject.preferredTimeOfDay,
+            restrictedTimeOfDay: subject.restrictedTimeOfDay,
           }),
         ),
         teacherAvailability,

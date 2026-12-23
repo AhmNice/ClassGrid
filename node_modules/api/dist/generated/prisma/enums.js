@@ -38,6 +38,11 @@ export const ClassStage = {
     JSS: 'JSS',
     SS: 'SS'
 };
+export const PreferredTimeOfDay = {
+    ANYTIME: 'ANYTIME',
+    MORNING: 'MORNING',
+    AFTERNOON: 'AFTERNOON'
+};
 export const RoomType = {
     CLASSROOM: 'CLASSROOM',
     COMPUTER_LAB: 'COMPUTER_LAB',

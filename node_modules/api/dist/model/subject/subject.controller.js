@@ -9,7 +9,9 @@ class SubjectController {
         if (!schoolId)
             throw new ApiError(401, "A school session is required");
         const result = await subjectService.importCsvMany(req.body.subjects, schoolId);
-        res.status(200).json(new ApiResponse(200, { ...result, processed: req.body.subjects.length, invalid: 0 }, "CSV subject import completed"));
+        res
+            .status(200)
+            .json(new ApiResponse(200, { ...result, processed: req.body.subjects.length, invalid: 0 }, "CSV subject import completed"));
     });
     importSubjects = asyncHandler(async (req, res) => {
         const schoolId = req.user?.schoolId;

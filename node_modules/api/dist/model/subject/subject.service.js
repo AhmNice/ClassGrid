@@ -26,21 +26,11 @@ export class SubjectService {
         }
     }
     validateSchedulingRequirements(data) {
-        const { defaultPeriodsPerWeek, defaultMaxPeriodsPerDay, defaultMaxConsecutive, } = data;
+        const { defaultPeriodsPerWeek, defaultMaxPeriodsPerDay } = data;
         if (defaultMaxPeriodsPerDay != null &&
             defaultPeriodsPerWeek != null &&
             defaultMaxPeriodsPerDay > defaultPeriodsPerWeek) {
             throw new ApiError(422, "Maximum periods per day cannot exceed periods per week");
-        }
-        if (defaultMaxConsecutive != null &&
-            defaultMaxPeriodsPerDay != null &&
-            defaultMaxConsecutive > defaultMaxPeriodsPerDay) {
-            throw new ApiError(422, "Maximum consecutive periods cannot exceed maximum periods per day");
-        }
-        if (defaultMaxConsecutive != null &&
-            defaultPeriodsPerWeek != null &&
-            defaultMaxConsecutive > defaultPeriodsPerWeek) {
-            throw new ApiError(422, "Maximum consecutive periods cannot exceed periods per week");
         }
     }
     async ensureUnique(schoolId, name, code, currentId) {
@@ -128,16 +118,29 @@ export class SubjectService {
                 throw new ApiError(422, `CSV row ${row.rowNumber}: stage must be JSS or SS`);
             if (row.stage === "JSS" && row.academicTrackId)
                 throw new ApiError(422, `CSV row ${row.rowNumber}: JSS subjects cannot have a track`);
-            if (row.academicTrackId && !tracks.some((track) => track.id === row.academicTrackId))
+            if (row.academicTrackId &&
+                !tracks.some((track) => track.id === row.academicTrackId))
                 throw new ApiError(422, `CSV row ${row.rowNumber}: track is inactive or does not belong to this school`);
-            return { name, code: row.code?.trim() || null, schoolId, classStage: [row.stage], academicTrackId: row.stage === "JSS" ? null : row.academicTrackId ?? null };
+            return {
+                name,
+                code: row.code?.trim() || null,
+                schoolId,
+                classStage: [row.stage],
+                academicTrackId: row.stage === "JSS" ? null : (row.academicTrackId ?? null),
+            };
         });
         const names = new Set();
+        const codes = new Set();
         for (const row of rows) {
             const normalized = row.name.toLocaleLowerCase();
             if (names.has(normalized))
                 throw new ApiError(422, `Duplicate subject name in CSV: ${row.name}`);
             names.add(normalized);
+            const code = row.code?.trim().toLocaleLowerCase();
+            if (code && codes.has(code))
+                throw new ApiError(422, `Duplicate subject code in CSV: ${row.code}`);
+            if (code)
+                codes.add(code);
         }
         return await this.repo.importMany(rows);
     }
@@ -165,12 +168,6 @@ export class SubjectService {
             defaultMaxPeriodsPerDay: data.defaultMaxPeriodsPerDay === undefined
                 ? existing.defaultMaxPeriodsPerDay
                 : data.defaultMaxPeriodsPerDay,
-            defaultMaxConsecutive: data.defaultMaxConsecutive === undefined
-                ? existing.defaultMaxConsecutive
-                : data.defaultMaxConsecutive,
-            defaultAllowConsecutive: data.defaultAllowConsecutive === undefined
-                ? existing.defaultAllowConsecutive
-                : data.defaultAllowConsecutive,
         });
         await this.ensureUnique(existing.schoolId, name, code, id);
         return await this.repo.updateSubject(id, schoolId, { ...data, name, code });
@@ -186,12 +183,6 @@ export class SubjectService {
             defaultMaxPeriodsPerDay: data.defaultMaxPeriodsPerDay === undefined
                 ? existing.defaultMaxPeriodsPerDay
                 : data.defaultMaxPeriodsPerDay,
-            defaultMaxConsecutive: data.defaultMaxConsecutive === undefined
-                ? existing.defaultMaxConsecutive
-                : data.defaultMaxConsecutive,
-            defaultAllowConsecutive: data.defaultAllowConsecutive === undefined
-                ? existing.defaultAllowConsecutive
-                : data.defaultAllowConsecutive,
         };
         this.validateSchedulingRequirements(requirements);
         return await this.repo.updateSubject(id, schoolId, requirements);

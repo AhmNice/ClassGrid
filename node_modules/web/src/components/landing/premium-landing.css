@@ -85,6 +85,11 @@
   font-weight: 800;
   letter-spacing: -0.08em;
 }
+.cg-brand-logo {
+  display: block;
+  width: auto;
+  height: 32px;
+}
 .cg-mark {
   width: 23px;
   height: 23px;
@@ -1304,6 +1309,9 @@
 }
 .cg-footer .cg-brand {
   font-size: 15px;
+}
+.cg-footer .cg-brand-logo {
+  height: 24px;
 }
 .cg-footer .cg-mark {
   width: 18px;

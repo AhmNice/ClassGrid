@@ -31,8 +31,6 @@ describe("SubjectService", () => {
         isActive: true,
         createdAt: new Date("2026-01-01"),
         updatedAt: new Date("2026-01-01"),
-        defaultAllowConsecutive: true,
-        defaultMaxConsecutive: 1,
         defaultMaxPeriodsPerDay: 3,
         defaultPeriodsPerWeek: 5,
         classStage: ["SS"],
@@ -47,8 +45,6 @@ describe("SubjectService", () => {
         classStage: ["SS"],
         academicTrackId: null,
         isActive: true,
-        defaultAllowConsecutive: true,
-        defaultMaxConsecutive: 1,
         defaultMaxPeriodsPerDay: 2,
         defaultPeriodsPerWeek: 5,
     };

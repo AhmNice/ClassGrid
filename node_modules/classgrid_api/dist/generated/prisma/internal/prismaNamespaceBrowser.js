@@ -179,12 +179,11 @@ export const SubjectScalarFieldEnum = {
     code: 'code',
     isActive: 'isActive',
     classStage: 'classStage',
+    preferredTimeOfDay: 'preferredTimeOfDay',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     defaultPeriodsPerWeek: 'defaultPeriodsPerWeek',
     defaultMaxPeriodsPerDay: 'defaultMaxPeriodsPerDay',
-    defaultMaxConsecutive: 'defaultMaxConsecutive',
-    defaultAllowConsecutive: 'defaultAllowConsecutive',
     academicTrackId: 'academicTrackId'
 };
 export const RoomScalarFieldEnum = {

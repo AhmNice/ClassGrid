@@ -3,6 +3,7 @@ import {
   ILessonDomain,
   IPlacedLesson,
   ISlot,
+  ITimeOfDaySettings,
 } from "@/service/generator/generator.types.js";
 import { orderValues, selectNextLesson } from "./mrv.heuristic.js";
 import { createPlacedLesson } from "@/service/generator/helper/generator.helper.js";
@@ -12,6 +13,7 @@ export interface BacktrackInput {
   domains: ILessonDomain[];
   timetable: IPlacedLesson[];
   availableSlots: ISlot[];
+  timeOfDaySettings: ITimeOfDaySettings;
   maxConsecutivePeriods: number;
   maxTeacherPeriodsPerWeek: number;
   teacherAvailability: IGeneratorTeacherAvailability[];
@@ -25,6 +27,7 @@ export const backtrack = ({
   maxConsecutivePeriods,
   maxTeacherPeriodsPerWeek,
   teacherAvailability,
+  timeOfDaySettings,
   deadline,
 }: BacktrackInput): boolean => {
   checkGenerationDeadline(deadline);
@@ -46,6 +49,7 @@ export const backtrack = ({
     remainingDomains,
     timetable,
     availableSlots,
+    timeOfDaySettings,
     maxConsecutivePeriods,
     maxTeacherPeriodsPerWeek,
     teacherAvailability,
@@ -64,6 +68,7 @@ export const backtrack = ({
         availableSlots,
         maxConsecutivePeriods,
         maxTeacherPeriodsPerWeek,
+        timeOfDaySettings,
         teacherAvailability,
         deadline,
       })

@@ -9,7 +9,6 @@ const SUBJECTS = [
         classStage: [JSS, SS],
         defaultPeriodsPerWeek: 5,
         defaultMaxPeriodsPerDay: 2,
-        defaultMaxConsecutive: 2,
     },
     {
         name: "English Language",
@@ -17,7 +16,6 @@ const SUBJECTS = [
         classStage: [JSS, SS],
         defaultPeriodsPerWeek: 5,
         defaultMaxPeriodsPerDay: 2,
-        defaultMaxConsecutive: 2,
     },
     {
         name: "Basic Science",
@@ -25,7 +23,6 @@ const SUBJECTS = [
         classStage: [JSS],
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Basic Technology",
@@ -33,7 +30,6 @@ const SUBJECTS = [
         classStage: [JSS],
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Physics",
@@ -42,7 +38,6 @@ const SUBJECTS = [
         trackName: "Science",
         defaultPeriodsPerWeek: 4,
         defaultMaxPeriodsPerDay: 2,
-        defaultMaxConsecutive: 2,
     },
     {
         name: "Chemistry",
@@ -51,7 +46,6 @@ const SUBJECTS = [
         trackName: "Science",
         defaultPeriodsPerWeek: 4,
         defaultMaxPeriodsPerDay: 2,
-        defaultMaxConsecutive: 2,
     },
     {
         name: "Biology",
@@ -60,7 +54,6 @@ const SUBJECTS = [
         trackName: "Science",
         defaultPeriodsPerWeek: 4,
         defaultMaxPeriodsPerDay: 2,
-        defaultMaxConsecutive: 2,
     },
     {
         name: "Computer Studies",
@@ -68,7 +61,6 @@ const SUBJECTS = [
         classStage: [JSS, SS],
         defaultPeriodsPerWeek: 2,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Further Mathematics",
@@ -77,7 +69,6 @@ const SUBJECTS = [
         trackName: "Science",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Agricultural Science",
@@ -86,7 +77,6 @@ const SUBJECTS = [
         trackName: "Science",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Technical Drawing",
@@ -95,7 +85,6 @@ const SUBJECTS = [
         trackName: "Science",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Literature in English",
@@ -104,7 +93,6 @@ const SUBJECTS = [
         trackName: "Arts",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Government",
@@ -113,7 +101,6 @@ const SUBJECTS = [
         trackName: "Arts",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "History",
@@ -122,7 +109,6 @@ const SUBJECTS = [
         trackName: "Arts",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Christian Religious Studies",
@@ -131,7 +117,6 @@ const SUBJECTS = [
         trackName: "Arts",
         defaultPeriodsPerWeek: 2,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Islamic Religious Studies",
@@ -140,7 +125,6 @@ const SUBJECTS = [
         trackName: "Arts",
         defaultPeriodsPerWeek: 2,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Accounting",
@@ -149,7 +133,6 @@ const SUBJECTS = [
         trackName: "Commercial",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Commerce",
@@ -158,7 +141,6 @@ const SUBJECTS = [
         trackName: "Commercial",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Economics",
@@ -167,7 +149,6 @@ const SUBJECTS = [
         trackName: "Commercial",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Financial Accounting",
@@ -176,7 +157,6 @@ const SUBJECTS = [
         trackName: "Commercial",
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Insurance",
@@ -185,7 +165,6 @@ const SUBJECTS = [
         trackName: "Commercial",
         defaultPeriodsPerWeek: 2,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Social Studies",
@@ -193,7 +172,6 @@ const SUBJECTS = [
         classStage: [JSS],
         defaultPeriodsPerWeek: 3,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
     {
         name: "Civic Education",
@@ -201,7 +179,6 @@ const SUBJECTS = [
         classStage: [JSS, SS],
         defaultPeriodsPerWeek: 2,
         defaultMaxPeriodsPerDay: 1,
-        defaultMaxConsecutive: 1,
     },
 ];
 export async function seedSubjects() {

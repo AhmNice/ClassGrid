@@ -36,6 +36,29 @@ export class PeriodService {
         }
         return await this.repo.createPeriod(clean);
     }
+    async createManyPeriods(data) {
+        if (!data.length)
+            throw new ApiError(422, "At least one period is required");
+        const clean = data.map((item) => normalize(item));
+        const scheduleId = clean[0].periodScheduleId;
+        if (!scheduleId || clean.some((item) => item.periodScheduleId !== scheduleId))
+            throw new ApiError(422, "Bulk periods must belong to one schedule");
+        const schedule = await this.scheduleRepo.findById(clean[0].schoolId, scheduleId);
+        if (!schedule)
+            throw new ApiError(400, "Invalid schedule");
+        const sequences = new Set();
+        for (const item of clean) {
+            if (!item.name)
+                throw new ApiError(422, "Period name cannot be empty");
+            validateTimes(item.startTime, item.endTime);
+            if (item.isActive !== false) {
+                if (sequences.has(item.sequence) || await this.repo.findDuplicateSequence(item.schoolId, scheduleId, item.sequence))
+                    throw new ApiError(422, "Active period sequence already exists");
+                sequences.add(item.sequence);
+            }
+        }
+        return this.repo.createManyPeriods(clean);
+    }
     async getPeriods(query) {
         return await this.repo.getPeriods(query);
     }

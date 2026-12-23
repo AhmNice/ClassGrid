@@ -7,14 +7,23 @@ import type {
   ITimetableListQuery,
 } from "../interface/timetable.interface";
 import { handleRequest } from "../lib/request";
+import type { ApiError } from "../lib/request";
 import api from "../lib/axios";
 
 interface storeState {
   loading: boolean;
   error: string | null;
+  publishErrors: PublishValidationError[];
   timeTables: ITimetableListItem[];
   /** The single timetable currently loaded by id (editor/viewer). */
   currentTimetable: ITimetable | null;
+}
+
+export interface PublishValidationError {
+  code: string;
+  category: string;
+  message: string;
+  details?: { assignmentId?: string; scheduled?: number; required?: number };
 }
 
 interface storeAction {
@@ -27,13 +36,17 @@ interface storeAction {
   ) => Promise<RequestResponse<ITimetable>>;
   publishTimetable: (id: string) => Promise<RequestResponse<ITimetable>>;
   archiveTimetable: (id: string) => Promise<RequestResponse<ITimetable>>;
-
+  duplicateTimetable: (
+    id: string,
+    name: string,
+  ) => Promise<RequestResponse<ITimetable>>;
   resetErrorState: () => void;
 }
 
 const initialState: storeState = {
   loading: false,
   error: null,
+  publishErrors: [],
   timeTables: [],
   currentTimetable: null,
 };
@@ -45,13 +58,12 @@ const FETCH_BY_ID_ERROR = "Could not load the timetable. Try again.";
 const CREATE_ERROR = "Could not create the timetable. Try again.";
 const PUBLISH_ERROR = "Could not publish the timetable. Try again.";
 const ARCHIVE_ERROR = "Could not archive the timetable. Try again.";
-
-type FieldErrors = Array<{ field: string; message: string }>;
+const DUPLICATE_ERROR = "Could not duplicate the timetable. Try again.";
 
 const resolveError = (
-  error: any,
+  error: ApiError,
   fallback: string,
-): { message: string; errors?: FieldErrors } => {
+): { message: string; errors?: import("../lib/request").errorResponse } => {
   const body = error?.response?.data;
   return { message: body?.message ?? fallback, errors: body?.errors };
 };
@@ -171,10 +183,10 @@ export const useTimetableStore = create<storeState & storeAction>((set) => ({
       success: false,
       message: PUBLISH_ERROR,
     };
-    set({ loading: true, error: null });
+    set({ loading: true, error: null, publishErrors: [] });
 
     await handleRequest<ITimetable>({
-      request: () => api.patch(`${ENDPOINT}/${id}/publish`),
+      request: () => api.post(`${ENDPOINT}/${id}/publish`),
       onSuccess: (response) => {
         if (!response.data) {
           set({ loading: false });
@@ -197,9 +209,14 @@ export const useTimetableStore = create<storeState & storeAction>((set) => ({
       },
       onError: (error) => {
         const { message } = resolveError(error, PUBLISH_ERROR);
-        set({ error: message, loading: false });
+        const errors = error.response?.data?.errors;
+        const publishErrors: PublishValidationError[] = Array.isArray(errors)
+          ? errors.filter(isPublishValidationError)
+          : [];
+        set({ error: message, publishErrors, loading: false });
         result.success = false;
         result.message = message;
+        result.errors = publishErrors;
       },
       showToast: true,
     });
@@ -249,8 +266,53 @@ export const useTimetableStore = create<storeState & storeAction>((set) => ({
 
     return result;
   },
+  duplicateTimetable: async (id, name) => {
+    const result: RequestResponse<ITimetable> = {
+      success: false,
+      message: DUPLICATE_ERROR,
+    };
+    set({ loading: true, error: null });
+
+    await handleRequest<ITimetable>({
+      request: () => api.post(`${ENDPOINT}/${id}/duplicate`, { name }),
+      onSuccess: (response) => {
+        if (!response.data) {
+          set({ loading: false });
+          result.success = false;
+          result.message = DUPLICATE_ERROR;
+          return;
+        }
+        set({ loading: false, error: null });
+        result.success = true;
+        result.message = response.message ?? "Timetable duplicated";
+        result.data = response.data;
+      },
+      onError: (error) => {
+        const { message, errors } = resolveError(error, DUPLICATE_ERROR);
+        set({ error: message, loading: false });
+        result.success = false;
+        result.message = message;
+        result.errors = errors;
+      },
+      showToast: true,
+    });
+
+    return result;
+  },
 
   /* ------------------------------- misc ---------------------------------- */
 
-  resetErrorState: () => set({ error: null }),
+  resetErrorState: () => set({ error: null, publishErrors: [] }),
 }));
+
+function isPublishValidationError(
+  value: unknown,
+): value is PublishValidationError {
+  if (typeof value !== "object" || value === null) return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.code === "string" &&
+    typeof item.category === "string" &&
+    typeof item.message === "string"
+  );
+}

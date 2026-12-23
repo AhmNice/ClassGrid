@@ -7,11 +7,15 @@ const subjectFields = z.object({
   code: z.string().trim().min(1).nullable().optional(),
   isActive: z.boolean().optional(),
   classStage: z.array(z.enum(["JSS", "SS"])),
+  preferredTimeOfDay: z.enum(["ANYTIME", "MORNING", "AFTERNOON"]).optional(),
+  restrictedTimeOfDay: z.enum(["NONE", "MORNING", "AFTERNOON"]).optional(),
   academicTrackId: z.string().uuid().nullable().optional(),
   defaultPeriodsPerWeek: z.number().int().positive().nullable().optional(),
   defaultMaxPeriodsPerDay: z.number().int().positive().nullable().optional(),
 });
 const subjectResponse = subjectFields.extend({
+  preferredTimeOfDay: z.enum(["ANYTIME", "MORNING", "AFTERNOON"]),
+  restrictedTimeOfDay: z.enum(["NONE", "MORNING", "AFTERNOON"]),
   id: z.string().uuid(),
   schoolId: z.string().uuid(),
   code: z.string().nullable(),

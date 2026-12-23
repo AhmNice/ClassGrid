@@ -13,8 +13,11 @@ type ApiResponse<T = unknown> = {
   details?: Record<string, unknown> | null;
 };
 export type errorResponse = {
-  field: string;
+  field?: string;
+  code?: string;
+  category?: string;
   message: string;
+  details?: Record<string, unknown> | null;
 }[];
 export type ApiError = {
   message?: string;

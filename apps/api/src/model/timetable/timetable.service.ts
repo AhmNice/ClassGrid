@@ -120,11 +120,12 @@ export class TimetableService implements ITimetableService {
     if (!validationSummary.isValid) {
       throw new ApiError(
         422,
-        JSON.stringify({
-          message:
-            "Timetable validation failed. Cannot publish invalid timetable.",
-          errors: validationSummary.errors,
-        }),
+        "Timetable validation failed. Cannot publish invalid timetable.",
+        validationSummary.errors.map((error) => ({
+          field: error.code,
+          message: error.message,
+        })),
+        { validationErrors: validationSummary.errors },
       );
     }
 

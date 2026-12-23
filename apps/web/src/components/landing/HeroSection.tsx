@@ -13,7 +13,7 @@ const HeroSection = () => (
           <span className="text-on-surface-variant">More time to teach.</span>
         </h1>
         <p className="mt-space-xl max-w-lg text-base leading-7 text-on-surface-variant sm:text-lg sm:leading-8">
-          ClassGrid brings your schoolâ€™s classes, people, and timetables into one
+          ClassGrid brings your school’s classes, people, and timetables into one
           workspace, so the moving parts finally move together.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-space-md">

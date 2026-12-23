@@ -6,6 +6,8 @@ import { createPlacedLesson } from "@/service/generator/helper/generator.helper.
 import {
   calculateDistributionGain,
   calculateDistributionScore,
+  calculatePeriodDistributionGain,
+  calculatePeriodDistributionScore,
   countTeachingDays,
 } from "@/service/generator/optimization/scoring.js";
 
@@ -23,6 +25,7 @@ const makePlacedLesson = (
     duration: 1,
     maxPeriodsPerDay: 2,
     periodsPerWeek: 5,
+    preferredTimeOfDay: "MORNING",
   } satisfies Extract<ILessonDomain, { lesson: { duration: 1 } }>["lesson"];
 
   const domain: Extract<ILessonDomain, { lesson: { duration: 1 } }> = {
@@ -43,6 +46,17 @@ const makePlacedLesson = (
 
   return createPlacedLesson(domain, slot);
 };
+
+const withPeriods = (
+  placedLesson: ReturnType<typeof makePlacedLesson>,
+  sequences: number[],
+) => ({
+  ...placedLesson,
+  periods: sequences.map((sequence) => ({
+    ...placedLesson.periods[0],
+    sequence,
+  })),
+});
 
 describe("countTeachingDays", () => {
   it("counts distinct teaching days for an assignment", () => {
@@ -124,5 +138,110 @@ describe("calculateDistributionGain", () => {
     const candidate = makePlacedLesson("lesson-1", "assignment-1", "MONDAY");
 
     expect(calculateDistributionGain([], candidate)).toBe(1);
+  });
+});
+
+describe("calculatePeriodDistributionScore", () => {
+  it("sums squared counts for each period position", () => {
+    const timetable = [
+      withPeriods(makePlacedLesson("lesson-1", "assignment-1", "MONDAY"), [1]),
+      withPeriods(makePlacedLesson("lesson-2", "assignment-1", "TUESDAY"), [1]),
+      withPeriods(
+        makePlacedLesson("lesson-3", "assignment-1", "WEDNESDAY"),
+        [2],
+      ),
+      withPeriods(
+        makePlacedLesson("lesson-4", "assignment-2", "THURSDAY"),
+        [1, 2],
+      ),
+    ];
+
+    expect(calculatePeriodDistributionScore(timetable, "assignment-1")).toBe(5);
+  });
+
+  it("returns zero when the assignment has no placed lessons", () => {
+    expect(calculatePeriodDistributionScore([], "assignment-1")).toBe(0);
+  });
+});
+
+describe("calculatePeriodDistributionGain", () => {
+  it("returns the negative marginal concentration penalty", () => {
+    const timetable = [
+      withPeriods(makePlacedLesson("lesson-1", "assignment-1", "MONDAY"), [1]),
+      withPeriods(makePlacedLesson("lesson-2", "assignment-1", "TUESDAY"), [1]),
+      withPeriods(
+        makePlacedLesson("lesson-3", "assignment-1", "WEDNESDAY"),
+        [2],
+      ),
+      withPeriods(
+        makePlacedLesson("lesson-4", "assignment-2", "THURSDAY"),
+        [1, 3],
+      ),
+    ];
+    const candidate = withPeriods(
+      makePlacedLesson("lesson-5", "assignment-1", "THURSDAY"),
+      [1, 3],
+    );
+
+    expect(calculatePeriodDistributionGain(timetable, candidate)).toBe(-6);
+  });
+
+  it("counts both positions of a double period", () => {
+    const timetable = [
+      withPeriods(makePlacedLesson("lesson-1", "assignment-1", "MONDAY"), [1]),
+    ];
+    const candidate = withPeriods(
+      makePlacedLesson("lesson-2", "assignment-1", "TUESDAY"),
+      [1, 2],
+    );
+
+    expect(calculatePeriodDistributionGain(timetable, candidate)).toBe(-4);
+  });
+
+  it("returns negative one for an empty timetable", () => {
+    const candidate = withPeriods(
+      makePlacedLesson("lesson-1", "assignment-1", "MONDAY"),
+      [1],
+    );
+
+    expect(calculatePeriodDistributionGain([], candidate)).toBe(-1);
+  });
+
+  it("gives a better gain to an underused period position", () => {
+    const timetable = [
+      withPeriods(makePlacedLesson("lesson-1", "assignment-1", "MONDAY"), [1]),
+      withPeriods(makePlacedLesson("lesson-2", "assignment-1", "TUESDAY"), [1]),
+      withPeriods(
+        makePlacedLesson("lesson-3", "assignment-1", "WEDNESDAY"),
+        [1],
+      ),
+    ];
+
+    const crowdedCandidate = withPeriods(
+      makePlacedLesson("lesson-4", "assignment-1", "THURSDAY"),
+      [1],
+    );
+
+    const underusedCandidate = withPeriods(
+      makePlacedLesson("lesson-5", "assignment-1", "FRIDAY"),
+      [2],
+    );
+
+    expect(
+      calculatePeriodDistributionGain(timetable, underusedCandidate),
+    ).toBeGreaterThan(
+      calculatePeriodDistributionGain(timetable, crowdedCandidate),
+    );
+  });
+
+  it("counts both positions occupied by a double period", () => {
+    const timetable = [
+      withPeriods(
+        makePlacedLesson("lesson-1", "assignment-1", "MONDAY"),
+        [2, 3],
+      ),
+    ];
+
+    expect(calculatePeriodDistributionScore(timetable, "assignment-1")).toBe(2);
   });
 });

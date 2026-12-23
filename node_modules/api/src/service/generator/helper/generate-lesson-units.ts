@@ -29,6 +29,8 @@ export const generateLessonUnits = (
         duration: 2,
         maxPeriodsPerDay,
         periodsPerWeek: assignment.periodsPerWeek,
+        preferredTimeOfDay: assignment.preferredTimeOfDay,
+        restrictedTimeOfDay: assignment.restrictedTimeOfDay,
       });
 
       remainingPeriods -= 2;
@@ -44,6 +46,8 @@ export const generateLessonUnits = (
         duration: 1,
         maxPeriodsPerDay,
         periodsPerWeek: assignment.periodsPerWeek,
+        preferredTimeOfDay: assignment.preferredTimeOfDay,
+        restrictedTimeOfDay: assignment.restrictedTimeOfDay,
       });
     }
   }

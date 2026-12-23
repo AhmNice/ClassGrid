@@ -1,6 +1,7 @@
 import type { IListQuery } from "@/types/pagination.js";
 import { ClassStage } from "../class/level/class.interface.js";
-
+import type { PreferredTimeOfDay } from "@/generated/prisma/client.js";
+export type RestrictedTimeOfDay = "NONE" | "MORNING" | "AFTERNOON";
 export interface ISubject {
   id: string;
   schoolId: string;
@@ -8,6 +9,8 @@ export interface ISubject {
   code: string | null;
   isActive: boolean;
   classStage: ClassStage[];
+  preferredTimeOfDay: PreferredTimeOfDay;
+  restrictedTimeOfDay: RestrictedTimeOfDay;
   createdAt: Date;
   updatedAt: Date;
   defaultPeriodsPerWeek: number | null;
@@ -20,6 +23,8 @@ export interface ISubjectCreate {
   schoolId: string;
   name: string;
   classStage: ClassStage[];
+  preferredTimeOfDay?: PreferredTimeOfDay;
+  restrictedTimeOfDay?: RestrictedTimeOfDay;
   code?: string | null;
   isActive?: boolean;
   defaultPeriodsPerWeek?: number | null;

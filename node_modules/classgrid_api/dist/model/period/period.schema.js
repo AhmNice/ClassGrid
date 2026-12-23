@@ -35,6 +35,9 @@ export const periodListReqSchema = z.object({ query: listQuery });
 export const createPeriodReqSchema = z.object({
     body: validateTimeRange(periodFields),
 });
+export const createManyPeriodsReqSchema = z.object({
+    body: z.object({ periods: z.array(validateTimeRange(periodFields)).min(1).max(100) }),
+});
 export const periodIdReqSchema = z.object({ params: periodIdParams });
 export const reorderPeriodsReqSchema = z.object({
     body: z.object({

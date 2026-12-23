@@ -78,6 +78,7 @@ export const generateTimetable = (
   return solver.solve({
     domains,
     availableSlots,
+    timeOfDaySettings: input.timeOfDaySettings,
     maxConsecutivePeriods: input.maxConsecutivePeriods,
     maxTeacherPeriodsPerWeek: input.maxTeacherPeriodsPerWeek,
     teacherAvailability: input.teacherAvailability,

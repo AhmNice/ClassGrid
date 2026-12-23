@@ -48,6 +48,18 @@ enum ClassStage {
   SS
 }
 
+enum PreferredTimeOfDay {
+  ANYTIME
+  MORNING
+  AFTERNOON
+}
+
+enum RestrictedTimeOfDay {
+  NONE
+  MORNING
+  AFTERNOON
+}
+
 enum RoomType {
   CLASSROOM
   COMPUTER_LAB
@@ -310,6 +322,8 @@ model Subject {
   code       String?
   isActive   Boolean      @default(true)
   classStage ClassStage[]
+  preferredTimeOfDay PreferredTimeOfDay @default(ANYTIME)
+  restrictedTimeOfDay RestrictedTimeOfDay @default(NONE)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -600,11 +614,14 @@ model TimetableConfig {
   id       String @id @default(uuid()) @db.Uuid
   schoolId String @unique @db.Uuid
 
+
   // Teaching assignment defaults
   defaultMaxPeriodsPerDay         Int @default(2) // for class arm and teacher (subject-specific overrides are in TeachingAssignment)
   defaultPeriodsPerWeek           Int @default(5)
   defaultMaxConsecutiveBlocks     Int @default(3)
   defaultMaxTeacherPeriodsPerWeek Int @default(25)
+  morningStartTime                String @default("08:00")
+  afternoonStartTime              String @default("12:00")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

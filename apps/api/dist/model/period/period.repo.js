@@ -6,6 +6,15 @@ export class PeriodRepo {
     async createPeriod(data) {
         return await prisma.period.create({ data });
     }
+    async createManyPeriods(data) {
+        if (!data.length)
+            return [];
+        await prisma.period.createMany({ data });
+        return prisma.period.findMany({
+            where: { schoolId: data[0].schoolId, periodScheduleId: data[0].periodScheduleId, sequence: { in: data.map((item) => item.sequence) } },
+            orderBy: { sequence: "asc" },
+        });
+    }
     async findDuplicateSequence(schoolId, periodScheduleId, sequence, excludeId) {
         return await prisma.period.findFirst({
             where: {

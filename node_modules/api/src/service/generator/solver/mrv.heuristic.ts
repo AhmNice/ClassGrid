@@ -3,15 +3,22 @@ import {
   ILessonDomain,
   IPlacedLesson,
   ISlot,
+  ITimeOfDaySettings,
 } from "@/service/generator/generator.types.js";
 import {
   createPlacedLesson,
   filterDomain,
   isValidPlacement,
 } from "@/service/generator/helper/generator.helper.js";
-import { calculateDistributionGain } from "@/service/generator/optimization/scoring.js";
+import {
+  calculateDistributionGain,
+  calculatePeriodDistributionGain,
+} from "@/service/generator/optimization/scoring.js";
 import { countGaps } from "@/service/generator/helper/count.js";
-import { countPreferredPeriods } from "@/service/generator/constraints/soft.constraints.js";
+import {
+  calculateTimeOfDayPreference,
+  countPreferredPeriods,
+} from "@/service/generator/constraints/soft.constraints.js";
 import { checkGenerationDeadline } from "@/service/generator/generator-error.js";
 
 /**
@@ -95,6 +102,7 @@ interface OrderValuesInput<T extends ILessonDomain> {
   availableSlots: ISlot[];
   maxConsecutivePeriods: number;
   maxTeacherPeriodsPerWeek: number;
+  timeOfDaySettings: ITimeOfDaySettings;
   teacherAvailability: IGeneratorTeacherAvailability[];
   deadline?: number;
 }
@@ -111,6 +119,7 @@ export const orderValues = <T extends ILessonDomain>({
   maxConsecutivePeriods,
   maxTeacherPeriodsPerWeek,
   teacherAvailability,
+  timeOfDaySettings,
   deadline,
 }: OrderValuesInput<T>): OrderedCandidate<T>[] => {
   const scoredSlots: {
@@ -120,6 +129,9 @@ export const orderValues = <T extends ILessonDomain>({
     distributionGain: number;
     gapCount: number;
     preferredScore: number;
+    preferredTimeScore: number;
+    periodDistributionGain: number;
+    timeOfDaySettings: ITimeOfDaySettings;
   }[] = [];
 
   for (const slot of domain.slots) {
@@ -133,6 +145,7 @@ export const orderValues = <T extends ILessonDomain>({
         maxConsecutivePeriods,
         maxTeacherPeriodsPerWeek,
         teacherAvailability,
+        timeOfDaySettings,
       })
     ) {
       continue;
@@ -149,6 +162,7 @@ export const orderValues = <T extends ILessonDomain>({
         maxConsecutivePeriods,
         maxTeacherPeriodsPerWeek,
         teacherAvailability,
+        timeOfDaySettings,
         deadline,
       });
     });
@@ -175,7 +189,11 @@ export const orderValues = <T extends ILessonDomain>({
       },
       0,
     );
-
+    const preferredTimeScore = calculateTimeOfDayPreference({
+      preferredTimeOfDay: placedLesson.lesson.preferredTimeOfDay,
+      periods: placedLesson.periods,
+      settings: timeOfDaySettings,
+    });
     const preferredScore = countPreferredPeriods({
       availability: teacherAvailability,
       teacherId: placedLesson.lesson.teacherId,
@@ -185,6 +203,11 @@ export const orderValues = <T extends ILessonDomain>({
     const gapCount = countGaps(updatedTimetable, availableSlots);
     const distributionGain = calculateDistributionGain(timetable, placedLesson);
 
+    const periodDistributionGain = calculatePeriodDistributionGain(
+      timetable,
+      placedLesson,
+    );
+
     scoredSlots.push({
       slot,
       remainingDomains: filteredDomains,
@@ -192,18 +215,25 @@ export const orderValues = <T extends ILessonDomain>({
       distributionGain,
       gapCount,
       preferredScore,
+      preferredTimeScore,
+      periodDistributionGain,
+      timeOfDaySettings,
     });
   }
 
   // Sort ascending on removedSlots and gapCount (lower is better),
   // and descending on preferredScore and distributionGain (higher is better).
+  // Break ties by preferredTimeScore (higher is better) and periodDistributionGain (higher is better).
+  //
   checkGenerationDeadline(deadline);
   return scoredSlots
     .sort(
       (a, b) =>
         a.score - b.score ||
+        b.preferredTimeScore - a.preferredTimeScore ||
         b.preferredScore - a.preferredScore ||
         b.distributionGain - a.distributionGain ||
+        b.periodDistributionGain - a.periodDistributionGain ||
         a.gapCount - b.gapCount,
     )
     .map(({ slot, remainingDomains }) => ({ slot, remainingDomains }));

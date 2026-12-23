@@ -6,7 +6,7 @@ export type DayOfWeek =
   | "FRIDAY"
   | "SATURDAY"
   | "SUNDAY";
-
+export type PreferredTimeOfDay = "MORNING" | "AFTERNOON" | "ANYTIME";
 export interface ICreateSchool {
   name: string;
   logoUrl?: string;

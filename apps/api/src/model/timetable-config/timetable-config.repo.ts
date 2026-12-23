@@ -16,6 +16,8 @@ export const timetableConfigRepo = {
       defaultMaxPeriodsPerDay: number;
       defaultMaxConsecutiveBlocks: number;
       defaultMaxTeacherPeriodsPerWeek: number;
+      morningStartTime: string;
+      afternoonStartTime: string;
     },
   ) {
     return prisma.timetableConfig.upsert({

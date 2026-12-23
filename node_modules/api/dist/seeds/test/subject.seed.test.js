@@ -52,7 +52,6 @@ function existingSubject(data) {
         isActive: true,
         defaultPeriodsPerWeek: null,
         defaultMaxPeriodsPerDay: null,
-        defaultMaxConsecutive: null,
         ...data,
     };
 }
