@@ -1,4 +1,4 @@
-import { GeneratorInputError } from "@/service/generator/generator-error.js";
+import { GeneratorInputError } from "../generator-error.js";
 /**
  * Validates that every active class arm's total weekly required periods do not
  * exceed the number of available timetable slots.

@@ -1,4 +1,4 @@
-import { hasTeacherUnavailablePeriod } from "@/service/generator/constraints/hard.constraints.js";
+import { hasTeacherUnavailablePeriod } from "../../constraints/hard.constraints.js";
 describe("hasTeacherUnavailablePeriod", () => {
     const availability = [
         {

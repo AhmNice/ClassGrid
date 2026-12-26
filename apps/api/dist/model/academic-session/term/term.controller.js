@@ -1,9 +1,16 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiError } from "@/utils/errorHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
+import { asyncHandler } from "../../../lib/asyncHandler.js";
+import { ApiError } from "../../../utils/errorHandler.js";
+import { ApiResponse } from "../../../utils/api-response.js";
 import { termService } from "./term.service.js";
-const getSessionId = (req) => req.params.sessionId;
-const getTermId = (req) => req.params.termId;
+const getRouteParam = (req, name) => {
+    const value = req.params[name];
+    if (typeof value !== "string") {
+        throw new ApiError(400, `Missing or invalid ${name}`);
+    }
+    return value;
+};
+const getSessionId = (req) => getRouteParam(req, "sessionId");
+const getTermId = (req) => getRouteParam(req, "termId");
 class TermController {
     createTerm = asyncHandler(async (req, res) => {
         const term = await termService.createTerm({

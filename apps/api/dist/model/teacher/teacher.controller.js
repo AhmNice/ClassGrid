@@ -1,9 +1,18 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
-import { ApiError } from "@/utils/errorHandler.js";
-import { normalizeListQuery } from "@/types/pagination.js";
-import { teacherService } from "./teacher.container.js";
+import { asyncHandler } from "../../lib/asyncHandler.js";
+import { ApiResponse } from "../../utils/api-response.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { normalizeListQuery } from "../../types/pagination.js";
+import { teacherImportService, teacherService } from "./teacher.container.js";
 class TeacherController {
+    importTeachers = asyncHandler(async (req, res) => {
+        const schoolId = req.user?.schoolId;
+        if (!schoolId)
+            throw new ApiError(400, "schoolId is required");
+        const result = await teacherImportService.uploadTeachersFromCsv(req.file, schoolId);
+        res
+            .status(201)
+            .json(new ApiResponse(201, result, "Teachers imported successfully"));
+    });
     createTeacher = asyncHandler(async (req, res) => {
         const schoolId = req?.user?.schoolId;
         if (!schoolId) {

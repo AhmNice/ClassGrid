@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import type { EmailContent } from "./templates";
+import type { EmailContent } from "./templates.js";
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,

@@ -4,11 +4,17 @@ import { asyncHandler } from "@/lib/asyncHandler.js";
 import { ICreateUser } from "./auth.interface.js";
 import { Request, Response } from "express";
 import { ApiResponse } from "@/utils/api-response.js";
+import { ApiError } from "@/utils/errorHandler.js";
 import { SessionPayload } from "@/interface/session.interface.js";
 class AuthController {
   constructor(private readonly authService: IAuthService) {}
   readonly createUser = asyncHandler(async (req: Request, res: Response) => {
-    const userData = req.body as ICreateUser;
+    const schoolId = req.user?.schoolId;
+    if (!schoolId) throw new ApiError(401, "Not authenticated");
+    const userData = {
+      ...(req.body as ICreateUser),
+      schoolId,
+    };
     const user = await this.authService.createUser(userData);
     res
       .status(201)

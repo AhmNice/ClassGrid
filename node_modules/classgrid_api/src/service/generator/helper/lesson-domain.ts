@@ -5,6 +5,7 @@ import {
   IPlacedLesson,
   ISlot,
   ITimeOfDaySettings,
+  DEFAULT_TIME_OF_DAY_SETTINGS,
 } from "@/service/generator/generator.types.js";
 import {
   hasConflict,
@@ -43,7 +44,7 @@ export const createPlacedLesson = (
 interface IsValidPlacementInput {
   candidate: IPlacedLesson;
   timetable: IPlacedLesson[];
-  timeOfDaySettings: ITimeOfDaySettings;
+  timeOfDaySettings?: ITimeOfDaySettings;
   maxConsecutivePeriods?: number;
   maxTeacherPeriodsPerWeek?: number;
   teacherAvailability?: IGeneratorTeacherAvailability[];
@@ -53,7 +54,7 @@ interface IsValidPlacementInput {
 export const isValidPlacement = ({
   candidate,
   timetable,
-  timeOfDaySettings,
+  timeOfDaySettings = DEFAULT_TIME_OF_DAY_SETTINGS,
   maxConsecutivePeriods = 3,
   maxTeacherPeriodsPerWeek = 25,
   teacherAvailability = [],
@@ -97,7 +98,7 @@ export const isValidPlacement = ({
 interface FilterDomainInput {
   domain: ILessonDomain;
   timetable: IPlacedLesson[];
-  timeOfDaySettings: ITimeOfDaySettings;
+  timeOfDaySettings?: ITimeOfDaySettings;
   maxConsecutivePeriods?: number;
   maxTeacherPeriodsPerWeek?: number;
   teacherAvailability?: IGeneratorTeacherAvailability[];
@@ -107,7 +108,7 @@ interface FilterDomainInput {
 export const filterDomain = ({
   domain,
   timetable,
-  timeOfDaySettings,
+  timeOfDaySettings = DEFAULT_TIME_OF_DAY_SETTINGS,
   maxConsecutivePeriods = 3, // ToDo: use timetable configuration instead of hardcoding this value
   maxTeacherPeriodsPerWeek = 25, // ToDo: use timetable configuration instead of hardcoding this value
   teacherAvailability = [], // ToDo: use timetable configuration instead of hardcoding this value

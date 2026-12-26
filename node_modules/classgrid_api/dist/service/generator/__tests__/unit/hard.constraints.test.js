@@ -1,4 +1,4 @@
-import { hasClassArmConflict, hasConflict, hasExceededDailyLimit, hasExceededTeacherWeeklyLimit, hasReachedWeeklyLimit, hasTeacherConflict, hardConstraints, } from "@/service/generator/constraints/hard.constraints.js";
+import { hasClassArmConflict, hasConflict, hasExceededDailyLimit, hasExceededTeacherWeeklyLimit, hasReachedWeeklyLimit, hasTeacherConflict, hardConstraints, } from "../../constraints/hard.constraints.js";
 const makePlacedLesson = ({ id, teacherId = "teacher-1", classArmId = "class-1", assignmentId = `assignment-${id}`, day = "MONDAY", startTime = "08:00", endTime = "09:00", sequence = 1, periods = 1, }) => {
     const lesson = {
         id,
@@ -9,6 +9,8 @@ const makePlacedLesson = ({ id, teacherId = "teacher-1", classArmId = "class-1",
         duration: periods === 2 ? 2 : 1,
         maxPeriodsPerDay: 8,
         periodsPerWeek: 20,
+        preferredTimeOfDay: null,
+        restrictedTimeOfDay: "NONE",
     };
     const placedPeriods = Array.from({ length: periods }, (_, index) => ({
         id: `period-${sequence + index}`,

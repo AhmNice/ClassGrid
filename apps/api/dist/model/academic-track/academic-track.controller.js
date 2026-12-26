@@ -1,6 +1,6 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
-import { ApiError } from "@/utils/errorHandler.js";
+import { asyncHandler } from "../../lib/asyncHandler.js";
+import { ApiResponse } from "../../utils/api-response.js";
+import { ApiError } from "../../utils/errorHandler.js";
 import { academicTrackService } from "./academic-track.container.js";
 const schoolIdFromRequest = (req) => {
     const schoolId = req.user?.schoolId;

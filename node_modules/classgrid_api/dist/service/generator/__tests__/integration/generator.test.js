@@ -1,4 +1,4 @@
-import { generateTimetable } from "@/service/generator/generator.js";
+import { generateTimetable } from "../../generator.js";
 import { makeTeachingAssignment, makeTeachingAssignments, makePeriod, } from "../../test-utils.js";
 const makeInput = (overrides = {}) => ({
     days: ["MONDAY", "TUESDAY"],
@@ -33,6 +33,7 @@ const makeInput = (overrides = {}) => ({
     ],
     assignments: [makeTeachingAssignment({ periodsPerWeek: 2 })],
     teacherAvailability: [],
+    timeOfDaySettings: { morningStartTime: "08:00", afternoonStartTime: "12:00" },
     defaultMaxPeriodsPerDay: 4,
     maxConsecutivePeriods: 3,
     maxTeacherPeriodsPerWeek: 25,

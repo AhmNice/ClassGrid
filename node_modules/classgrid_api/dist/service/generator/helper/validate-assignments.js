@@ -1,4 +1,4 @@
-import { GeneratorInputError } from "@/service/generator/generator-error.js";
+import { GeneratorInputError } from "../generator-error.js";
 /**
  * Validates teaching assignments and their daily/weekly period constraints
  * before running timetable generation.

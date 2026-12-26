@@ -1,5 +1,5 @@
-import { DayOfWeek, PeriodScheduleKind, } from "@/generated/prisma/client.js";
-import { prisma } from "@/lib/prisma.js";
+import { DayOfWeek, PeriodScheduleKind, } from "../generated/prisma/client.js";
+import { prisma } from "../lib/prisma.js";
 const WEEKDAYS = [
     DayOfWeek.MONDAY,
     DayOfWeek.TUESDAY,

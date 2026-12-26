@@ -10,6 +10,29 @@ dayjs.extend(timezone);
  */
 /** The timezone the school lives in. Only used to decide what "today" is. */
 export const SCHOOL_TIMEZONE = process.env.SCHOOL_TIMEZONE ?? "Africa/Lagos";
+const DAY_OF_WEEK = [
+    "SUNDAY",
+    "MONDAY",
+    "TUESDAY",
+    "WEDNESDAY",
+    "THURSDAY",
+    "FRIDAY",
+    "SATURDAY",
+];
+/** Calendar and clock values in the configured school timezone. */
+export function getSchoolClock(instant = new Date(), timeZone = SCHOOL_TIMEZONE) {
+    const local = dayjs(instant).tz(timeZone);
+    const date = local.format("YYYY-MM-DD");
+    return {
+        date,
+        today: dayjs.utc(date).toDate(),
+        dayOfWeek: DAY_OF_WEEK[local.day()],
+        time: local.format("HH:mm"),
+        timeZone,
+        now: local.toDate(),
+        nextMidnight: local.add(1, "day").startOf("day").toDate(),
+    };
+}
 const toDay = (value) => {
     const day = dayjs.utc(value).startOf("day");
     if (!day.isValid()) {
@@ -19,7 +42,7 @@ const toDay = (value) => {
 };
 /** Today's calendar day in the school's timezone, as midnight UTC. */
 export function getSchoolToday() {
-    return dayjs.utc(dayjs().tz(SCHOOL_TIMEZONE).format("YYYY-MM-DD"));
+    return dayjs.utc(getSchoolClock().date);
 }
 /** Drops any time part: 2026-09-14T23:00Z -> 2026-09-14T00:00Z. */
 export function toUtcDay(value) {

@@ -1,4 +1,4 @@
-import { registry } from "@/docs/registry.js";
+import { registry } from "../../docs/registry.js";
 import { CreateUserSchema, userSchema } from "./auth.schema.js";
 registry.registerPath({
     method: "post",

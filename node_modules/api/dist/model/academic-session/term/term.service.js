@@ -1,4 +1,4 @@
-import { ApiError } from "@/utils/errorHandler.js";
+import { ApiError } from "../../../utils/errorHandler.js";
 import { termRepo } from "./term.repo.js";
 export class TermService {
     repo;

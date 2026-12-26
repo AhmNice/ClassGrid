@@ -21,6 +21,8 @@ const makeLesson = (overrides: Partial<ILessonUnit> = {}): ILessonUnit => ({
   duration: 1,
   maxPeriodsPerDay: 4,
   periodsPerWeek: 10,
+  preferredTimeOfDay: null,
+  restrictedTimeOfDay: "NONE",
   ...overrides,
 });
 

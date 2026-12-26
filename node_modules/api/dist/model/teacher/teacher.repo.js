@@ -1,5 +1,5 @@
-import { Prisma } from "@/generated/prisma/client.js";
-import { prisma } from "@/lib/prisma.js";
+import { Prisma } from "../../generated/prisma/client.js";
+import { prisma } from "../../lib/prisma.js";
 const isNotFound = (e) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025";
 export class TeacherRepo {
     db;

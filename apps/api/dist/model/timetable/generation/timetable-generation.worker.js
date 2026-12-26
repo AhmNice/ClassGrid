@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../../lib/prisma.js";
 import { timetableGenerationService } from "./timetable-generation.container.js";
 const POLL_INTERVAL_MS = 1_000;
 let isRunning = true;

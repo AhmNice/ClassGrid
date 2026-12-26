@@ -1,5 +1,5 @@
-import { Prisma } from "@/generated/prisma/client.js";
-import { prisma } from "@/lib/prisma.js";
+import { Prisma } from "../../generated/prisma/client.js";
+import { prisma } from "../../lib/prisma.js";
 const subjectTrack = {
     academicTrack: { select: { id: true, name: true, isActive: true } },
 };

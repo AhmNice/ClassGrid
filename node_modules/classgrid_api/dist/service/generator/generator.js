@@ -1,11 +1,11 @@
-import { validateClassArmCapacity } from "@/service/generator/constraints/class-arm-capacity.js";
-import { generateAvailableDoubleSlots, generateAvailableSlots, generateLessonDomains, } from "@/service/generator/helper/generate-available-slots.js";
-import { generateLessonUnits } from "@/service/generator/helper/generate-lesson-units.js";
-import { validateAssignments } from "@/service/generator/helper/validate-assignments.js";
-import { validateTeacherWeeklyCapacity } from "@/service/generator/helper/validate-teacher-weeklyCapacity.js";
-import { CspSolver } from "@/service/generator/solver/csp.solver.js";
-import { validateDoublePeriodCapacity } from "@/service/generator/helper/validate-double-period-capacity.js";
-import { checkGenerationDeadline, GeneratorInputError, MAX_GENERATION_EXECUTION_TIME_MS, } from "@/service/generator/generator-error.js";
+import { validateClassArmCapacity } from "./constraints/class-arm-capacity.js";
+import { generateAvailableDoubleSlots, generateAvailableSlots, generateLessonDomains, } from "./helper/generate-available-slots.js";
+import { generateLessonUnits } from "./helper/generate-lesson-units.js";
+import { validateAssignments } from "./helper/validate-assignments.js";
+import { validateTeacherWeeklyCapacity } from "./helper/validate-teacher-weeklyCapacity.js";
+import { CspSolver } from "./solver/csp.solver.js";
+import { validateDoublePeriodCapacity } from "./helper/validate-double-period-capacity.js";
+import { checkGenerationDeadline, GeneratorInputError, MAX_GENERATION_EXECUTION_TIME_MS, } from "./generator-error.js";
 /**
  * Main entry point for generating a timetable from school configuration.
  */
@@ -40,6 +40,7 @@ export const generateTimetable = (input, deadline = Date.now() + MAX_GENERATION_
     return solver.solve({
         domains,
         availableSlots,
+        timeOfDaySettings: input.timeOfDaySettings,
         maxConsecutivePeriods: input.maxConsecutivePeriods,
         maxTeacherPeriodsPerWeek: input.maxTeacherPeriodsPerWeek,
         teacherAvailability: input.teacherAvailability,

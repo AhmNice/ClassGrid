@@ -1,4 +1,4 @@
-import { ApiError } from "@/utils/errorHandler.js";
+import { ApiError } from "../../../utils/errorHandler.js";
 export class ClassLevelService {
     repo;
     constructor(repo) {

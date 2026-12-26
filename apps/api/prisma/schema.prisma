@@ -500,7 +500,6 @@ model Timetable {
 
   entries    TimetableEntry[]
   generation TimetableGeneration?
-
   // "Only one PUBLISHED per term" is a partial unique index in raw SQL (see header).
   @@unique([termId, version])
   @@index([termId, status])

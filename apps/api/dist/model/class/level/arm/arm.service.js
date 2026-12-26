@@ -1,4 +1,4 @@
-import { ApiError } from "@/utils/errorHandler.js";
+import { ApiError } from "../../../../utils/errorHandler.js";
 import { classLevelRepo } from "../class.repo.js";
 import { classArmRepo } from "./arm.repo.js";
 import { academicTrackRepo } from "../../../academic-track/academic-track.repo.js";

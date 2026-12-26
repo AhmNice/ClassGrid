@@ -9,7 +9,7 @@ import type {
   ITermCreate,
   ITermUpdate,
 } from "../interface/AcademicSession.interface";
-import { handleRequest } from "../lib/request";
+import { handleRequest, type ApiError, type errorResponse } from "../lib/request";
 import api from "../lib/axios";
 import { normalizeDateOnlyFields } from "../utils/apiUtils";
 import { toApiDate } from "../utils/sessionUtils";
@@ -50,6 +50,10 @@ interface AcademicSessionActions {
     sessionId: string,
     termId: string,
   ) => Promise<RequestResponse<null>>;
+  activateTerm: (
+    sessionId: string,
+    termId: string,
+  ) => Promise<RequestResponse<ITerm>>;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -66,6 +70,7 @@ const FETCH_PAST_ERROR = "Could not load past sessions. Try again.";
 const CREATE_TERM_ERROR = "Could not create the term. Try again.";
 const UPDATE_TERM_ERROR = "Could not update the term. Try again.";
 const DELETE_TERM_ERROR = "Could not delete the term. Try again.";
+const ACTIVATE_TERM_ERROR = "Could not activate the term. Try again.";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Helpers                                   */
@@ -146,12 +151,10 @@ const normalizeCurrentSession = (
   } as CurrentAcademicSession;
 };
 
-type FieldErrors = Array<{ field: string; message: string }>;
-
 const resolveError = (
-  error: any,
+  error: ApiError,
   fallback: string,
-): { message: string; errors?: FieldErrors } => {
+): { message: string; errors?: errorResponse } => {
   const body = error?.response?.data;
   return {
     message: body?.message ?? fallback,
@@ -514,6 +517,57 @@ export const useAcademicSessionStore = create<
         set({ error: message, loading: false });
         result.success = false;
         result.message = message;
+      },
+      showToast: true,
+    });
+
+    return result;
+  },
+
+  activateTerm: async (sessionId, termId) => {
+    const result: RequestResponse<ITerm> = {
+      success: false,
+      message: ACTIVATE_TERM_ERROR,
+    };
+    set({ loading: true, error: null });
+
+    await handleRequest<ITerm>({
+      request: () =>
+        api.post(`${SESSION_ENDPOINT}/${sessionId}/terms/${termId}/activate`),
+      onSuccess: (response) => {
+        if (!response.data) {
+          set({ loading: false });
+          result.message = ACTIVATE_TERM_ERROR;
+          return;
+        }
+
+        const activated = normalizeTerm(response.data);
+        const current = get().currentSession;
+        result.success = true;
+        result.message = response.message ?? "Term activated";
+        result.data = activated;
+
+        set({
+          loading: false,
+          error: null,
+          ...(current?.id === sessionId
+            ? {
+                currentSession: {
+                  ...current,
+                  terms: current.terms?.map((term) => ({
+                    ...term,
+                    isCurrent: term.id === activated.id,
+                  })),
+                },
+              }
+            : {}),
+        });
+      },
+      onError: (error) => {
+        const { message, errors } = resolveError(error, ACTIVATE_TERM_ERROR);
+        set({ error: message, loading: false });
+        result.message = message;
+        result.errors = errors;
       },
       showToast: true,
     });

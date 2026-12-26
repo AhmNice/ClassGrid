@@ -1,7 +1,7 @@
-import { GeneratorTimeoutError } from "@/service/generator/generator-error.js";
-import * as heuristics from "@/service/generator/solver/mrv.heuristic.js";
-import * as forwardChecking from "@/service/generator/solver/forward-checking.js";
-import { backtrack } from "@/service/generator/solver/backtracking.js";
+import { GeneratorTimeoutError } from "../../generator-error.js";
+import * as heuristics from "../../solver/mrv.heuristic.js";
+import * as forwardChecking from "../../solver/forward-checking.js";
+import { backtrack } from "../../solver/backtracking.js";
 const makeLesson = (id, overrides = {}) => ({
     id,
     assignmentId: `assignment-${id}`,
@@ -11,6 +11,8 @@ const makeLesson = (id, overrides = {}) => ({
     duration: 1,
     maxPeriodsPerDay: 4,
     periodsPerWeek: 2,
+    preferredTimeOfDay: null,
+    restrictedTimeOfDay: "NONE",
     ...overrides,
 });
 const makeSlot = (id, sequence, startTime, endTime) => ({

@@ -1,5 +1,6 @@
 import express from "express";
 import { protect } from "@/middleware/protection.js";
+import { requirePermission } from "@/middleware/authorization.js";
 import { validate } from "@/middleware/validation.js";
 import { classLevelController } from "./class.controller.js";
 import {
@@ -15,27 +16,32 @@ const classLevelRouter = express.Router();
 classLevelRouter.use(protect);
 classLevelRouter.get(
   "/",
+  requirePermission("classes", "view"),
   validate(classLevelListReqSchema),
   classLevelController.getClassLevels,
 );
 classLevelRouter.post(
   "/",
+  requirePermission("classes", "create"),
   validate(createClassLevelReqSchema),
   classLevelController.createClassLevel,
 );
-classLevelRouter.get("/arms/all", classArmController.getAllClassArms);
+classLevelRouter.get("/arms/all", requirePermission("classes", "view"), classArmController.getAllClassArms);
 classLevelRouter.get(
   "/:classLevelId",
+  requirePermission("classes", "view"),
   validate(classLevelIdReqSchema),
   classLevelController.getClassLevel,
 );
 classLevelRouter.patch(
   "/:classLevelId",
+  requirePermission("classes", "update"),
   validate(updateClassLevelReqSchema),
   classLevelController.updateClassLevel,
 );
 classLevelRouter.delete(
   "/:classLevelId",
+  requirePermission("classes", "delete"),
   validate(classLevelIdReqSchema),
   classLevelController.deleteClassLevel,
 );

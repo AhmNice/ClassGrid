@@ -1,5 +1,5 @@
-import { makeDoubleSlots, makeTeachingAssignment, } from "@/service/generator/test-utils.js";
-import { validateDoublePeriodCapacity } from "@/service/generator/helper/validate-double-period-capacity.js";
+import { makeDoubleSlots, makeTeachingAssignment, } from "../../test-utils.js";
+import { validateDoublePeriodCapacity } from "../../helper/validate-double-period-capacity.js";
 describe("Validate double period capacity", () => {
     const assignment1 = makeTeachingAssignment({
         id: "assignment-1",

@@ -7,6 +7,7 @@ import {
   type UseFormRegisterReturn,
 } from "react-hook-form";
 import { useAcademicSessionStore } from "../../store/academic-session.store";
+import type { errorResponse } from "../../lib/request";
 import {
   formatDate,
   formatRange,
@@ -301,7 +302,7 @@ const AddTermModal = ({
   };
 
   const applyServerErrors = (
-    serverErrors: Array<{ field: string; message: string }>,
+    serverErrors: errorResponse,
     fallback: string,
   ) => {
     const fieldKeys: Array<keyof TermFormValues> = [
@@ -318,6 +319,10 @@ const AddTermModal = ({
     let focused = false;
 
     for (const { field, message } of serverErrors) {
+      if (!field) {
+        banner.push(message);
+        continue;
+      }
       const fieldName = field.split(".").pop() ?? field;
       const key = fieldName.replace(/_([a-z])/g, (_, char: string) =>
         char.toUpperCase(),
@@ -342,7 +347,7 @@ const AddTermModal = ({
     }
     if (
       serverErrors.some((error) =>
-        /exam(Start|End|_start|_end)/i.test(error.field),
+        /exam(Start|End|_start|_end)/i.test(error.field ?? ""),
       )
     ) {
       setShowExtras(true);

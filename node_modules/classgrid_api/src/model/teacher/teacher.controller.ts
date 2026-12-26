@@ -4,9 +4,21 @@ import { ApiResponse } from "@/utils/api-response.js";
 import { ApiError } from "@/utils/errorHandler.js";
 import { ITeacherCreate, ITeacherUpdate } from "./teacher.interface.js";
 import { normalizeListQuery } from "@/types/pagination.js";
-import { teacherService } from "./teacher.container.js";
+import { teacherImportService, teacherService } from "./teacher.container.js";
 
 class TeacherController {
+  readonly importTeachers = asyncHandler(async (req: Request, res: Response) => {
+    const schoolId = req.user?.schoolId as string;
+    if (!schoolId) throw new ApiError(400, "schoolId is required");
+    const result = await teacherImportService.uploadTeachersFromCsv(
+      req.file,
+      schoolId,
+    );
+    res
+      .status(201)
+      .json(new ApiResponse(201, result, "Teachers imported successfully"));
+  });
+
   readonly createTeacher = asyncHandler(async (req: Request, res: Response) => {
     const schoolId = req?.user?.schoolId as string;
     if (!schoolId) {

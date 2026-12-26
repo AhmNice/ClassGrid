@@ -26,6 +26,7 @@ const makePlacedLesson = (
     maxPeriodsPerDay: 2,
     periodsPerWeek: 5,
     preferredTimeOfDay: "MORNING",
+    restrictedTimeOfDay: "NONE",
   } satisfies Extract<ILessonDomain, { lesson: { duration: 1 } }>["lesson"];
 
   const domain: Extract<ILessonDomain, { lesson: { duration: 1 } }> = {

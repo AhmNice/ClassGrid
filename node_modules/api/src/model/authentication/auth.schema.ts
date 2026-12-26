@@ -1,9 +1,8 @@
 import { z } from "zod";
 export const CreateUserSchema = z.object({
-  schoolId: z.string().uuid(),
   email: z.string().email(),
   password: z.string().min(6),
-  role: z.enum(["ADMIN", "USER"]),
+  role: z.enum(["ADMIN", "TIMETABLE_OFFICER"]),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
 });

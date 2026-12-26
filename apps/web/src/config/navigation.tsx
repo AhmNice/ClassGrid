@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   Settings2,
   Sparkles,
+  Bell,
   UserRoundCog,
   UserRound,
   Users,
@@ -39,6 +40,7 @@ export const NAV_SECTIONS: NavSection[] = [
     links: [
       { label: "Overview", icon: LayoutDashboard, path: "/overview" },
       { label: "Timetables", icon: CalendarDays, path: "/timetables" },
+      { label: "Generator", icon: Sparkles, path: "/generator" },
       {
         label: "Timetable editor",
         icon: CalendarCog,
@@ -49,24 +51,46 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Clock,
         path: "/teacher-availability",
       },
-      { label: "Generator", icon: Sparkles, path: "/generator" },
     ],
   },
   {
     title: "Curriculum",
     links: [
-      { label: "Classes", icon: Users, path: "/classes" },
-      { label: "Teachers", icon: GraduationCap, path: "/teachers" },
-      { label: "Subjects", icon: BookOpen, path: "/subjects" },
       { label: "Assignments", icon: ClipboardList, path: "/assignments" },
+      { label: "Teachers", icon: GraduationCap, path: "/teachers" },
+      { label: "Classes", icon: Users, path: "/classes" },
+      { label: "Subjects", icon: BookOpen, path: "/subjects" },
     ],
   },
   {
     title: "Structure",
     links: [
-      { label: "Rooms", icon: DoorOpen, path: "/rooms" },
-      { label: "Periods", icon: Clock, path: "/periods" },
       { label: "Sessions & terms", icon: CalendarRange, path: "/sessions" },
+      { label: "Periods", icon: Clock, path: "/periods" },
+      { label: "Rooms", icon: DoorOpen, path: "/rooms" },
+    ],
+  },
+  {
+    title: "Administration",
+    roles: ["ADMIN"],
+    links: [
+      { label: "General configuration", icon: Cog, path: "/settings/general" },
+      {
+        label: "Timetable officers",
+        icon: UserRoundCog,
+        path: "/settings/timetable-officer",
+      },
+      {
+        label: "Academic tracks",
+        icon: GitBranch,
+        path: "/settings/academic-tracks",
+      },
+      {
+        label: "Subject configuration",
+        icon: Settings2,
+        path: "/settings/subject-configuration",
+      },
+      { label: "Notifications", icon: Bell, path: "/settings/notifications" },
     ],
   },
   {
@@ -76,29 +100,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Profile settings", icon: Settings2, path: "/profile/settings" },
     ],
   },
-  {
-    title: "Administration",
-    roles: ["ADMIN"],
-    links: [
-      {
-        label: "Timetable officers",
-        icon: UserRoundCog,
-        path: "/settings/timetable-officer",
-      },
-      {
-        label: "General configuration",
-        icon: Cog,
-        path: "/settings/general",
-      },
-      {
-        label: "Academic tracks",
-        icon: GitBranch,
-        path: "/settings/academic-tracks",
-      },
-    ],
-  },
 ];
-
 export const getNavigationForRole = (
   role: UserRole | null | undefined,
 ): NavSection[] =>

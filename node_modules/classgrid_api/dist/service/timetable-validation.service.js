@@ -6,9 +6,9 @@ export class TimetableValidationService {
     /**
      * Run full audit for publishing checklist (CLASSGRID-3.31 to 3.36)
      */
-    async validateTimetable(timetableId, teachingAssignments, teacherAvailabilities, rooms) {
+    async validateTimetable(timetableId, schoolId, teachingAssignments, teacherAvailabilities, rooms) {
         const errors = [];
-        const entries = await this.entryRepo.getWeeklyEntries(timetableId);
+        const entries = await this.entryRepo.getWeeklyEntries(timetableId, schoolId);
         // 1. CLASSGRID-3.31 & 3.32: Validate Weekly Lesson Requirements & Unscheduled Assignments
         for (const assignment of teachingAssignments) {
             const scheduledCount = entries.filter((e) => e.assignmentId === assignment.id).length;

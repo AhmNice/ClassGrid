@@ -29,6 +29,8 @@ describe("SubjectService", () => {
         name: "SUBJECT-1",
         code: "SUB-1",
         isActive: true,
+        preferredTimeOfDay: "ANYTIME",
+        restrictedTimeOfDay: "NONE",
         createdAt: new Date("2026-01-01"),
         updatedAt: new Date("2026-01-01"),
         defaultMaxPeriodsPerDay: 3,

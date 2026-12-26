@@ -1,7 +1,20 @@
 import { TimetableService } from "../../timetable.service.js";
+jest.mock("@/utils/errorHandler.js", () => ({
+    ApiError: class ApiError extends Error {
+        statusCode;
+        errors;
+        constructor(statusCode, message, errors = []) {
+            super(message);
+            this.statusCode = statusCode;
+            this.errors = errors;
+        }
+    },
+}));
 describe("TimetableService", () => {
     let repo;
     let termRepo;
+    let allocationRepo;
+    let validationService;
     let service;
     const makeTimetable = (overrides = {}) => ({
         id: "timetable-1",
@@ -29,6 +42,7 @@ describe("TimetableService", () => {
             create: jest.fn(),
             findById: jest.fn(),
             findMany: jest.fn(),
+            getTodayUpcomingSource: jest.fn(),
             findPublishedByTerm: jest.fn(),
             update: jest.fn(),
             duplicate: jest.fn(),
@@ -37,19 +51,32 @@ describe("TimetableService", () => {
             markAsPublished: jest.fn(),
             markAsArchived: jest.fn(),
             transaction: jest.fn(),
+            getExportDetails: jest.fn(),
+            findByIdWithSession: jest.fn(),
         };
         termRepo = {
             createTerm: jest.fn(),
             getSessionDates: jest.fn(),
             getTerms: jest.fn(),
             getTermById: jest.fn(),
+            findUnique: jest.fn(),
             updateTerm: jest.fn(),
             activateTerm: jest.fn(),
             deleteTerm: jest.fn(),
             getTermSchoolIdSessionId: jest.fn(),
             transaction: jest.fn(),
         };
-        service = new TimetableService(repo, termRepo);
+        allocationRepo = {
+            getTeachingAssignmentBySession: jest.fn().mockResolvedValue([]),
+        };
+        validationService = {
+            validateTimetable: jest.fn().mockResolvedValue({
+                isValid: true,
+                totalErrors: 0,
+                errors: [],
+            }),
+        };
+        service = new TimetableService(repo, termRepo, allocationRepo, validationService);
     });
     it("creates a timetable after validating its term", async () => {
         const created = makeTimetable();
@@ -60,6 +87,15 @@ describe("TimetableService", () => {
         repo.create.mockResolvedValue(created);
         await expect(service.createTimetable(createData)).resolves.toEqual(created);
         expect(repo.create).toHaveBeenCalledWith(createData);
+    });
+    it("reports when the current school term has no published timetable", async () => {
+        repo.getTodayUpcomingSource.mockResolvedValue({
+            workingDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+            classArms: [],
+            hasPublishedTimetable: false,
+            entries: [],
+        });
+        await expect(service.getTodayUpcomingLessons("school-1", new Date("2026-12-21T10:00:00.000Z"))).resolves.toMatchObject({ status: "NO_PUBLISHED_TIMETABLE" });
     });
     it("rejects creation when the term does not exist", async () => {
         termRepo.getTermSchoolIdSessionId.mockResolvedValue(null);
@@ -93,6 +129,7 @@ describe("TimetableService", () => {
             publishedAt: new Date(),
         });
         repo.findById.mockResolvedValue(draft);
+        termRepo.findUnique.mockResolvedValue({ sessionId: "session-1" });
         repo.transaction.mockImplementation(async (callback) => callback(repo));
         repo.findPublishedByTerm.mockResolvedValue(currentPublished);
         repo.markAsArchived.mockResolvedValue(makeTimetable({ ...currentPublished, status: "ARCHIVED" }));

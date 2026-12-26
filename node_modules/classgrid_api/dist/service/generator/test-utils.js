@@ -16,6 +16,8 @@ export const makeTeachingAssignment = (overrides = {}) => ({
     requiresDoublePeriod: false,
     isActive: true,
     maxPeriodsPerDay: null,
+    preferredTimeOfDay: null,
+    restrictedTimeOfDay: "NONE",
     ...overrides,
 });
 /**

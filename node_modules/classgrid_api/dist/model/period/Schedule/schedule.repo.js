@@ -1,5 +1,5 @@
-import { Prisma } from "@/generated/prisma/client.js";
-import { prisma } from "@/lib/prisma.js";
+import { Prisma } from "../../../generated/prisma/client.js";
+import { prisma } from "../../../lib/prisma.js";
 const isNotFound = (error) => error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2025";
 export class PeriodScheduleRepo {
@@ -15,6 +15,44 @@ export class PeriodScheduleRepo {
         return await prisma.periodSchedule.findMany({
             where: { schoolId },
             orderBy: { name: "asc" },
+        });
+    }
+    async getSchedulesByTimetableIdForExport(schoolId, timetableId) {
+        return await prisma.periodSchedule.findMany({
+            where: {
+                schoolId,
+                periods: {
+                    some: {
+                        entries: {
+                            some: { timetableId },
+                        },
+                    },
+                },
+            },
+            select: {
+                id: true,
+                name: true,
+                applicableDays: true,
+                periods: {
+                    where: {
+                        isActive: true,
+                    },
+                    select: {
+                        id: true,
+                        name: true,
+                        sequence: true,
+                        startTime: true,
+                        endTime: true,
+                        kind: true,
+                    },
+                    orderBy: {
+                        sequence: "asc",
+                    },
+                },
+            },
+            orderBy: {
+                name: "asc",
+            },
         });
     }
     async findById(schoolId, scheduleId) {
@@ -52,6 +90,38 @@ export class PeriodScheduleRepo {
             where: { id, schoolId },
         });
         return result.count > 0;
+    }
+    async getActiveSchedulesWithPeriods(schoolId) {
+        return prisma.periodSchedule.findMany({
+            where: {
+                schoolId,
+                isActive: true,
+            },
+            select: {
+                id: true,
+                name: true,
+                applicableDays: true,
+                periods: {
+                    where: {
+                        isActive: true,
+                    },
+                    select: {
+                        id: true,
+                        name: true,
+                        sequence: true,
+                        startTime: true,
+                        endTime: true,
+                        kind: true,
+                    },
+                    orderBy: {
+                        sequence: "asc",
+                    },
+                },
+            },
+            orderBy: {
+                name: "asc",
+            },
+        });
     }
 }
 export const periodScheduleRepo = new PeriodScheduleRepo();

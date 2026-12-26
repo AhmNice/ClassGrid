@@ -1,4 +1,4 @@
-import { generateAvailableDoubleSlots, generateAvailableSlots, } from "@/service/generator/helper/generate-available-slots.js";
+import { generateAvailableDoubleSlots, generateAvailableSlots, } from "../../helper/generate-available-slots.js";
 const periodSchedule = {
     id: "schedule-1",
     applicableDays: ["MONDAY", "TUESDAY"],

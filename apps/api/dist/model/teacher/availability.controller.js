@@ -1,6 +1,6 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
-import { ApiError } from "@/utils/errorHandler.js";
+import { asyncHandler } from "../../lib/asyncHandler.js";
+import { ApiResponse } from "../../utils/api-response.js";
+import { ApiError } from "../../utils/errorHandler.js";
 import { teacherAvailabilityService } from "./availability.service.js";
 class TeacherAvailabilityController {
     create = asyncHandler(async (req, res) => {

@@ -1,7 +1,7 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { normalizeListQuery } from "@/types/pagination.js";
-import { ApiError } from "@/utils/errorHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
+import { asyncHandler } from "../../lib/asyncHandler.js";
+import { normalizeListQuery } from "../../types/pagination.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { ApiResponse } from "../../utils/api-response.js";
 import { roomService } from "./room.container.js";
 class RoomController {
     createRoom = asyncHandler(async (req, res) => {

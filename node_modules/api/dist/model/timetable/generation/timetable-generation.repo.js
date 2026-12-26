@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma.js";
-import { TimetableEntryRepo } from "@/model/timetable/entry/timetabel-entry.repo.js";
+import { prisma } from "../../../lib/prisma.js";
+import { TimetableEntryRepo } from "../entry/timetabel-entry.repo.js";
 const generationStatusSelect = {
     id: true,
     status: true,
@@ -130,6 +130,8 @@ export class TimetableGenerationRepo {
                                         defaultMaxPeriodsPerDay: true,
                                         defaultMaxConsecutiveBlocks: true,
                                         defaultMaxTeacherPeriodsPerWeek: true,
+                                        morningStartTime: true,
+                                        afternoonStartTime: true,
                                     },
                                 },
                             },
@@ -147,7 +149,13 @@ export class TimetableGenerationRepo {
                     id: true,
                     teacherId: true,
                     subjectId: true,
-                    subject: { select: { name: true } },
+                    subject: {
+                        select: {
+                            name: true,
+                            preferredTimeOfDay: true,
+                            restrictedTimeOfDay: true,
+                        },
+                    },
                     classArmId: true,
                     classArm: {
                         select: {
@@ -176,7 +184,12 @@ export class TimetableGenerationRepo {
             }),
             prisma.periodSchedule.findMany({
                 where: { schoolId: term.session.schoolId },
-                select: { id: true, applicableDays: true, isActive: true },
+                select: {
+                    id: true,
+                    name: true,
+                    applicableDays: true,
+                    isActive: true,
+                },
             }),
             prisma.teacherAvailability.findMany({
                 where: {
@@ -196,12 +209,18 @@ export class TimetableGenerationRepo {
             sessionId: term.sessionId,
             input: {
                 days: term.session.school.workingDays,
+                timeOfDaySettings: {
+                    morningStartTime: config?.morningStartTime ?? "08:00",
+                    afternoonStartTime: config?.afternoonStartTime ?? "12:00",
+                },
                 periods,
                 periodSchedules,
                 assignments: assignments.map(({ subject, classArm, ...assignment }) => ({
                     ...assignment,
                     subjectName: subject.name,
                     classArmName: `${classArm.classLevel.name} ${classArm.name}`,
+                    preferredTimeOfDay: subject.preferredTimeOfDay,
+                    restrictedTimeOfDay: subject.restrictedTimeOfDay,
                 })),
                 teacherAvailability,
                 defaultMaxPeriodsPerDay: config?.defaultMaxPeriodsPerDay ?? 2,

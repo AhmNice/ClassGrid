@@ -1,6 +1,6 @@
 import express from "express";
-import { catalogueService } from "@/model/subject/catalogue/catalogue.container.js";
-import subjectCatalogueRouter from "@/model/subject/catalogue/catalogue.route.js";
+import { catalogueService } from "../../catalogue.container.js";
+import subjectCatalogueRouter from "../../catalogue.route.js";
 jest.mock("@/middleware/protection.js", () => ({
     protect: (req, res, next) => {
         if (req.header("x-authenticated") !== "true") {

@@ -1,6 +1,6 @@
 import express from "express";
 import { protect } from "@/middleware/protection.js";
-import { authorize } from "@/middleware/authorization.js";
+import { requirePermission } from "@/middleware/authorization.js";
 import { validate } from "@/middleware/validation.js";
 import { academicTrackController } from "./academic-track.controller.js";
 import {
@@ -15,29 +15,31 @@ const academicTrackRouter = express.Router();
 academicTrackRouter.use(protect);
 academicTrackRouter.get(
   "/",
+  requirePermission("subjects", "view"),
   validate(academicTrackListReqSchema),
   academicTrackController.getAcademicTracks,
 );
 academicTrackRouter.post(
   "/",
-  authorize("ADMIN"),
+  requirePermission("subjects", "create"),
   validate(createAcademicTrackReqSchema),
   academicTrackController.createAcademicTrack,
 );
 academicTrackRouter.get(
   "/:trackId",
+  requirePermission("subjects", "view"),
   validate(academicTrackIdReqSchema),
   academicTrackController.getAcademicTrack,
 );
 academicTrackRouter.patch(
   "/:trackId",
-  authorize("ADMIN"),
+  requirePermission("subjects", "update"),
   validate(updateAcademicTrackReqSchema),
   academicTrackController.updateAcademicTrack,
 );
 academicTrackRouter.put(
   "/:trackId/subjects",
-  authorize("ADMIN"),
+  requirePermission("subjects", "update"),
   validate(replaceTrackSubjectsReqSchema),
   academicTrackController.replaceTrackSubjects,
 );

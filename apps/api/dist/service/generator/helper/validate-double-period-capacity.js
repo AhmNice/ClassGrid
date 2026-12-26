@@ -1,4 +1,4 @@
-import { GeneratorInputError } from "@/service/generator/generator-error.js";
+import { GeneratorInputError } from "../generator-error.js";
 export const validateDoublePeriodCapacity = (assignments, availableDoubleSlots) => {
     const classArmAssignmentsGroup = {};
     for (const assignment of assignments) {

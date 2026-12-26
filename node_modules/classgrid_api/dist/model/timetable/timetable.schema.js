@@ -14,6 +14,25 @@ export const createTimetableReqSchema = z.object({
 export const timetableIdReqSchema = z.object({
     params: timetableIdParams,
 });
+export const timetableMasterExportReqSchema = z.object({
+    params: z.object({
+        timetableId: z.string().uuid(),
+        classStage: z.string().optional(),
+        showTeacherName: z.boolean().optional(),
+    }),
+});
+export const timetableTeacherExportReqSchema = z.object({
+    params: z.object({
+        timetableId: z.string().uuid(),
+        teacherId: z.string().uuid(),
+    }),
+});
+export const timetableClassExportReqSchema = z.object({
+    params: z.object({
+        timetableId: z.string().uuid(),
+        classArmId: z.string().uuid(),
+    }),
+});
 export const updateTimetableReqSchema = z.object({
     params: timetableIdParams,
     body: z.object({

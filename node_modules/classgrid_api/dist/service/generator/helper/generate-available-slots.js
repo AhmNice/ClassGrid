@@ -1,4 +1,4 @@
-import { GeneratorInputError } from "@/service/generator/generator-error.js";
+import { GeneratorInputError } from "../generator-error.js";
 /**
  * Builds an ordered list of schedulable single lesson slots across the requested days.
  *

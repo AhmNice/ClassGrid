@@ -6,7 +6,7 @@ import type {
 } from "../interface/timetable-entry.interface.ts";
 import type { RequestResponse } from "../interface/common.interface.ts";
 import { create } from "zustand";
-import { handleRequest } from "../lib/request.ts";
+import { handleRequest, type ApiError, type errorResponse } from "../lib/request.ts";
 import api from "../lib/axios.ts";
 import type { SaveMode } from "../components/timetable/SaveBar.tsx";
 import type { DayOfWeek } from "../interface/schedule.interface.ts";
@@ -61,14 +61,12 @@ const CREATE_UPDATE_ERROR =
 const UPDATE_ERROR = "Could not update timetable entry. Try again.";
 const DELETE_ERROR = "Could not delete timetable entry. Try again.";
 
-type FieldErrors = Array<{ field: string; message: string }>;
-
 const resolveError = (
-  error: {
+  error: ApiError & {
     response?: {
       data?: {
         message?: string;
-        errors?: FieldErrors;
+        errors?: errorResponse;
         details?: Record<string, unknown> | null;
       };
     };
@@ -76,7 +74,7 @@ const resolveError = (
   fallback: string,
 ): {
   message: string;
-  errors?: FieldErrors;
+  errors?: errorResponse;
   details?: Record<string, unknown> | null;
 } => {
   const body = error?.response?.data;

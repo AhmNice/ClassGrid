@@ -10,7 +10,6 @@ export interface ITimetable {
   createdById: string | null;
   updatedById: string | null;
   publishedById: string | null;
-
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -39,4 +38,12 @@ export interface ITimetableListQuery {
   schoolId: string;
   sessionId?: string;
   termId?: string;
+}
+export interface ITimetableDetails extends ITimetable {
+  sessionId: string;
+  sessionName: string;
+  session: {
+    termId: string;
+    termName: string;
+  };
 }

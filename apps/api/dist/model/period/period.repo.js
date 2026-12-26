@@ -1,5 +1,5 @@
-import { Prisma } from "@/generated/prisma/client.js";
-import { prisma } from "@/lib/prisma.js";
+import { Prisma } from "../../generated/prisma/client.js";
+import { prisma } from "../../lib/prisma.js";
 const isNotFound = (error) => error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2025";
 export class PeriodRepo {

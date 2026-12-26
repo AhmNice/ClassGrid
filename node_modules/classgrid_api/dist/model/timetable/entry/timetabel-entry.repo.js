@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../../lib/prisma.js";
 const timetableEntrySelect = {
     id: true,
     timetableId: true,
@@ -169,23 +169,40 @@ export class TimetableEntryRepo {
             select: timetableEntrySelect,
         });
     }
-    async getWeeklyEntries(timetableId) {
+    async getWeeklyEntries(timetableId, schoolId) {
         return this.db.timetableEntry.findMany({
-            where: { timetableId },
+            where: {
+                timetableId,
+                timetable: {
+                    term: {
+                        session: {
+                            schoolId,
+                        },
+                    },
+                },
+            },
             select: timetableEntrySelect,
             orderBy: SLOT_ORDER,
         });
     }
-    async getClassWeeklyEntries(timetableId, classArmId) {
+    async getClassWeeklyEntries(timetableId, classArmId, schoolId) {
         return this.db.timetableEntry.findMany({
-            where: { timetableId, classArmId },
+            where: {
+                timetableId,
+                classArmId,
+                timetable: { term: { session: { schoolId } } },
+            },
             select: timetableEntrySelect,
             orderBy: SLOT_ORDER,
         });
     }
-    async getTeacherWeeklyEntries(timetableId, teacherId) {
+    async getTeacherWeeklyEntries(timetableId, teacherId, schoolId) {
         return this.db.timetableEntry.findMany({
-            where: { timetableId, teacherId },
+            where: {
+                timetableId,
+                teacherId,
+                timetable: { term: { session: { schoolId } } },
+            },
             select: timetableEntrySelect,
             orderBy: SLOT_ORDER,
         });

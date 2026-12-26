@@ -1,7 +1,7 @@
 import express from "express";
 import authController from "./auth.controller.js";
 import { validate } from "@/middleware/validation.js";
-import { authorize } from "@/middleware/authorization.js";
+import { requirePermission } from "@/middleware/authorization.js";
 import {
   changePasswordReqSchema,
   createUserReqSchema,
@@ -14,6 +14,8 @@ import { protect } from "@/middleware/protection.js";
 const AuthRouter = express.Router();
 AuthRouter.post(
   "/register",
+  protect,
+  requirePermission("users", "create"),
   validate(createUserReqSchema),
   authController.createUser,
 );
@@ -24,12 +26,12 @@ AuthRouter.use(protect);
 AuthRouter.get("/me", authController.currentUser);
 AuthRouter.get(
   "/timetable-officers",
-  authorize("ADMIN"),
+  requirePermission("users", "view"),
   authController.listTimetableOfficers,
 );
 AuthRouter.post(
   "/timetable-officers",
-  authorize("ADMIN"),
+  requirePermission("users", "create"),
   validate(createTimetableOfficerReqSchema),
   authController.createTimetableOfficer,
 );

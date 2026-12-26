@@ -26,9 +26,24 @@ describe("SchoolRepository.createSchool", () => {
         data: expect.objectContaining({
           academicTracks: {
             create: [
-              { name: "Science", isActive: true, isDefault: true, catalogueKey: "science" },
-              { name: "Arts", isActive: true, isDefault: true, catalogueKey: "arts" },
-              { name: "Commercial", isActive: true, isDefault: true, catalogueKey: "commercial" },
+              {
+                name: "Science",
+                isActive: true,
+                isDefault: true,
+                catalogueKey: "science",
+              },
+              {
+                name: "Arts",
+                isActive: true,
+                isDefault: true,
+                catalogueKey: "arts",
+              },
+              {
+                name: "Commercial",
+                isActive: true,
+                isDefault: true,
+                catalogueKey: "commercial",
+              },
             ],
           },
         }),

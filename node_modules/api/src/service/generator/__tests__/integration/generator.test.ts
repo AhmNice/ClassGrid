@@ -44,6 +44,7 @@ const makeInput = (
   ],
   assignments: [makeTeachingAssignment({ periodsPerWeek: 2 })],
   teacherAvailability: [],
+  timeOfDaySettings: { morningStartTime: "08:00", afternoonStartTime: "12:00" },
   defaultMaxPeriodsPerDay: 4,
   maxConsecutivePeriods: 3,
   maxTeacherPeriodsPerWeek: 25,

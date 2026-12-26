@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../lib/prisma.js";
 // default: safe fields only
 const userSelect = {
     id: true,

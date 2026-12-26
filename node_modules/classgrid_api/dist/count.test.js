@@ -1,4 +1,4 @@
-import { countGaps } from "@/service/generator/helper/count.js";
+import { countGaps } from "./service/generator/helper/count.js";
 const createLesson = (assignmentId, sequences) => ({
     lesson: {
         id: assignmentId,
@@ -8,7 +8,9 @@ const createLesson = (assignmentId, sequences) => ({
         classArmId: "jss1a",
         duration: sequences.length === 2 ? 2 : 1,
         maxPeriodsPerDay: 2,
-        maxPeriodsPerWeek: 4,
+        periodsPerWeek: 4,
+        preferredTimeOfDay: "MORNING",
+        restrictedTimeOfDay: "NONE",
     },
     day: "MONDAY",
     periods: sequences.map((sequence) => ({

@@ -1,4 +1,4 @@
-import { validateClassArmCapacity } from "@/service/generator/constraints/class-arm-capacity.js";
+import { validateClassArmCapacity } from "../../constraints/class-arm-capacity.js";
 import { makeSlots, makeTeachingAssignment } from "../../test-utils.js";
 describe("Validate class arm required periods per week", () => {
     const assignment1 = makeTeachingAssignment();

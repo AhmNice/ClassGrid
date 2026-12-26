@@ -1,5 +1,5 @@
-import { ApiError } from "@/utils/errorHandler.js";
-import { ROLE_PERMISSIONS } from "@/seeds/permission.js";
+import { ApiError } from "../utils/errorHandler.js";
+import { ROLE_PERMISSIONS } from "../seeds/permission.js";
 export function hasPermission(role, resource, action) {
     return ROLE_PERMISSIONS[role]?.[resource]?.includes(action) ?? false;
 }
@@ -31,4 +31,15 @@ export const requirePermission = (resource, action) => {
         }
         next();
     };
+};
+/** Keeps non-admin users inside their authenticated school's scope. */
+export const requireSchoolAccess = (req, _res, next) => {
+    const user = req.user;
+    if (!user) {
+        return next(new ApiError(401, "Unauthorized: Authentication required."));
+    }
+    if (user.role !== "ADMIN" && req.params.schoolId !== user.schoolId) {
+        return next(new ApiError(403, "Forbidden: You do not have access to this school."));
+    }
+    next();
 };

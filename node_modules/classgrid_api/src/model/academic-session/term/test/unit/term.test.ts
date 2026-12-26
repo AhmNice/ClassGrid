@@ -49,6 +49,9 @@ describe("TermService.createTerm", () => {
       updateTerm: jest.fn(),
       activateTerm: jest.fn(),
       deleteTerm: jest.fn(),
+      getTermSchoolIdSessionId: jest.fn(),
+      findUnique: jest.fn(),
+      transaction: jest.fn(),
     };
     service = new TermService(repo);
     repo.getSessionDates.mockResolvedValue(session);

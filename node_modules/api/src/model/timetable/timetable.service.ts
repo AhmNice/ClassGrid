@@ -12,10 +12,17 @@ import { ITermRepo } from "../academic-session/term/term.repo.js";
 import { ApiError } from "@/utils/errorHandler.js";
 import { ITeachingAssignmentRepo } from "@/model/assignment/teacher/teachingAssignment.repo.js";
 import { TimetableValidationService } from "@/service/timetable-validation.service.js";
+import { getSchoolClock } from "@/utils/dateHelper.js";
+import {
+  buildNextRefreshAt,
+  groupUpcomingLessons,
+  type TodayUpcomingLessons,
+} from "./upcoming-lessons.js";
 
 export interface ITimetableService {
   createTimetable(data: ITimetableCreate): Promise<ITimetable>;
   getTimetables(query: ITimetableListQuery): Promise<ITimetableListItem[]>;
+  getTodayUpcomingLessons(schoolId: string): Promise<TodayUpcomingLessons>;
   getTimetableById(id: string): Promise<ITimetableDetail | null>;
 
   updateDraftTimetable(id: string, data: ITimetableUpdate): Promise<ITimetable>;
@@ -50,6 +57,54 @@ export class TimetableService implements ITimetableService {
     query: ITimetableListQuery,
   ): Promise<ITimetableListItem[]> {
     return await this.repo.findMany(query);
+  }
+
+  async getTodayUpcomingLessons(
+    schoolId: string,
+    instant: Date = new Date(),
+  ): Promise<TodayUpcomingLessons> {
+    const clock = getSchoolClock(instant);
+    const source = await this.repo.getTodayUpcomingSource(
+      schoolId,
+      clock.today,
+      clock.dayOfWeek,
+    );
+
+    if (!source) throw new ApiError(404, "School not found");
+
+    if (!source.hasPublishedTimetable) {
+      return {
+        status: "NO_PUBLISHED_TIMETABLE",
+        timeZone: clock.timeZone,
+        generatedAt: clock.now.toISOString(),
+        nextRefreshAt: null,
+        classArms: [],
+      };
+    }
+
+    if (!source.workingDays.includes(clock.dayOfWeek)) {
+      return {
+        status: "NO_SCHOOL_DAY",
+        timeZone: clock.timeZone,
+        generatedAt: clock.now.toISOString(),
+        nextRefreshAt: clock.nextMidnight.toISOString(),
+        classArms: [],
+      };
+    }
+
+    const classArms = groupUpcomingLessons(
+      source.classArms,
+      source.entries,
+      clock.time,
+    );
+
+    return {
+      status: source.entries.length === 0 ? "NO_LESSONS_TODAY" : "READY",
+      timeZone: clock.timeZone,
+      generatedAt: clock.now.toISOString(),
+      nextRefreshAt: buildNextRefreshAt(source.entries, clock),
+      classArms,
+    };
   }
 
   async getTimetableById(id: string): Promise<ITimetableDetail | null> {
@@ -103,18 +158,17 @@ export class TimetableService implements ITimetableService {
       throw new ApiError(409, "Only draft timetables can be published");
     }
 
-    const term = await this.termRepo.findUnique(timetable.termId);
-    if (!term) throw new ApiError(404, "Associated academic term not found");
-    if (!term.sessionId)
-      throw new ApiError(404, "Associated academic session not found");
+    const termInfo = await this.termRepo.getTermSchoolIdSessionId(timetable.termId);
+    if (!termInfo) throw new ApiError(404, "Associated academic term not found");
 
     // 1. Fetch teaching assignments for curriculum/quota validation
     const allocations =
-      await this.allocationRepo.getTeachingAssignmentBySession(term.sessionId);
+      await this.allocationRepo.getTeachingAssignmentBySession(termInfo.sessionId);
 
     // 2. Run validation check before publishing (CLASSGRID-3.37)
     const validationSummary = await this.validationService.validateTimetable(
       id,
+      termInfo.schoolId,
       allocations,
     );
     if (!validationSummary.isValid) {

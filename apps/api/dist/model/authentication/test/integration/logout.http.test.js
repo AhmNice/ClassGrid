@@ -2,8 +2,8 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { prisma } from "@/lib/prisma.js";
-import { errorHandler } from "@/utils/errorHandler.js";
+import { prisma } from "../../../../lib/prisma.js";
+import { errorHandler } from "../../../../utils/errorHandler.js";
 import AuthRouter from "../../route.js";
 jest.mock("@/config/config.js", () => ({
     __esModule: true,

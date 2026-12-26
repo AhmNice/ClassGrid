@@ -1,5 +1,5 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
+import { asyncHandler } from "../../../lib/asyncHandler.js";
+import { ApiResponse } from "../../../utils/api-response.js";
 import { teachingAssignmentService } from "./teachingAssignment.container.js";
 class TeachingAssignmentController {
     bulkUnassign = asyncHandler(async (req, res) => {

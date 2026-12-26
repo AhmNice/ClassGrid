@@ -1,4 +1,4 @@
-import { forwardCheck } from "@/service/generator/solver/forward-checking.js";
+import { forwardCheck } from "../../solver/forward-checking.js";
 import { makeSlot } from "../../test-utils.js";
 const makeLesson = (overrides = {}) => ({
     id: "lesson-1",
@@ -9,6 +9,8 @@ const makeLesson = (overrides = {}) => ({
     duration: 1,
     maxPeriodsPerDay: 4,
     periodsPerWeek: 10,
+    preferredTimeOfDay: null,
+    restrictedTimeOfDay: "NONE",
     ...overrides,
 });
 const makePeriod = (id, sequence, startTime, endTime) => ({ id, name: id, sequence, startTime, endTime });

@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../../lib/prisma.js";
 export class ClassLevelRepo {
     async createClassLevel(data) {
         return await prisma.classLevel.create({ data });

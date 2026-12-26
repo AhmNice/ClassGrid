@@ -15,9 +15,41 @@ import GuestRoute from "./hooks/Guest";
 import { lazyWithRetry } from "./utils/lazyWithRetry.tsx";
 import PageLoader from "./components/Loader/PageLoader.tsx";
 import { useAuthStore } from "./store/auth.store";
+import NetworkBanner from "./components/NetworkBanner.tsx";
+import { PublicLayout } from "./components/public/PublicLayout.tsx";
 
 // Pages are loaded on demand, one chunk per route
 const RootIndex = lazyWithRetry(() => import("./Pages/index/RootIndex.tsx"));
+const FeaturesPage = lazyWithRetry(() =>
+  import("./Pages/public/PublicPages.tsx").then((module) => ({
+    default: module.FeaturesPage,
+  })),
+);
+const DemoPage = lazyWithRetry(() =>
+  import("./Pages/public/PublicPages.tsx").then((module) => ({
+    default: module.DemoPage,
+  })),
+);
+const AboutPage = lazyWithRetry(() =>
+  import("./Pages/public/PublicPages.tsx").then((module) => ({
+    default: module.AboutPage,
+  })),
+);
+const ContactPage = lazyWithRetry(() =>
+  import("./Pages/public/PublicPages.tsx").then((module) => ({
+    default: module.ContactPage,
+  })),
+);
+const PrivacyPage = lazyWithRetry(() =>
+  import("./Pages/public/PublicPages.tsx").then((module) => ({
+    default: module.PrivacyPage,
+  })),
+);
+const TermsPage = lazyWithRetry(() =>
+  import("./Pages/public/PublicPages.tsx").then((module) => ({
+    default: module.TermsPage,
+  })),
+);
 const Login = lazyWithRetry(() => import("./Pages/auth/Login"));
 const ForgotPassword = lazyWithRetry(
   () => import("./Pages/auth/ForgotPassword"),
@@ -56,6 +88,9 @@ const Timetables = lazyWithRetry(() => import("./Pages/timetable/Timetables"));
 const TimetableView = lazyWithRetry(
   () => import("./Pages/timetable/TimetableView"),
 );
+const TimetableExport = lazyWithRetry(
+  () => import("./Pages/timetable/TimetableExport"),
+);
 const TimetableEditor = lazyWithRetry(
   () => import("./Pages/timetable/TimetableEditor"),
 );
@@ -77,6 +112,12 @@ const GeneralConfiguration = lazyWithRetry(
 );
 const AcademicTracks = lazyWithRetry(
   () => import("./Pages/system/AcademicTracks"),
+);
+const NotImplemented = lazyWithRetry(
+  () => import("./Pages/system/NotImplemented"),
+);
+const NotificationsSettings = lazyWithRetry(
+  () => import("./Pages/notification/NotificationSettings"),
 );
 const SubjectCatalogue = lazyWithRetry(
   () => import("./Pages/subjects/SubjectCatalogue.tsx"),
@@ -110,7 +151,15 @@ const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" errorElement={<ErrorElement />} element={<RootLayout />}>
       <Route element={<SuspenseLayout />}>
-        <Route index element={<RootIndex />} />
+        <Route element={<PublicLayout />}>
+          <Route index element={<RootIndex />} />
+          <Route path="features" element={<FeaturesPage />} />
+          <Route path="demo" element={<DemoPage />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="contact" element={<ContactPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="terms" element={<TermsPage />} />
+        </Route>
 
         <Route
           path="/auth/login"
@@ -148,6 +197,7 @@ const router = createBrowserRouter(
           />
           <Route path="/timetables" element={<Timetables />} />
           <Route path="/timetables/:id" element={<TimetableView />} />
+          <Route path="/timetables/:id/export" element={<TimetableExport />} />
           <Route path="/timetable-editor" element={<TimetableEditor />} />
           <Route
             path="/timetable-editor/:id/edit"
@@ -167,6 +217,19 @@ const router = createBrowserRouter(
             <Route
               path="/settings/academic-tracks"
               element={<AcademicTracks />}
+            />
+            <Route
+              path="/settings/subject-configuration"
+              element={
+                <NotImplemented
+                  feature="Subject configuration"
+                  note="Subject configuration is under development. This space will bring subject setup options together for your school."
+                />
+              }
+            />
+            <Route
+              path="/settings/notifications"
+              element={<NotificationsSettings />}
             />
           </Route>
         </Route>
@@ -219,7 +282,8 @@ function App() {
         gutter={8}
         toastOptions={toasterOptions}
       />
-      {/*<NetworkBanner />*/}
+
+      <NetworkBanner />
       <RouterProvider router={router} />
     </>
   );

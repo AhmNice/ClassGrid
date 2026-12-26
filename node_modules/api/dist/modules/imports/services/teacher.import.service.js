@@ -1,6 +1,6 @@
-import { ApiError } from "@/utils/errorHandler.js";
-import { parseCsvBuffer } from "@/modules/imports/parsers/csv.perser.js";
-import { validateTeacherRows } from "@/modules/imports/validators/teacherRow.validtor.js";
+import { ApiError } from "../../../utils/errorHandler.js";
+import { parseCsvBuffer } from "../parsers/csv.perser.js";
+import { validateTeacherRows } from "../validators/teacherRow.validtor.js";
 // Cap batch size to keep memory usage, CSV parsing, and DB inserts bounded.
 const MAX_ROWS = 1000;
 /**

@@ -1,14 +1,21 @@
-import { SessionService } from "@/utils/session.js";
+import { SessionService } from "../../utils/session.js";
 import authService from "./auth.service.js";
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
+import { asyncHandler } from "../../lib/asyncHandler.js";
+import { ApiResponse } from "../../utils/api-response.js";
+import { ApiError } from "../../utils/errorHandler.js";
 class AuthController {
     authService;
     constructor(authService) {
         this.authService = authService;
     }
     createUser = asyncHandler(async (req, res) => {
-        const userData = req.body;
+        const schoolId = req.user?.schoolId;
+        if (!schoolId)
+            throw new ApiError(401, "Not authenticated");
+        const userData = {
+            ...req.body,
+            schoolId,
+        };
         const user = await this.authService.createUser(userData);
         res
             .status(201)

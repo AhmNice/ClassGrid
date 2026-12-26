@@ -96,6 +96,7 @@ export class TimetableGenerationService {
           requestedName: job.requestedName,
         },
         placements,
+
         completedAt: new Date(),
         executionTimeMs: Date.now() - startTime,
       });

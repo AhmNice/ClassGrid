@@ -1,4 +1,4 @@
-import { orderValues } from "@/service/generator/solver/mrv.heuristic.js";
+import { orderValues } from "./service/generator/solver/mrv.heuristic.js";
 const period = (id, sequence) => ({
     id,
     name: `Period ${sequence}`,
@@ -24,6 +24,8 @@ const targetDomain = {
         duration: 1,
         maxPeriodsPerDay: 2,
         periodsPerWeek: 5,
+        preferredTimeOfDay: null,
+        restrictedTimeOfDay: "NONE",
     },
     slots: [monday, tuesday],
 };
@@ -37,6 +39,8 @@ const remainingDomain = {
         duration: 1,
         maxPeriodsPerDay: 2,
         periodsPerWeek: 5,
+        preferredTimeOfDay: null,
+        restrictedTimeOfDay: "NONE",
     },
     slots: [monday],
 };

@@ -1,10 +1,10 @@
-import config from "@/config/config.js";
+import config from "../../config/config.js";
 import authRepository from "./auth.repository.js";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
-import { ApiError } from "@/utils/errorHandler.js";
-import { Prisma } from "@/generated/prisma/client.js";
-import { SessionService } from "@/utils/session.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { Prisma } from "../../generated/prisma/client.js";
+import { SessionService } from "../../utils/session.js";
 const BCRYPT_COST = 12;
 // Used to keep login timing the same when the email doesn't exist.
 const DUMMY_HASH = bcrypt.hashSync("dummy-password-for-timing", BCRYPT_COST);

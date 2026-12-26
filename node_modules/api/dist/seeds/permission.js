@@ -1,7 +1,7 @@
 export const ROLE_PERMISSIONS = {
     ADMIN: {
         dashboard: ["view"],
-        school: ["view", "update"],
+        school: ["view", "create", "update", "delete"],
         users: ["view", "create", "update", "delete"],
         academicSessions: ["view", "create", "update", "delete"],
         terms: ["view", "create", "update", "delete"],

@@ -8,7 +8,8 @@ import ViewToggle, {
   type EditorView,
 } from "../../components/timetable/ViewToggle.tsx";
 import MasterView from "../../components/timetable/master-view/MasterView.tsx";
-import TimetableExportButton from "../../components/ui/buttons/TimetableExportButton.tsx";
+import { Download } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { LessonData } from "../../components/timetable/class-view/LessonCell.tsx";
 import { slotKey } from "../../components/timetable/class-view/scheduleUtils.ts";
 import { useClassStore } from "../../store/class.store.ts";
@@ -41,6 +42,7 @@ const TimetableView = () => {
 
   const [classArmId, setClassArmId] = useState("");
   const [view, setView] = useState<EditorView>("class");
+  const [stage, setStage] = useState("");
 
   useEffect(() => {
     if (id) void getTimetable(id);
@@ -74,10 +76,17 @@ const TimetableView = () => {
       sortedClassArms.map((arm) => ({
         id: arm.id,
         label: `${arm.className} ${arm.name}`.trim(),
+        stage: /^\s*SS/i.test(arm.className ?? "") ? "SS" : "JSS",
       })),
     [sortedClassArms],
   );
 
+  const stages = [
+    ...new Set(classOptions.map((option) => option.stage)),
+  ].sort();
+  const masterClasses = stage
+    ? classOptions.filter((option) => option.stage === stage)
+    : classOptions;
   const selectedClassArmId = classArmId || sortedClassArms[0]?.id || "";
   const selectedClass = classOptions.find(
     (option) => option.id === selectedClassArmId,
@@ -164,7 +173,7 @@ const TimetableView = () => {
     }
 
     return view === "master" ? (
-      <MasterView entries={entries} classes={classOptions} />
+      <MasterView entries={entries} classes={masterClasses} />
     ) : (
       <ClassView entries={lessonEntries} />
     );
@@ -184,10 +193,13 @@ const TimetableView = () => {
                 : "View timetable by class"}
             </p>
           </div>
-          <TimetableExportButton
-            classes={classOptions}
-            currentClassId={view === "class" ? selectedClassArmId : undefined}
-          />
+          <Link
+            to={`/timetables/${id}/export`}
+            className="inline-flex h-9 items-center gap-space-xs rounded-sm border border-outline-variant px-space-md text-sm font-medium text-on-surface transition-colors hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Download size={16} aria-hidden="true" />
+            Export
+          </Link>
         </div>
 
         <div className="flex flex-wrap items-center gap-space-md rounded-md bg-surface-container p-space-sm">
@@ -204,6 +216,23 @@ const TimetableView = () => {
                 </span>
               )}
             </>
+          )}
+          {view === "master" && (
+            <label className="flex items-center gap-space-sm text-sm text-on-surface-variant">
+              Class stage
+              <select
+                value={stage}
+                onChange={(e) => setStage(e.target.value)}
+                className="rounded-control border border-outline-variant bg-surface px-space-md py-space-xs text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="">All stages</option>
+                {stages.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
           <div className="ml-auto">
             <ViewToggle value={view} onChange={setView} />

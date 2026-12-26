@@ -1,4 +1,4 @@
-import { GeneratorInputError } from "@/service/generator/generator-error.js";
+import { GeneratorInputError } from "../generator-error.js";
 /**
  * Validates that no active teaching assignment individually exceeds
  * `maxTeacherPeriodsPerWeek`. Combined teacher workload is enforced by the solver.

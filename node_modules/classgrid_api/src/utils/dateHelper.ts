@@ -1,6 +1,7 @@
 import dayjs, { type Dayjs } from "dayjs";
 import timezone from "dayjs/plugin/timezone.js";
 import utc from "dayjs/plugin/utc.js";
+import type { DayOfWeek } from "@/model/school/school.interface.js";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -14,6 +15,45 @@ dayjs.extend(timezone);
 /** The timezone the school lives in. Only used to decide what "today" is. */
 export const SCHOOL_TIMEZONE = process.env.SCHOOL_TIMEZONE ?? "Africa/Lagos";
 
+const DAY_OF_WEEK: DayOfWeek[] = [
+  "SUNDAY",
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+];
+
+export interface SchoolClock {
+  date: string;
+  today: Date;
+  dayOfWeek: DayOfWeek;
+  time: string;
+  timeZone: string;
+  now: Date;
+  nextMidnight: Date;
+}
+
+/** Calendar and clock values in the configured school timezone. */
+export function getSchoolClock(
+  instant: Date = new Date(),
+  timeZone = SCHOOL_TIMEZONE,
+): SchoolClock {
+  const local = dayjs(instant).tz(timeZone);
+  const date = local.format("YYYY-MM-DD");
+
+  return {
+    date,
+    today: dayjs.utc(date).toDate(),
+    dayOfWeek: DAY_OF_WEEK[local.day()],
+    time: local.format("HH:mm"),
+    timeZone,
+    now: local.toDate(),
+    nextMidnight: local.add(1, "day").startOf("day").toDate(),
+  };
+}
+
 export type DateInput = Date | string;
 
 const toDay = (value: DateInput): Dayjs => {
@@ -26,7 +66,7 @@ const toDay = (value: DateInput): Dayjs => {
 
 /** Today's calendar day in the school's timezone, as midnight UTC. */
 export function getSchoolToday(): Dayjs {
-  return dayjs.utc(dayjs().tz(SCHOOL_TIMEZONE).format("YYYY-MM-DD"));
+  return dayjs.utc(getSchoolClock().date);
 }
 
 /** Drops any time part: 2026-09-14T23:00Z -> 2026-09-14T00:00Z. */

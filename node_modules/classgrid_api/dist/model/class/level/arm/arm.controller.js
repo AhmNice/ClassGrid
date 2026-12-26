@@ -1,8 +1,8 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
-import { ApiError } from "@/utils/errorHandler.js";
+import { asyncHandler } from "../../../../lib/asyncHandler.js";
+import { ApiResponse } from "../../../../utils/api-response.js";
+import { ApiError } from "../../../../utils/errorHandler.js";
 import { classArmService } from "./arm.service.js";
-import { normalizeListQuery } from "@/types/pagination.js";
+import { normalizeListQuery } from "../../../../types/pagination.js";
 class ClassArmController {
     getSchoolId(req) {
         const schoolId = req.user?.schoolId;

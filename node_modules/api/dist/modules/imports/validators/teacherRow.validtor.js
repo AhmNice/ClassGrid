@@ -1,21 +1,20 @@
 import { z } from "zod";
-import { ApiError } from "@/utils/errorHandler.js";
-/** CSV cells are always strings, and empty cells arrive as "". Treat "" as missing. */
-const emptyToUndefined = (value) => typeof value === "string" && value.trim() === "" ? undefined : value;
+import { ApiError } from "../../../utils/errorHandler.js";
 /** CSV cells are strings; "" means the cell was left blank. */
 const requiredText = (label) => z
     .string({ error: `${label} is required` })
     .trim()
     .min(1, `${label} is required`);
-const requiredNumber = (label) => z.preprocess((value) => {
+const optionalNumber = (label) => z.preprocess((value) => {
     if (typeof value !== "string")
         return value;
     const v = value.trim();
-    return v === "" ? undefined : Number(v); // "abc" -> NaN, rejected below
+    return v === "" ? null : Number(v);
 }, z
-    .number({ error: `${label} is required and must be a number` })
+    .number({ error: `${label} must be a number` })
     .int(`${label} must be a whole number`)
-    .positive(`${label} must be greater than 0`));
+    .positive(`${label} must be greater than 0`)
+    .nullable());
 const requiredBoolean = z.preprocess((value) => {
     if (typeof value !== "string")
         return value;
@@ -38,10 +37,10 @@ export const teacherRowSchema = z.object({
         .max(11, "Phone number must be at most 11 digits")
         .regex(/^\d+$/, "Phone number must contain digits only"),
     staffCode: requiredText("Staff code"),
-    maxPeriodsPerDay: requiredNumber("Max periods per day"),
-    maxPeriodsPerWeek: requiredNumber("Max periods per week"),
-    maxConsecutivePeriods: requiredNumber("Max consecutive periods"),
-    isActive: requiredBoolean,
+    maxPeriodsPerDay: optionalNumber("Max periods per day"),
+    maxPeriodsPerWeek: optionalNumber("Max periods per week"),
+    maxConsecutivePeriods: optionalNumber("Max consecutive periods"),
+    isActive: z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? "true" : value), requiredBoolean),
 });
 const REQUIRED_HEADERS = ["firstName", "lastName"];
 /** Fails fast with a clear message if required columns are missing. */

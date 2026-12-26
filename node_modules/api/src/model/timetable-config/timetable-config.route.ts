@@ -1,6 +1,6 @@
 import express from "express";
 import { protect } from "@/middleware/protection.js";
-import { authorize } from "@/middleware/authorization.js";
+import { requirePermission } from "@/middleware/authorization.js";
 import { validate } from "@/middleware/validation.js";
 import {
   getTimetableConfig,
@@ -10,10 +10,10 @@ import { updateTimetableConfigReqSchema } from "./timetable-config.schema.js";
 
 const timetableConfigRouter = express.Router();
 timetableConfigRouter.use(protect);
-timetableConfigRouter.get("/", getTimetableConfig);
+timetableConfigRouter.get("/", requirePermission("school", "view"), getTimetableConfig);
 timetableConfigRouter.put(
   "/",
-  authorize("ADMIN"),
+  requirePermission("school", "update"),
   validate(updateTimetableConfigReqSchema),
   updateTimetableConfig,
 );

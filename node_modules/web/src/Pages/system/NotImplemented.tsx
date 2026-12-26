@@ -11,7 +11,7 @@ interface NotImplementedPageProps {
 
 const NotImplementedPage = ({
   feature,
-  note = "This page hasn't been built yet. Check back soon.",
+  note = "This part of ClassGrid is still taking shape. Check back soon.",
 }: NotImplementedPageProps) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,7 +29,7 @@ const NotImplementedPage = ({
 
         <div className="max-w-md space-y-space-sm">
           <h1 className="font-heading text-2xl font-semibold text-on-surface">
-            Not implemented yet
+            Under development
           </h1>
           <p className="text-sm text-on-surface-variant">{note}</p>
           <p className="font-mono text-xs text-on-surface-variant/70">
@@ -47,7 +47,7 @@ const NotImplementedPage = ({
             Go back
           </button>
           <Link
-            to="/"
+            to="/overview"
             className="inline-flex items-center gap-space-xs rounded-sm bg-primary px-space-lg py-space-sm text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
             <Home size={14} aria-hidden="true" />

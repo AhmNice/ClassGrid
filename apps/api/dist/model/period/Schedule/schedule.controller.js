@@ -1,6 +1,6 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
-import { ApiError } from "@/utils/errorHandler.js";
+import { asyncHandler } from "../../../lib/asyncHandler.js";
+import { ApiResponse } from "../../../utils/api-response.js";
+import { ApiError } from "../../../utils/errorHandler.js";
 import { periodScheduleService } from "./schedule.container.js";
 class PeriodScheduleController {
     create = asyncHandler(async (req, res) => {

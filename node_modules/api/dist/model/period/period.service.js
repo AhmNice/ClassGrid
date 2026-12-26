@@ -1,5 +1,5 @@
-import { ApiError } from "@/utils/errorHandler.js";
-import { normalize } from "@/utils/cleaner.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { normalize } from "../../utils/cleaner.js";
 import { periodRepo } from "./period.repo.js";
 import { periodScheduleRepo, } from "./Schedule/schedule.repo.js";
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;

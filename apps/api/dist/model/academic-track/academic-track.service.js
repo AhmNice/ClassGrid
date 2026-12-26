@@ -1,4 +1,4 @@
-import { ApiError } from "@/utils/errorHandler.js";
+import { ApiError } from "../../utils/errorHandler.js";
 const isUniqueConstraintError = (error) => typeof error === "object" &&
     error !== null &&
     "code" in error &&

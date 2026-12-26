@@ -21,6 +21,8 @@ const makeLesson = (
   duration: 1,
   maxPeriodsPerDay: 4,
   periodsPerWeek: 2,
+  preferredTimeOfDay: null,
+  restrictedTimeOfDay: "NONE",
   ...overrides,
 });
 

@@ -19,6 +19,7 @@ interface TermCardProps {
   onEditDates?: (term: ITerm) => void;
   /** Called after the user confirms deletion. The card shows a busy state until it settles. */
   onDelete?: (term: ITerm) => void | Promise<void>;
+  onActivate?: (term: ITerm) => Promise<void>;
   /** Hides the edit and delete buttons, for sessions that can't be changed. */
   readOnly?: boolean;
 }
@@ -155,10 +156,12 @@ const TermCard = ({
   status,
   onEditDates,
   onDelete,
+  onActivate,
   readOnly = false,
 }: TermCardProps) => {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isActivating, setIsActivating] = useState(false);
 
   const badge = STATUS_BADGE[status];
   const action = term.timetableStatus
@@ -195,6 +198,16 @@ const TermCard = ({
     }
   };
 
+  const handleActivate = async () => {
+    if (!onActivate || term.isCurrent) return;
+    setIsActivating(true);
+    try {
+      await onActivate(term);
+    } finally {
+      setIsActivating(false);
+    }
+  };
+
   return (
     <article
       className={[
@@ -212,6 +225,11 @@ const TermCard = ({
           >
             {badge.label}
           </span>
+          {term.isCurrent && (
+            <span className="rounded-full bg-primary-container px-space-sm py-space-xs text-xs font-medium text-on-primary-container">
+              Active term
+            </span>
+          )}
         </div>
         <TimetableBadge term={term} />
       </header>
@@ -275,6 +293,16 @@ const TermCard = ({
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-space-sm">
+            {!readOnly && onActivate && !term.isCurrent && (
+              <button
+                type="button"
+                onClick={handleActivate}
+                disabled={isActivating}
+                className={SECONDARY_BUTTON}
+              >
+                {isActivating ? "Activating…" : "Make active"}
+              </button>
+            )}
             {canDelete && (
               <button
                 type="button"

@@ -1,5 +1,5 @@
-import { ApiError } from "@/utils/errorHandler.js";
-import { normalize } from "@/utils/cleaner.js";
+import { ApiError } from "../../../utils/errorHandler.js";
+import { normalize } from "../../../utils/cleaner.js";
 import { periodScheduleRepo, } from "./schedule.repo.js";
 export class PeriodScheduleService {
     repo;

@@ -1,6 +1,6 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
-import { ApiError } from "@/utils/errorHandler.js";
+import { asyncHandler } from "../../../lib/asyncHandler.js";
+import { ApiResponse } from "../../../utils/api-response.js";
+import { ApiError } from "../../../utils/errorHandler.js";
 import { teacherSubjectService } from "./teacher-subject.container.js";
 class TeacherSubjectController {
     assign = asyncHandler(async (req, res) => {

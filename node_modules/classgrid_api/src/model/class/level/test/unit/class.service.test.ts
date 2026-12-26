@@ -3,6 +3,17 @@ import type { IClassLevelRepo } from "../../class.repo.js";
 import type { IClassLevel, IClassLevelCreate } from "../../class.interface.js";
 import { ClassLevelService } from "../../class.service.js";
 
+jest.mock("@/utils/errorHandler.js", () => ({
+  ApiError: class ApiError extends Error {
+    constructor(
+      public statusCode: number,
+      message: string,
+      public errors: unknown[] = [],
+    ) {
+      super(message);
+    }
+  },
+}));
 jest.mock("../../class.repo.js", () => ({
   classLevelRepo: {},
 }));
@@ -32,6 +43,7 @@ describe("ClassLevelService", () => {
       getClassLevelById: jest.fn(),
       updateClassLevel: jest.fn(),
       deleteClassLevel: jest.fn(),
+      findByIds: jest.fn(),
     };
     service = new ClassLevelService(repo);
   });

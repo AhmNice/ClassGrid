@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../../lib/prisma.js";
 class AcademicSessionRepo {
     async createAcademicSession(data) {
         return await prisma.$transaction(async (tx) => {

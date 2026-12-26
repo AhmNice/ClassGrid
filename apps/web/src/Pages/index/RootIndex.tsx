@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
-import PremiumLanding from "../../components/landing/PremiumLanding";
 import { useAuthStore } from "../../store/auth.store";
+import { HomePage } from "../public/HomePage.tsx";
 
 const RootIndex = () => {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -22,7 +22,7 @@ const RootIndex = () => {
 
   if (isAuthenticated) return <Navigate to="/overview" replace />;
 
-  return <PremiumLanding />;
+  return <HomePage />;
 };
 
 export default RootIndex;

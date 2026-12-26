@@ -2,6 +2,18 @@ import type { ITeacher, ITeacherCreate } from "../../teacher.interface.js";
 import type { ITeacherRepo } from "../../teacher.repo.js";
 import { TeacherService } from "../../teacher.service.js";
 
+jest.mock("@/utils/errorHandler.js", () => ({
+  ApiError: class ApiError extends Error {
+    constructor(
+      public statusCode: number,
+      message: string,
+      public errors: unknown[] = [],
+    ) {
+      super(message);
+    }
+  },
+}));
+
 describe("TeacherService", () => {
   let repo: jest.Mocked<ITeacherRepo>;
   let service: TeacherService;
@@ -16,12 +28,18 @@ describe("TeacherService", () => {
     phone: "1234567890",
     staffCode: "T001",
     isActive: true,
+    maxPeriodsPerDay: null,
+    maxPeriodsPerWeek: null,
+    maxConsecutivePeriods: null,
     createdAt: new Date("2026-01-01"),
     updatedAt: new Date("2026-01-01"),
     ...o,
   });
 
   const createData: ITeacherCreate = {
+    maxConsecutivePeriods: null,
+    maxPeriodsPerDay: null,
+    maxPeriodsPerWeek: null,
     schoolId: "school-1",
     title: "Mr.",
     firstName: "John",
@@ -40,6 +58,9 @@ describe("TeacherService", () => {
       updateTeacher: jest.fn(),
       deleteTeacher: jest.fn(),
       findDuplicate: jest.fn(),
+      createMany: jest.fn(),
+      findMultipleDuplicates: jest.fn(),
+      transaction: jest.fn(),
     };
     service = new TeacherService(repo);
   });

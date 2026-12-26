@@ -1,4 +1,4 @@
-import { button, escapeHtml, layout } from "./layout";
+import { button, escapeHtml, layout } from "./layout.js";
 
 export interface EmailContent {
   subject: string;
@@ -6,7 +6,11 @@ export interface EmailContent {
   text: string;
 }
 
-export const resetPasswordEmail = (data: { name: string; resetUrl: string; expiresInMinutes: number }): EmailContent => {
+export const resetPasswordEmail = (data: {
+  name: string;
+  resetUrl: string;
+  expiresInMinutes: number;
+}): EmailContent => {
   const { name, resetUrl, expiresInMinutes } = data;
   return {
     subject: "Reset your ClassGrid password",
@@ -23,7 +27,11 @@ export const resetPasswordEmail = (data: { name: string; resetUrl: string; expir
   };
 };
 
-export const otpEmail = (data: { name: string; otp: string; expiresInMinutes: number }): EmailContent => {
+export const otpEmail = (data: {
+  name: string;
+  otp: string;
+  expiresInMinutes: number;
+}): EmailContent => {
   const { name, otp, expiresInMinutes } = data;
   return {
     subject: "Your ClassGrid verification code",
@@ -40,9 +48,18 @@ export const otpEmail = (data: { name: string; otp: string; expiresInMinutes: nu
   };
 };
 
-export const passwordChangedEmail = (data: { name: string; changedAt: Date; secureAccountUrl: string; timeZone?: string }): EmailContent => {
+export const passwordChangedEmail = (data: {
+  name: string;
+  changedAt: Date;
+  secureAccountUrl: string;
+  timeZone?: string;
+}): EmailContent => {
   const { name, changedAt, secureAccountUrl, timeZone = "Africa/Lagos" } = data;
-  const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short", timeZone }).format(changedAt);
+  const when = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone,
+  }).format(changedAt);
   return {
     subject: "Your ClassGrid password was changed",
     html: layout(

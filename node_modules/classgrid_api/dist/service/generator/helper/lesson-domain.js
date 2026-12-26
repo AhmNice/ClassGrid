@@ -1,5 +1,7 @@
-import { hasConflict, hasExceededDailyLimit, hasExceededMaxConsecutivePeriods, hasExceededTeacherWeeklyLimit, hasReachedWeeklyLimit, hasTeacherUnavailablePeriod, } from "@/service/generator/constraints/hard.constraints.js";
-import { checkGenerationDeadline } from "@/service/generator/generator-error.js";
+import { DEFAULT_TIME_OF_DAY_SETTINGS, } from "../generator.types.js";
+import { hasConflict, hasExceededDailyLimit, hasExceededMaxConsecutivePeriods, hasExceededTeacherWeeklyLimit, hasReachedWeeklyLimit, hasTeacherUnavailablePeriod, } from "../constraints/hard.constraints.js";
+import { checkGenerationDeadline } from "../generator-error.js";
+import { checkSubjectRestriction } from "./checkRestriction.js";
 export const createPlacedLesson = (domain, slot) => {
     if (domain.lesson.duration === 1) {
         const singleSlot = slot;
@@ -16,7 +18,7 @@ export const createPlacedLesson = (domain, slot) => {
         periods: [doubleSlot.firstPeriod, doubleSlot.secondPeriod],
     };
 };
-export const isValidPlacement = ({ candidate, timetable, maxConsecutivePeriods = 3, maxTeacherPeriodsPerWeek = 25, teacherAvailability = [], deadline, }) => {
+export const isValidPlacement = ({ candidate, timetable, timeOfDaySettings = DEFAULT_TIME_OF_DAY_SETTINGS, maxConsecutivePeriods = 3, maxTeacherPeriodsPerWeek = 25, teacherAvailability = [], deadline, }) => {
     checkGenerationDeadline(deadline);
     const timetableWithCandidate = [...timetable, candidate];
     return (!timetable.some((placedLesson) => hasConflict(candidate, placedLesson)) &&
@@ -29,9 +31,10 @@ export const isValidPlacement = ({ candidate, timetable, maxConsecutivePeriods =
             teacherId: candidate.lesson.teacherId,
             day: candidate.day,
             periodIds: candidate.periods.map((period) => period.id),
-        }));
+        }) &&
+        checkSubjectRestriction(candidate, timeOfDaySettings));
 };
-export const filterDomain = ({ domain, timetable, maxConsecutivePeriods = 3, // ToDo: use timetable configuration instead of hardcoding this value
+export const filterDomain = ({ domain, timetable, timeOfDaySettings = DEFAULT_TIME_OF_DAY_SETTINGS, maxConsecutivePeriods = 3, // ToDo: use timetable configuration instead of hardcoding this value
 maxTeacherPeriodsPerWeek = 25, // ToDo: use timetable configuration instead of hardcoding this value
 teacherAvailability = [], // ToDo: use timetable configuration instead of hardcoding this value
 deadline, }) => {
@@ -46,6 +49,7 @@ deadline, }) => {
                 maxConsecutivePeriods,
                 maxTeacherPeriodsPerWeek,
                 teacherAvailability,
+                timeOfDaySettings,
                 deadline,
             });
         });
@@ -64,6 +68,7 @@ deadline, }) => {
             maxConsecutivePeriods,
             maxTeacherPeriodsPerWeek,
             teacherAvailability,
+            timeOfDaySettings,
             deadline,
         });
     });

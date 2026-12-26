@@ -1,6 +1,6 @@
-import { ApiError } from "@/utils/errorHandler.js";
-import { normalize } from "@/utils/cleaner.js";
-import { Prisma } from "@/generated/prisma/client.js";
+import { ApiError } from "../../../utils/errorHandler.js";
+import { normalize } from "../../../utils/cleaner.js";
+import { Prisma } from "../../../generated/prisma/client.js";
 /** Identifies a class's slot: one lesson per class per day and period. */
 const classSlot = (e) => `${e.classArmId}:${e.dayOfWeek}:${e.periodId}`;
 /** Identifies a teacher's slot: one lesson per teacher per day and period. */
@@ -78,12 +78,13 @@ export class TimetableEntryService {
     /**
      * Create entry resolving classArmId and teacherId securely from the Teaching Assignment.
      */
-    async createEntry(data, resolvedAssignment) {
+    async createEntry(data, resolvedAssignment, schoolId) {
         const cleanData = normalize(data);
         if (!cleanData.timetableId ||
             !cleanData.periodId ||
             !cleanData.assignmentId ||
-            !cleanData.dayOfWeek) {
+            !cleanData.dayOfWeek ||
+            !schoolId) {
             throw new ApiError(422, "Required timetable entry fields are missing");
         }
         await this.ensureDraftTimetable(cleanData.timetableId);
@@ -91,7 +92,7 @@ export class TimetableEntryService {
         if (!assignment) {
             throw new ApiError(422, "Unknown teaching assignment");
         }
-        const scheduledCount = (await this.repo.getWeeklyEntries(cleanData.timetableId)).filter((entry) => entry.assignmentId === cleanData.assignmentId).length;
+        const scheduledCount = (await this.repo.getWeeklyEntries(cleanData.timetableId, schoolId)).filter((entry) => entry.assignmentId === cleanData.assignmentId).length;
         this.ensureWeeklyLimit(cleanData.assignmentId, assignment.periodsPerWeek, scheduledCount, 1, cleanData);
         // Use the resolved teacher, never the one in the request body.
         await this.ensureTeacherAvailable(resolvedAssignment.teacherId, cleanData.dayOfWeek, cleanData.periodId);
@@ -116,7 +117,7 @@ export class TimetableEntryService {
      * Room, note and lock state are preserved for slots whose assignment did
      * not change. Locked lessons cannot be changed or removed.
      */
-    async saveEntries(payload) {
+    async saveEntries(payload, schoolId) {
         const { mode, timetableId, added, removed } = normalize(payload);
         if (mode !== "save" && mode !== "draft") {
             throw new ApiError(422, "mode must be 'save' or 'draft'");
@@ -251,7 +252,7 @@ export class TimetableEntryService {
                 for (const row of rows) {
                     additionsByAssignment.set(row.assignmentId, (additionsByAssignment.get(row.assignmentId) ?? 0) + 1);
                 }
-                const currentEntries = await tx.getWeeklyEntries(timetableId);
+                const currentEntries = await tx.getWeeklyEntries(timetableId, schoolId);
                 for (const [assignmentId, additions] of additionsByAssignment) {
                     const assignment = assignments.get(assignmentId);
                     if (!assignment)
@@ -375,20 +376,20 @@ export class TimetableEntryService {
             this.handleDbClashError(error);
         }
     }
-    async getWeeklyEntries(timetableId) {
+    async getWeeklyEntries(timetableId, schoolId) {
         await this.ensureTimetable(timetableId);
-        return this.repo.getWeeklyEntries(timetableId);
+        return this.repo.getWeeklyEntries(timetableId, schoolId);
     }
-    async getClassWeeklyEntries(timetableId, classArmId) {
+    async getClassWeeklyEntries(timetableId, classArmId, schoolId) {
         await this.ensureTimetable(timetableId);
-        return this.repo.getClassWeeklyEntries(timetableId, classArmId);
+        return this.repo.getClassWeeklyEntries(timetableId, classArmId, schoolId);
     }
-    async getTeacherWeeklyEntries(timetableId, teacherId) {
+    async getTeacherWeeklyEntries(timetableId, teacherId, schoolId) {
         await this.ensureTimetable(timetableId);
-        return this.repo.getTeacherWeeklyEntries(timetableId, teacherId);
+        return this.repo.getTeacherWeeklyEntries(timetableId, teacherId, schoolId);
     }
-    async getRoomWeeklyEntries(timetableId, roomId) {
+    async getRoomWeeklyEntries(timetableId, roomId, schoolId) {
         await this.ensureTimetable(timetableId);
-        return this.repo.getRoomWeeklyEntries(timetableId, roomId);
+        return this.repo.getRoomWeeklyEntries(timetableId, roomId, schoolId);
     }
 }

@@ -1,4 +1,4 @@
-import { registry } from "@/docs/registry.js";
+import { registry } from "../../docs/registry.js";
 import { z } from "zod";
 const subjectParams = z.object({ subjectId: z.string().uuid() });
 const subjectFields = z.object({
@@ -7,12 +7,14 @@ const subjectFields = z.object({
     isActive: z.boolean().optional(),
     classStage: z.array(z.enum(["JSS", "SS"])),
     preferredTimeOfDay: z.enum(["ANYTIME", "MORNING", "AFTERNOON"]).optional(),
+    restrictedTimeOfDay: z.enum(["NONE", "MORNING", "AFTERNOON"]).optional(),
     academicTrackId: z.string().uuid().nullable().optional(),
     defaultPeriodsPerWeek: z.number().int().positive().nullable().optional(),
     defaultMaxPeriodsPerDay: z.number().int().positive().nullable().optional(),
 });
 const subjectResponse = subjectFields.extend({
     preferredTimeOfDay: z.enum(["ANYTIME", "MORNING", "AFTERNOON"]),
+    restrictedTimeOfDay: z.enum(["NONE", "MORNING", "AFTERNOON"]),
     id: z.string().uuid(),
     schoolId: z.string().uuid(),
     code: z.string().nullable(),

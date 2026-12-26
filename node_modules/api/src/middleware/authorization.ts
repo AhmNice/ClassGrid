@@ -58,3 +58,19 @@ export const requirePermission = (
     next();
   };
 };
+
+/** Keeps non-admin users inside their authenticated school's scope. */
+export const requireSchoolAccess = (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void => {
+  const user = req.user;
+  if (!user) {
+    return next(new ApiError(401, "Unauthorized: Authentication required."));
+  }
+  if (user.role !== "ADMIN" && req.params.schoolId !== user.schoolId) {
+    return next(new ApiError(403, "Forbidden: You do not have access to this school."));
+  }
+  next();
+};

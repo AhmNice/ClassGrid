@@ -17,6 +17,7 @@ class TimetableEntryController {
         timetableId: String(req.params.timetableId),
       },
       { classArmId, teacherId },
+      String(req.user?.schoolId),
     );
     res
       .status(201)
@@ -33,15 +34,18 @@ class TimetableEntryController {
     const body = req.body as Omit<SaveEntriesPayload, "mode">;
     const mode = String(req.query.mode) as SaveEntriesPayload["mode"];
 
-    const result = await timetableEntryService.saveEntries({
-      mode,
-      added: (body.added ?? []).map((e) => ({
-        ...e,
+    const result = await timetableEntryService.saveEntries(
+      {
+        mode,
+        added: (body.added ?? []).map((e) => ({
+          ...e,
+          timetableId: body.timetableId,
+        })),
+        removed: body.removed ?? [],
         timetableId: body.timetableId,
-      })),
-      removed: body.removed ?? [],
-      timetableId: body.timetableId,
-    });
+      },
+      String(req.user?.schoolId),
+    );
 
     res
       .status(200)
@@ -93,6 +97,7 @@ class TimetableEntryController {
     async (req: Request, res: Response) => {
       const entries = await timetableEntryService.getWeeklyEntries(
         String(req.params.timetableId),
+        String(req.user?.schoolId),
       );
       res
         .status(200)
@@ -108,9 +113,11 @@ class TimetableEntryController {
 
   readonly getClassWeeklyEntries = asyncHandler(
     async (req: Request, res: Response) => {
+      const schoolId = req.user?.schoolId;
       const entries = await timetableEntryService.getClassWeeklyEntries(
         String(req.params.timetableId),
         String(req.params.classArmId),
+        String(schoolId),
       );
       res
         .status(200)
@@ -126,9 +133,11 @@ class TimetableEntryController {
 
   readonly getTeacherWeeklyEntries = asyncHandler(
     async (req: Request, res: Response) => {
+      const schoolId = req.user?.schoolId;
       const entries = await timetableEntryService.getTeacherWeeklyEntries(
         String(req.params.timetableId),
         String(req.params.teacherId),
+        String(schoolId),
       );
       res
         .status(200)
@@ -147,6 +156,7 @@ class TimetableEntryController {
       const entries = await timetableEntryService.getRoomWeeklyEntries(
         String(req.params.timetableId),
         String(req.params.roomId),
+        String(req.user?.schoolId),
       );
       res
         .status(200)

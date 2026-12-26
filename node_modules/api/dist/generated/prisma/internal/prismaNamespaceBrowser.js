@@ -180,6 +180,7 @@ export const SubjectScalarFieldEnum = {
     isActive: 'isActive',
     classStage: 'classStage',
     preferredTimeOfDay: 'preferredTimeOfDay',
+    restrictedTimeOfDay: 'restrictedTimeOfDay',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     defaultPeriodsPerWeek: 'defaultPeriodsPerWeek',
@@ -312,6 +313,8 @@ export const TimetableConfigScalarFieldEnum = {
     defaultPeriodsPerWeek: 'defaultPeriodsPerWeek',
     defaultMaxConsecutiveBlocks: 'defaultMaxConsecutiveBlocks',
     defaultMaxTeacherPeriodsPerWeek: 'defaultMaxTeacherPeriodsPerWeek',
+    morningStartTime: 'morningStartTime',
+    afternoonStartTime: 'afternoonStartTime',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };

@@ -10,6 +10,8 @@ describe("calculateDegree", () => {
             duration: 1,
             maxPeriodsPerDay: 2,
             periodsPerWeek: 5,
+            preferredTimeOfDay: "ANYTIME",
+            restrictedTimeOfDay: "NONE",
         },
         slots: [],
     });
@@ -47,6 +49,8 @@ describe("orderValues", () => {
         duration: 1,
         maxPeriodsPerDay: 2,
         periodsPerWeek: 5,
+        preferredTimeOfDay: "ANYTIME",
+        restrictedTimeOfDay: "NONE",
     });
     it("orders the slot that removes fewer remaining options first", () => {
         const targetDomain = {
@@ -67,6 +71,10 @@ describe("orderValues", () => {
             availableSlots: targetDomain.slots,
             maxConsecutivePeriods: 3,
             maxTeacherPeriodsPerWeek: 25,
+            timeOfDaySettings: {
+                morningStartTime: "08:00",
+                afternoonStartTime: "12:00",
+            },
             teacherAvailability: [
                 {
                     teacherId: "teacher-1",
@@ -106,6 +114,10 @@ describe("orderValues", () => {
             availableSlots: targetDomain.slots,
             maxConsecutivePeriods: 3,
             maxTeacherPeriodsPerWeek: 25,
+            timeOfDaySettings: {
+                morningStartTime: "08:00",
+                afternoonStartTime: "12:00",
+            },
             teacherAvailability: [],
         });
         expect(orderedCandidates.map(({ slot: candidateSlot }) => candidateSlot.day)).toEqual(["TUESDAY"]);
@@ -135,6 +147,10 @@ describe("orderValues", () => {
             availableSlots: targetDomain.slots,
             maxConsecutivePeriods: 3,
             maxTeacherPeriodsPerWeek: 25,
+            timeOfDaySettings: {
+                morningStartTime: "08:00",
+                afternoonStartTime: "12:00",
+            },
             teacherAvailability: [
                 {
                     teacherId: "teacher-1",
@@ -191,9 +207,49 @@ describe("orderValues", () => {
             availableSlots,
             maxConsecutivePeriods: 3,
             maxTeacherPeriodsPerWeek: 25,
+            timeOfDaySettings: {
+                morningStartTime: "08:00",
+                afternoonStartTime: "12:00",
+            },
             teacherAvailability: [],
         });
         expect(orderedCandidates.map(({ slot: candidateSlot }) => candidateSlot)).toEqual([tuesday, monday]);
+    });
+    it("prefers a less-used period position when higher-priority scores tie", () => {
+        const crowdedPeriod = slot("MONDAY", "period-1");
+        const lessUsedPeriod = slot("MONDAY", "period-2");
+        const targetDomain = {
+            lesson: {
+                ...lesson("target", "teacher-1"),
+                assignmentId: "shared-assignment",
+            },
+            slots: [crowdedPeriod, lessUsedPeriod],
+        };
+        const timetable = [
+            {
+                lesson: {
+                    ...lesson("existing", "teacher-2"),
+                    assignmentId: "shared-assignment",
+                    classArmId: targetDomain.lesson.classArmId,
+                },
+                day: "TUESDAY",
+                periods: [period("period-1")],
+            },
+        ];
+        const orderedCandidates = orderValues({
+            domain: targetDomain,
+            remainingDomains: [],
+            timetable,
+            availableSlots: [crowdedPeriod, lessUsedPeriod],
+            maxConsecutivePeriods: 3,
+            maxTeacherPeriodsPerWeek: 25,
+            timeOfDaySettings: {
+                morningStartTime: "08:00",
+                afternoonStartTime: "12:00",
+            },
+            teacherAvailability: [],
+        });
+        expect(orderedCandidates.map(({ slot: candidateSlot }) => candidateSlot)).toEqual([lessUsedPeriod, crowdedPeriod]);
     });
     it("uses fewer timetable gaps as the final tie-breaker", () => {
         const period1 = period("period-1");
@@ -234,9 +290,64 @@ describe("orderValues", () => {
             ],
             maxConsecutivePeriods: 3,
             maxTeacherPeriodsPerWeek: 25,
+            timeOfDaySettings: {
+                morningStartTime: "08:00",
+                afternoonStartTime: "12:00",
+            },
             teacherAvailability: [],
         });
         expect(orderedCandidates.map(({ slot: candidateSlot }) => candidateSlot)).toEqual([mondayPeriod2, tuesdayPeriod3]);
+    });
+    it.each([
+        {
+            preferredTimeOfDay: "MORNING",
+            settings: { morningStartTime: "08:00", afternoonStartTime: "12:00" },
+            periods: [
+                { id: "morning", startTime: "09:00", endTime: "10:00" },
+                { id: "afternoon", startTime: "13:00", endTime: "14:00" },
+                { id: "anytime", startTime: "11:00", endTime: "13:00" },
+            ],
+            expected: ["morning", "anytime", "afternoon"],
+        },
+        {
+            preferredTimeOfDay: "AFTERNOON",
+            settings: { morningStartTime: "08:00", afternoonStartTime: "12:00" },
+            periods: [
+                { id: "morning", startTime: "09:00", endTime: "10:00" },
+                { id: "afternoon", startTime: "13:00", endTime: "14:00" },
+                { id: "anytime", startTime: "11:00", endTime: "13:00" },
+            ],
+            expected: ["afternoon", "anytime", "morning"],
+        },
+    ])("ranks $preferredTimeOfDay periods by preferred overlap across the boundary", ({ preferredTimeOfDay, settings, periods, expected }) => {
+        const candidates = periods.map(({ id, startTime, endTime }) => ({
+            day: "MONDAY",
+            period: {
+                id,
+                name: id,
+                sequence: 1,
+                startTime,
+                endTime,
+            },
+        }));
+        const targetDomain = {
+            lesson: {
+                ...lesson("target", "teacher-1"),
+                preferredTimeOfDay,
+            },
+            slots: candidates,
+        };
+        const orderedCandidates = orderValues({
+            domain: targetDomain,
+            remainingDomains: [],
+            timetable: [],
+            availableSlots: candidates,
+            maxConsecutivePeriods: 3,
+            maxTeacherPeriodsPerWeek: 25,
+            timeOfDaySettings: settings,
+            teacherAvailability: [],
+        });
+        expect(orderedCandidates.map(({ slot: candidate }) => candidate.period.id)).toEqual(expected);
     });
 });
 describe("selectNextLesson", () => {
@@ -260,6 +371,8 @@ describe("selectNextLesson", () => {
         duration: 1,
         maxPeriodsPerDay: 2,
         periodsPerWeek: 5,
+        preferredTimeOfDay: "ANYTIME",
+        restrictedTimeOfDay: "NONE",
     });
     it("returns null when the domains array is empty", () => {
         expect(selectNextLesson([])).toBeNull();

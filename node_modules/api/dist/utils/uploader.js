@@ -1,6 +1,6 @@
 import multer from "multer";
 import path from "node:path";
-import { ApiError } from "@/utils/errorHandler.js";
+import { ApiError } from "./errorHandler.js";
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_MIME_TYPES = new Set([
     "text/csv",

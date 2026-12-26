@@ -1,5 +1,7 @@
-import { normalize } from "@/utils/cleaner.js";
-import { ApiError } from "@/utils/errorHandler.js";
+import { normalize } from "../../utils/cleaner.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { getSchoolClock } from "../../utils/dateHelper.js";
+import { buildNextRefreshAt, groupUpcomingLessons, } from "./upcoming-lessons.js";
 export class TimetableService {
     repo;
     termRepo;
@@ -21,6 +23,38 @@ export class TimetableService {
     }
     async getTimetables(query) {
         return await this.repo.findMany(query);
+    }
+    async getTodayUpcomingLessons(schoolId, instant = new Date()) {
+        const clock = getSchoolClock(instant);
+        const source = await this.repo.getTodayUpcomingSource(schoolId, clock.today, clock.dayOfWeek);
+        if (!source)
+            throw new ApiError(404, "School not found");
+        if (!source.hasPublishedTimetable) {
+            return {
+                status: "NO_PUBLISHED_TIMETABLE",
+                timeZone: clock.timeZone,
+                generatedAt: clock.now.toISOString(),
+                nextRefreshAt: null,
+                classArms: [],
+            };
+        }
+        if (!source.workingDays.includes(clock.dayOfWeek)) {
+            return {
+                status: "NO_SCHOOL_DAY",
+                timeZone: clock.timeZone,
+                generatedAt: clock.now.toISOString(),
+                nextRefreshAt: clock.nextMidnight.toISOString(),
+                classArms: [],
+            };
+        }
+        const classArms = groupUpcomingLessons(source.classArms, source.entries, clock.time);
+        return {
+            status: source.entries.length === 0 ? "NO_LESSONS_TODAY" : "READY",
+            timeZone: clock.timeZone,
+            generatedAt: clock.now.toISOString(),
+            nextRefreshAt: buildNextRefreshAt(source.entries, clock),
+            classArms,
+        };
     }
     async getTimetableById(id) {
         const timetable = await this.repo.findById(id);
@@ -58,20 +92,18 @@ export class TimetableService {
         if (timetable.status !== "DRAFT") {
             throw new ApiError(409, "Only draft timetables can be published");
         }
-        const term = await this.termRepo.findUnique(timetable.termId);
-        if (!term)
+        const termInfo = await this.termRepo.getTermSchoolIdSessionId(timetable.termId);
+        if (!termInfo)
             throw new ApiError(404, "Associated academic term not found");
-        if (!term.sessionId)
-            throw new ApiError(404, "Associated academic session not found");
         // 1. Fetch teaching assignments for curriculum/quota validation
-        const allocations = await this.allocationRepo.getTeachingAssignmentBySession(term.sessionId);
+        const allocations = await this.allocationRepo.getTeachingAssignmentBySession(termInfo.sessionId);
         // 2. Run validation check before publishing (CLASSGRID-3.37)
-        const validationSummary = await this.validationService.validateTimetable(id, allocations);
+        const validationSummary = await this.validationService.validateTimetable(id, termInfo.schoolId, allocations);
         if (!validationSummary.isValid) {
-            throw new ApiError(422, JSON.stringify({
-                message: "Timetable validation failed. Cannot publish invalid timetable.",
-                errors: validationSummary.errors,
-            }));
+            throw new ApiError(422, "Timetable validation failed. Cannot publish invalid timetable.", validationSummary.errors.map((error) => ({
+                field: error.code,
+                message: error.message,
+            })), { validationErrors: validationSummary.errors });
         }
         return await this.repo.transaction(async (transactionRepo) => {
             const current = await transactionRepo.findById(id);

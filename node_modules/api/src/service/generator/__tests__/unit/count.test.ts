@@ -32,6 +32,8 @@ const makePlacedLesson = (
     duration: periodSequences.length === 2 ? 2 : 1,
     maxPeriodsPerDay: 4,
     periodsPerWeek: 5,
+    preferredTimeOfDay: null,
+    restrictedTimeOfDay: "NONE",
   },
   day,
   periods: periodSequences.map((sequence) =>

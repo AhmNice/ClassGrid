@@ -43,6 +43,11 @@ export const PreferredTimeOfDay = {
     MORNING: 'MORNING',
     AFTERNOON: 'AFTERNOON'
 };
+export const RestrictedTimeOfDay = {
+    NONE: 'NONE',
+    MORNING: 'MORNING',
+    AFTERNOON: 'AFTERNOON'
+};
 export const RoomType = {
     CLASSROOM: 'CLASSROOM',
     COMPUTER_LAB: 'COMPUTER_LAB',

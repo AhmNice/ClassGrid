@@ -1,5 +1,16 @@
-import { makePeriod, makeTeachingAssignment, } from "@/service/generator/test-utils.js";
+import { makePeriod, makeTeachingAssignment, } from "../../../../../service/generator/test-utils.js";
 import { TimetableGenerationService } from "../../timetable-generation.service.js";
+jest.mock("@/utils/errorHandler.js", () => ({
+    ApiError: class ApiError extends Error {
+        statusCode;
+        errors;
+        constructor(statusCode, message, errors = []) {
+            super(message);
+            this.statusCode = statusCode;
+            this.errors = errors;
+        }
+    },
+}));
 describe("TimetableGenerationService", () => {
     let repo;
     let service;
@@ -8,13 +19,17 @@ describe("TimetableGenerationService", () => {
         periods: [makePeriod()],
         periodSchedules: [
             {
-                scheduleId: "schedule-1",
+                id: "schedule-1",
                 applicableDays: ["MONDAY"],
                 isActive: true,
             },
         ],
         assignments: [makeTeachingAssignment({ periodsPerWeek: 1 })],
         teacherAvailability: [],
+        timeOfDaySettings: {
+            morningStartTime: "08:00",
+            afternoonStartTime: "12:00",
+        },
         defaultMaxPeriodsPerDay: 2,
         maxConsecutivePeriods: 3,
         maxTeacherPeriodsPerWeek: 25,

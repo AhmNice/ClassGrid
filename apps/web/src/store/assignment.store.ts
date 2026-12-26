@@ -4,12 +4,13 @@ import type {
   IClassLevelSubject,
   IManageClassSubjectAllocations,
 } from "../interface/subject.assignment.interface";
-import { handleRequest } from "../lib/request";
+import { handleRequest, type ApiError, type errorResponse } from "../lib/request";
 import api from "../lib/axios";
 import type {
   ClassArmTeachingAssignmentData,
   getTeachingAssignmentParams,
   ITeachingAssignmentCreate,
+  ITeachingAssignmentDetails,
   TeachingAssignmentSummary,
   IBulkAssignmentCreate,
   IBulkAssignmentResult,
@@ -49,6 +50,10 @@ interface storeActions {
   getTeachingAssignments(
     params: getTeachingAssignmentParams,
   ): Promise<RequestResponse<ClassArmTeachingAssignmentData>>;
+  getTeacherTeachingAssignments: (
+    teacherId: string,
+    sessionId: string,
+  ) => Promise<RequestResponse<ITeachingAssignmentDetails[]>>;
   resetErrorState: () => void;
 }
 
@@ -71,12 +76,10 @@ const UPDATE_ASSIGNMENT_ERROR = "Could not update the assignment. Try again.";
 const BULK_REMOVE_ASSIGNMENT_ERROR =
   "Could not remove the selected assignments. Try again.";
 
-type FieldErrors = Array<{ field: string; message: string }>;
-
 const resolveError = (
-  error: { response?: { data?: { message?: string; errors?: FieldErrors } } },
+  error: ApiError,
   fallback: string,
-): { message: string; errors?: FieldErrors } => {
+): { message: string; errors?: errorResponse } => {
   const body = error?.response?.data;
   return { message: body?.message ?? fallback, errors: body?.errors };
 };
@@ -306,6 +309,29 @@ export const useAssignmentStore = create<storeState & storeActions>((set) => ({
       showToast: false,
     });
 
+    return result;
+  },
+  getTeacherTeachingAssignments: async (teacherId, sessionId) => {
+    const result: RequestResponse<ITeachingAssignmentDetails[]> = {
+      success: false,
+      message: "Could not load teacher workload.",
+    };
+    await handleRequest<ITeachingAssignmentDetails[]>({
+      request: () =>
+        api.get(`${TEACHING_ENDPOINT}/teachers/${teacherId}`, {
+          params: { sessionId },
+        }),
+      onSuccess: (response) => {
+        result.success = true;
+        result.message = response.message ?? "";
+        result.data = Array.isArray(response.data) ? response.data : [];
+      },
+      onError: (error) => {
+        result.message =
+          error?.response?.data?.message ?? "Could not load teacher workload.";
+      },
+      showToast: false,
+    });
     return result;
   },
   updateAssignment: async (assignmentId, data) => {

@@ -1,10 +1,9 @@
 import { isCancel, type AxiosResponse } from "axios";
 import toast from "react-hot-toast";
-import type { UserDTO } from "../interface/user.dto";
+import type { SafeUser } from "../interface/user.dto";
 
-
-type ApiResponse<T = unknown> = {
-  user: UserDTO | null;
+export type ApiResponse<T = unknown> = {
+  user: SafeUser | null;
   success: boolean;
   message?: string;
   data?: T;
@@ -59,7 +58,7 @@ export const handleRequest = async <T = unknown>({
   } catch (error: unknown) {
     if (isCancel(error)) return { success: false };
     const err = error as ApiError;
-    console.log(error)
+    console.log(error);
     const errMsg =
       err?.response?.data?.message ||
       "Network error. Please check your connection.";

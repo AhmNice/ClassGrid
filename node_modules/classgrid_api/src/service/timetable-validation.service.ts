@@ -13,6 +13,7 @@ export class TimetableValidationService {
    */
   async validateTimetable(
     timetableId: string,
+    schoolId: string,
     teachingAssignments: Array<{
       id: string;
       periodsPerWeek: number;
@@ -29,7 +30,7 @@ export class TimetableValidationService {
     rooms?: Array<{ id: string; type: string }>,
   ): Promise<TimetableValidationSummary> {
     const errors: TimetableValidationError[] = [];
-    const entries = await this.entryRepo.getWeeklyEntries(timetableId);
+    const entries = await this.entryRepo.getWeeklyEntries(timetableId, schoolId);
 
     // 1. CLASSGRID-3.31 & 3.32: Validate Weekly Lesson Requirements & Unscheduled Assignments
     for (const assignment of teachingAssignments) {

@@ -1,6 +1,6 @@
 import express from "express";
-import { protect } from "@/middleware/protection.js";
-import { validate } from "@/middleware/validation.js";
+import { protect } from "../../middleware/protection.js";
+import { validate } from "../../middleware/validation.js";
 import { teacherAvailabilityController } from "./availability.controller.js";
 import { availabilityCreateSchema, availabilityIdSchema, availabilityListSchema, availabilityUpdateSchema, } from "./availability.schema.js";
 const teacherAvailabilityRouter = express.Router({ mergeParams: true });

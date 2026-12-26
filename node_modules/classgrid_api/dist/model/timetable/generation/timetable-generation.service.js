@@ -1,6 +1,6 @@
-import { ApiError } from "@/utils/errorHandler.js";
-import { generateTimetable } from "@/service/generator/generator.js";
-import { checkGenerationDeadline, GeneratorInputError, GeneratorTimeoutError, MAX_GENERATION_EXECUTION_TIME_MS, } from "@/service/generator/generator-error.js";
+import { ApiError } from "../../../utils/errorHandler.js";
+import { generateTimetable } from "../../../service/generator/generator.js";
+import { checkGenerationDeadline, GeneratorInputError, GeneratorTimeoutError, MAX_GENERATION_EXECUTION_TIME_MS, } from "../../../service/generator/generator-error.js";
 export class TimetableGenerationService {
     repo;
     constructor(repo) {

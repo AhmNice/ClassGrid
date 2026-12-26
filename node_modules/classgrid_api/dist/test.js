@@ -1,5 +1,5 @@
-import { backtrack } from "@/service/generator/solver/backtracking.js";
-import { generateLessonDomains, generateLessonUnits, generateAvailableDoubleSlots, } from "@/service/generator/helper/generator.helper.js";
+import { backtrack } from "./service/generator/solver/backtracking.js";
+import { generateLessonDomains, generateLessonUnits, generateAvailableDoubleSlots, } from "./service/generator/helper/generator.helper.js";
 const slots = [
     // Monday
     {
@@ -126,6 +126,8 @@ const assignments = [
         isActive: true,
         requiresDoublePeriod: true,
         maxPeriodsPerDay: 2,
+        preferredTimeOfDay: null,
+        restrictedTimeOfDay: "NONE",
     },
     {
         id: "assignment-2",
@@ -137,6 +139,8 @@ const assignments = [
         isActive: true,
         requiresDoublePeriod: false,
         maxPeriodsPerDay: 2,
+        preferredTimeOfDay: null,
+        restrictedTimeOfDay: "NONE",
     },
     {
         id: "assignment-3",
@@ -148,6 +152,8 @@ const assignments = [
         isActive: true,
         requiresDoublePeriod: false,
         maxPeriodsPerDay: 2,
+        preferredTimeOfDay: null,
+        restrictedTimeOfDay: "NONE",
     },
 ];
 const lessonUnits = generateLessonUnits(assignments, 2);

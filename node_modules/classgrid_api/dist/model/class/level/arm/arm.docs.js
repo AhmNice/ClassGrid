@@ -1,4 +1,4 @@
-import { registry } from "@/docs/registry.js";
+import { registry } from "../../../../docs/registry.js";
 import { z } from "zod";
 const armParams = z.object({
     classLevelId: z.string().uuid(),

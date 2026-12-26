@@ -42,6 +42,8 @@ const makePlacedLesson = ({
     duration: periods === 2 ? 2 : 1,
     maxPeriodsPerDay: 8,
     periodsPerWeek: 20,
+    preferredTimeOfDay: null,
+    restrictedTimeOfDay: "NONE",
   };
   const placedPeriods = Array.from({ length: periods }, (_, index) => ({
     id: `period-${sequence + index}`,

@@ -182,7 +182,7 @@ const SUBJECTS = [
     },
 ];
 export async function seedSubjects() {
-    const { prisma } = await import("@/lib/prisma.js");
+    const { prisma } = await import("../lib/prisma.js");
     await seedSubjectsWithClient(prisma);
 }
 export async function seedSubjectsWithClient(database) {
@@ -304,7 +304,7 @@ if (process.argv[1] &&
         process.exitCode = 1;
     })
         .finally(async () => {
-        const { prisma } = await import("@/lib/prisma.js");
+        const { prisma } = await import("../lib/prisma.js");
         await prisma.$disconnect();
     });
 }

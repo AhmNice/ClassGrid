@@ -52,6 +52,8 @@ const subject = (
   academicTrack: null,
   defaultPeriodsPerWeek: 4,
   defaultMaxPeriodsPerDay: 2,
+  preferredTimeOfDay: "ANYTIME",
+  restrictedTimeOfDay: "NONE",
 });
 
 const BOTH: ClassStage[] = ["JSS", "SS"];

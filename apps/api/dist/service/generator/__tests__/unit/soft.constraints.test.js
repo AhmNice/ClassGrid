@@ -1,4 +1,4 @@
-import { countPreferredPeriods } from "@/service/generator/constraints/soft.constraints.js";
+import { countPreferredPeriods } from "../../constraints/soft.constraints.js";
 describe("countPreferredPeriods", () => {
     const availability = [
         {

@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../lib/prisma.js";
 export const timetableConfigRepo = {
     findOrCreateForSchool(schoolId) {
         return prisma.timetableConfig.upsert({

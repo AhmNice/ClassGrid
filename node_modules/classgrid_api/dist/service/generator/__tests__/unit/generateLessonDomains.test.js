@@ -8,6 +8,8 @@ const makeLesson = (id, duration) => ({
     duration,
     maxPeriodsPerDay: 2,
     periodsPerWeek: 5,
+    preferredTimeOfDay: null,
+    restrictedTimeOfDay: "NONE",
 });
 describe("generateLessonDomains", () => {
     const singleSlot = {

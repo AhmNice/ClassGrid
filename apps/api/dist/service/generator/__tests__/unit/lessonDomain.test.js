@@ -1,4 +1,4 @@
-import { createPlacedLesson, filterDomain, isValidPlacement, } from "@/service/generator/helper/lesson-domain.js";
+import { createPlacedLesson, filterDomain, isValidPlacement, } from "../../helper/lesson-domain.js";
 const makeLesson = (overrides = {}) => ({
     id: "lesson-1",
     assignmentId: "assignment-1",
@@ -8,6 +8,8 @@ const makeLesson = (overrides = {}) => ({
     duration: 1,
     maxPeriodsPerDay: 4,
     periodsPerWeek: 10,
+    preferredTimeOfDay: null,
+    restrictedTimeOfDay: "NONE",
     ...overrides,
 });
 const makePeriod = (id, sequence, startTime, endTime) => ({ id, name: id, sequence, startTime, endTime });

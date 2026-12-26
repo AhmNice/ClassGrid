@@ -88,6 +88,7 @@ const Main = () => {
   const today = startOfDay(new Date());
   const current: CurrentAcademicSession | null =
     useAcademicSessionStore((state) => state.currentSession) ?? null;
+  const activateTerm = useAcademicSessionStore((state) => state.activateTerm);
 
   const [terms, setTerms] = useState<ITerm[]>(current?.terms ?? []);
   useEffect(() => {
@@ -119,6 +120,10 @@ const Main = () => {
             onEditDates={(t) => setModal({ term: t })}
             onDelete={() => {
               setTerms((prev) => prev.filter((t) => t.id !== term.id));
+            }}
+            onActivate={async (selectedTerm) => {
+              if (!current) return;
+              await activateTerm(current.id, selectedTerm.id);
             }}
           />
         ))

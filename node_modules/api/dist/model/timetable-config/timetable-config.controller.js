@@ -1,6 +1,6 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiError } from "@/utils/errorHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
+import { asyncHandler } from "../../lib/asyncHandler.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { ApiResponse } from "../../utils/api-response.js";
 import { timetableConfigRepo } from "./timetable-config.repo.js";
 const getSchoolId = (req) => {
     const schoolId = req.user?.schoolId;

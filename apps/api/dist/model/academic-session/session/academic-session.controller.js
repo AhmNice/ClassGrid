@@ -1,6 +1,6 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiError } from "@/utils/errorHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
+import { asyncHandler } from "../../../lib/asyncHandler.js";
+import { ApiError } from "../../../utils/errorHandler.js";
+import { ApiResponse } from "../../../utils/api-response.js";
 import { academicSessionService } from "./academic-session.service.js";
 /**
  * The school always comes from the logged-in user, never from the request

@@ -1,5 +1,16 @@
-import { ApiError } from "@/utils/errorHandler.js";
+import { ApiError } from "../../../../../utils/errorHandler.js";
 import { ClassLevelService } from "../../class.service.js";
+jest.mock("@/utils/errorHandler.js", () => ({
+    ApiError: class ApiError extends Error {
+        statusCode;
+        errors;
+        constructor(statusCode, message, errors = []) {
+            super(message);
+            this.statusCode = statusCode;
+            this.errors = errors;
+        }
+    },
+}));
 jest.mock("../../class.repo.js", () => ({
     classLevelRepo: {},
 }));
@@ -27,6 +38,7 @@ describe("ClassLevelService", () => {
             getClassLevelById: jest.fn(),
             updateClassLevel: jest.fn(),
             deleteClassLevel: jest.fn(),
+            findByIds: jest.fn(),
         };
         service = new ClassLevelService(repo);
     });

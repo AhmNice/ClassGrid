@@ -1,5 +1,5 @@
-import { normalize } from "@/utils/cleaner.js";
-import { ApiError } from "@/utils/errorHandler.js";
+import { normalize } from "../../../utils/cleaner.js";
+import { ApiError } from "../../../utils/errorHandler.js";
 import _ from "lodash";
 export class SubjectAssignmentService {
     repo;

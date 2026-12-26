@@ -5,8 +5,16 @@ import { ApiResponse } from "@/utils/api-response.js";
 import { ITermCreate, ITermUpdate } from "./term.interface.js";
 import { termService } from "./term.service.js";
 
-const getSessionId = (req: Request): string => req.params.sessionId;
-const getTermId = (req: Request): string => req.params.termId;
+const getRouteParam = (req: Request, name: string): string => {
+  const value = req.params[name];
+  if (typeof value !== "string") {
+    throw new ApiError(400, `Missing or invalid ${name}`);
+  }
+  return value;
+};
+
+const getSessionId = (req: Request): string => getRouteParam(req, "sessionId");
+const getTermId = (req: Request): string => getRouteParam(req, "termId");
 
 class TermController {
   readonly createTerm = asyncHandler(async (req: Request, res: Response) => {

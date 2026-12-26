@@ -1,4 +1,4 @@
-import { hasExceededMaxConsecutivePeriods } from "@/service/generator/constraints/hard.constraints.js";
+import { hasExceededMaxConsecutivePeriods } from "../../constraints/hard.constraints.js";
 const makeLesson = (id, periodSequences, overrides = {}) => {
     const periods = periodSequences.map((sequence) => {
         const startMinutes = 8 * 60 + (sequence - 1) * 60;
@@ -22,6 +22,8 @@ const makeLesson = (id, periodSequences, overrides = {}) => {
             duration: periodSequences.length === 2 ? 2 : 1,
             maxPeriodsPerDay: 8,
             periodsPerWeek: 20,
+            preferredTimeOfDay: null,
+            restrictedTimeOfDay: "NONE",
             ...overrides,
         },
         day: "MONDAY",

@@ -1,5 +1,5 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
+import { asyncHandler } from "../../../lib/asyncHandler.js";
+import { ApiResponse } from "../../../utils/api-response.js";
 import { timetableEntryService } from "./timetable-entry.container.js";
 class TimetableEntryController {
     create = asyncHandler(async (req, res) => {
@@ -7,7 +7,7 @@ class TimetableEntryController {
         const entry = await timetableEntryService.createEntry({
             ...req.body,
             timetableId: String(req.params.timetableId),
-        }, { classArmId, teacherId });
+        }, { classArmId, teacherId }, String(req.user?.schoolId));
         res
             .status(201)
             .json(new ApiResponse(201, entry, "Timetable entry created successfully"));
@@ -27,7 +27,7 @@ class TimetableEntryController {
             })),
             removed: body.removed ?? [],
             timetableId: body.timetableId,
-        });
+        }, String(req.user?.schoolId));
         res
             .status(200)
             .json(new ApiResponse(200, result, mode === "draft"
@@ -53,25 +53,27 @@ class TimetableEntryController {
             .json(new ApiResponse(200, entry, "Room assigned successfully"));
     });
     getWeeklyEntries = asyncHandler(async (req, res) => {
-        const entries = await timetableEntryService.getWeeklyEntries(String(req.params.timetableId));
+        const entries = await timetableEntryService.getWeeklyEntries(String(req.params.timetableId), String(req.user?.schoolId));
         res
             .status(200)
             .json(new ApiResponse(200, entries, "Timetable entries fetched successfully"));
     });
     getClassWeeklyEntries = asyncHandler(async (req, res) => {
-        const entries = await timetableEntryService.getClassWeeklyEntries(String(req.params.timetableId), String(req.params.classArmId));
+        const schoolId = req.user?.schoolId;
+        const entries = await timetableEntryService.getClassWeeklyEntries(String(req.params.timetableId), String(req.params.classArmId), String(schoolId));
         res
             .status(200)
             .json(new ApiResponse(200, entries, "Class timetable entries fetched successfully"));
     });
     getTeacherWeeklyEntries = asyncHandler(async (req, res) => {
-        const entries = await timetableEntryService.getTeacherWeeklyEntries(String(req.params.timetableId), String(req.params.teacherId));
+        const schoolId = req.user?.schoolId;
+        const entries = await timetableEntryService.getTeacherWeeklyEntries(String(req.params.timetableId), String(req.params.teacherId), String(schoolId));
         res
             .status(200)
             .json(new ApiResponse(200, entries, "Teacher timetable entries fetched successfully"));
     });
     getRoomWeeklyEntries = asyncHandler(async (req, res) => {
-        const entries = await timetableEntryService.getRoomWeeklyEntries(String(req.params.timetableId), String(req.params.roomId));
+        const entries = await timetableEntryService.getRoomWeeklyEntries(String(req.params.timetableId), String(req.params.roomId), String(req.user?.schoolId));
         res
             .status(200)
             .json(new ApiResponse(200, entries, "Room timetable entries fetched successfully"));

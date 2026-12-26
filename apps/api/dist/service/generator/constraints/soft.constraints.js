@@ -19,3 +19,48 @@ export const countPreferredPeriods = ({ availability, teacherId, day, periodIds,
         periodIds.includes(record.periodId));
     return hasPreferred ? 1 : 0;
 };
+const timeToMinutes = (time) => {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+};
+/**
+ * Calculates the minute-weighted proportion of a lesson's periods that fall
+ * within its preferred time-of-day window.
+ *
+ * Returns `0` when no preference is set, `preferredTimeOfDay` is `"ANYTIME"`,
+ * `periods` is empty, or total scheduled duration is zero.
+ *
+ * @param params - Preference, candidate periods, and day-part boundaries.
+ * @returns A ratio in `[0, 1]` representing the proportion of preferred minutes to total minutes.
+ */
+export const calculateTimeOfDayPreference = ({ preferredTimeOfDay, periods, settings, }) => {
+    // Neutral/unconstrained preferences contribute no directional bonus.
+    if (!preferredTimeOfDay ||
+        preferredTimeOfDay === "ANYTIME" ||
+        periods.length === 0) {
+        return 0;
+    }
+    const morningStart = timeToMinutes(settings.morningStartTime);
+    const afternoonStart = timeToMinutes(settings.afternoonStartTime);
+    let totalMinutes = 0;
+    let preferredMinutes = 0;
+    for (const period of periods) {
+        const start = timeToMinutes(period.startTime);
+        const end = timeToMinutes(period.endTime);
+        const duration = Math.max(0, end - start);
+        totalMinutes += duration;
+        if (duration === 0)
+            continue;
+        if (preferredTimeOfDay === "MORNING") {
+            // Morning window runs up to afternoonStart so straddling slots are prorated.
+            const overlap = Math.max(0, Math.min(end, afternoonStart) - Math.max(start, morningStart));
+            preferredMinutes += overlap;
+        }
+        else {
+            // Afternoon window starts at afternoonStart; clamp to end if you add a day cutoff.
+            const overlap = Math.max(0, end - Math.max(start, afternoonStart));
+            preferredMinutes += overlap;
+        }
+    }
+    return totalMinutes > 0 ? preferredMinutes / totalMinutes : 0;
+};

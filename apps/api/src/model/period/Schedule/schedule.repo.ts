@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client.js";
+import type { PeriodKind } from "@/generated/prisma/enums.js";
 import { prisma } from "@/lib/prisma.js";
 import type {
   DayOfWeek,
@@ -7,10 +8,15 @@ import type {
   IPeriodScheduleUpdate,
   PeriodScheduleKind,
 } from "./schedule.interface.js";
+import { ITimetableExportPeriodSchedule } from "@/service/export/pdf/timetable/timetable-export.types.js";
 
 export interface IPeriodScheduleRepo {
   create(data: IPeriodScheduleCreate): Promise<IPeriodSchedule>;
   list(schoolId: string): Promise<IPeriodSchedule[]>;
+  getSchedulesByTimetableIdForExport(
+    schoolId: string,
+    timetableId: string,
+  ): Promise<ITimetableExportPeriodSchedule[]>;
   findById(
     schoolId: string,
     scheduleId: string,
@@ -26,6 +32,9 @@ export interface IPeriodScheduleRepo {
     data: IPeriodScheduleUpdate,
   ): Promise<IPeriodSchedule | null>;
   delete(schoolId: string, scheduleId: string): Promise<boolean>;
+  getActiveSchedulesWithPeriods(
+    schoolId: string,
+  ): Promise<ITimetableExportPeriodSchedule[]>;
 }
 
 const isNotFound = (error: unknown) =>
@@ -48,7 +57,47 @@ export class PeriodScheduleRepo implements IPeriodScheduleRepo {
       orderBy: { name: "asc" },
     });
   }
-
+  async getSchedulesByTimetableIdForExport(
+    schoolId: string,
+    timetableId: string,
+  ): Promise<ITimetableExportPeriodSchedule[]> {
+    return await prisma.periodSchedule.findMany({
+      where: {
+        schoolId,
+        periods: {
+          some: {
+            entries: {
+              some: { timetableId },
+            },
+          },
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        applicableDays: true,
+        periods: {
+          where: {
+            isActive: true,
+          },
+          select: {
+            id: true,
+            name: true,
+            sequence: true,
+            startTime: true,
+            endTime: true,
+            kind: true,
+          },
+          orderBy: {
+            sequence: "asc",
+          },
+        },
+      },
+      orderBy: {
+        name: "asc",
+      },
+    });
+  }
   async findById(
     schoolId: string,
     scheduleId: string,
@@ -96,6 +145,39 @@ export class PeriodScheduleRepo implements IPeriodScheduleRepo {
       where: { id, schoolId },
     });
     return result.count > 0;
+  }
+
+  async getActiveSchedulesWithPeriods(schoolId: string) {
+    return prisma.periodSchedule.findMany({
+      where: {
+        schoolId,
+        isActive: true,
+      },
+      select: {
+        id: true,
+        name: true,
+        applicableDays: true,
+        periods: {
+          where: {
+            isActive: true,
+          },
+          select: {
+            id: true,
+            name: true,
+            sequence: true,
+            startTime: true,
+            endTime: true,
+            kind: true,
+          },
+          orderBy: {
+            sequence: "asc",
+          },
+        },
+      },
+      orderBy: {
+        name: "asc",
+      },
+    });
   }
 }
 

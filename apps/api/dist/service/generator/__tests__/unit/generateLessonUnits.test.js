@@ -1,4 +1,4 @@
-import { generateLessonUnits } from "@/service/generator/helper/generate-lesson-units.js";
+import { generateLessonUnits } from "../../helper/generate-lesson-units.js";
 import { makeTeachingAssignment } from "../../test-utils.js";
 const expectLessonMetadata = (lessons, assignment, maxPeriodsPerDay) => {
     for (const lesson of lessons) {

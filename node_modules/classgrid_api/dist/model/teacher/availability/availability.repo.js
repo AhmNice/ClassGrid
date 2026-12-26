@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../../lib/prisma.js";
 export class TeacherAvailabilityRepo {
     async create(data) {
         return await prisma.teacherAvailability.create({ data });

@@ -14,6 +14,8 @@ const makeLesson = (id: string, duration: 1 | 2): ILessonUnit => ({
   duration,
   maxPeriodsPerDay: 2,
   periodsPerWeek: 5,
+  preferredTimeOfDay: null,
+  restrictedTimeOfDay: "NONE",
 });
 
 describe("generateLessonDomains", () => {

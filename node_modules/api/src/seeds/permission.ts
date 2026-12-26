@@ -8,7 +8,7 @@ type PermissionMap = Partial<
 export const ROLE_PERMISSIONS: Record<UserRole, PermissionMap> = {
   ADMIN: {
     dashboard: ["view"],
-    school: ["view", "update"],
+    school: ["view", "create", "update", "delete"],
     users: ["view", "create", "update", "delete"],
     academicSessions: ["view", "create", "update", "delete"],
     terms: ["view", "create", "update", "delete"],

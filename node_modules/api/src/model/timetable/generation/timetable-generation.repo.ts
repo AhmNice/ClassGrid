@@ -305,7 +305,12 @@ export class TimetableGenerationRepo implements ITimetableGenerationRepo {
         }),
         prisma.periodSchedule.findMany({
           where: { schoolId: term.session.schoolId },
-          select: { id: true, applicableDays: true, isActive: true },
+          select: {
+            id: true,
+            name: true,
+            applicableDays: true,
+            isActive: true,
+          },
         }),
         prisma.teacherAvailability.findMany({
           where: {

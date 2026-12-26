@@ -27,18 +27,24 @@ export interface ITimetableEntryRepo {
   ): Promise<ITimetableEntryResponse>;
   delete(entryId: string): Promise<ITimetableEntryResponse>;
   findById(entryId: string): Promise<ITimetableEntryResponse | null>;
-  getWeeklyEntries(timetableId: string): Promise<ITimetableEntryResponse[]>;
+  getWeeklyEntries(
+    timetableId: string,
+    schoolId: string,
+  ): Promise<ITimetableEntryResponse[]>;
   getClassWeeklyEntries(
     timetableId: string,
     classArmId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]>;
   getTeacherWeeklyEntries(
     timetableId: string,
     teacherId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]>;
   getRoomWeeklyEntries(
     timetableId: string,
     roomId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]>;
   getEntriesByDayAndPeriod(
     timetableId: string,
@@ -261,9 +267,19 @@ export class TimetableEntryRepo implements ITimetableEntryRepo {
 
   async getWeeklyEntries(
     timetableId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]> {
     return this.db.timetableEntry.findMany({
-      where: { timetableId },
+      where: {
+        timetableId,
+        timetable: {
+          term: {
+            session: {
+              schoolId,
+            },
+          },
+        },
+      },
       select: timetableEntrySelect,
       orderBy: SLOT_ORDER,
     });
@@ -272,9 +288,14 @@ export class TimetableEntryRepo implements ITimetableEntryRepo {
   async getClassWeeklyEntries(
     timetableId: string,
     classArmId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]> {
     return this.db.timetableEntry.findMany({
-      where: { timetableId, classArmId },
+      where: {
+        timetableId,
+        classArmId,
+        timetable: { term: { session: { schoolId } } },
+      },
       select: timetableEntrySelect,
       orderBy: SLOT_ORDER,
     });
@@ -283,9 +304,14 @@ export class TimetableEntryRepo implements ITimetableEntryRepo {
   async getTeacherWeeklyEntries(
     timetableId: string,
     teacherId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]> {
     return this.db.timetableEntry.findMany({
-      where: { timetableId, teacherId },
+      where: {
+        timetableId,
+        teacherId,
+        timetable: { term: { session: { schoolId } } },
+      },
       select: timetableEntrySelect,
       orderBy: SLOT_ORDER,
     });

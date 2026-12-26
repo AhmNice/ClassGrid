@@ -1,4 +1,4 @@
-import { validateTeacherWeeklyCapacity } from "@/service/generator/helper/validate-teacher-weeklyCapacity.js";
+import { validateTeacherWeeklyCapacity } from "../../helper/validate-teacher-weeklyCapacity.js";
 import { makeTeachingAssignment } from "../../test-utils.js";
 describe("Validate teacher weekly capacity", () => {
     const assignment1 = makeTeachingAssignment({

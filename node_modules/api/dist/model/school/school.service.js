@@ -1,5 +1,5 @@
-import { ApiError } from "@/utils/errorHandler.js";
-import { normalize } from "@/utils/cleaner.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { normalize } from "../../utils/cleaner.js";
 import { schoolRepo } from "./school.repo.js";
 export class SchoolService {
     async createSchool(data) {

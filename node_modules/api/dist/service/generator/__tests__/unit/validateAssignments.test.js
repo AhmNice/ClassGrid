@@ -1,5 +1,5 @@
-import { makeTeachingAssignment } from "@/service/generator/test-utils.js";
-import { validateAssignments } from "@/service/generator/helper/validate-assignments.js";
+import { makeTeachingAssignment } from "../../test-utils.js";
+import { validateAssignments } from "../../helper/validate-assignments.js";
 describe("validateAssignments", () => {
     it("rejects an invalid default daily limit", () => {
         expect(() => validateAssignments({ assignments: [], defaultMaxPeriodsPerDay: 0 })).toThrow("Invalid defaultMaxPeriodsPerDay");

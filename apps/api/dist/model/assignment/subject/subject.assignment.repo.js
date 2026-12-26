@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../../lib/prisma.js";
 export class ClassLevelSubjectRepo {
     db;
     constructor(db = prisma) {

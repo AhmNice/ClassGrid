@@ -1,7 +1,8 @@
+import { DEFAULT_TIME_OF_DAY_SETTINGS, } from "../generator.types.js";
 import { orderValues, selectNextLesson } from "./mrv.heuristic.js";
-import { createPlacedLesson } from "@/service/generator/helper/generator.helper.js";
-import { checkGenerationDeadline } from "@/service/generator/generator-error.js";
-export const backtrack = ({ domains, timetable, availableSlots, maxConsecutivePeriods, maxTeacherPeriodsPerWeek, teacherAvailability, deadline, }) => {
+import { createPlacedLesson } from "../helper/generator.helper.js";
+import { checkGenerationDeadline } from "../generator-error.js";
+export const backtrack = ({ domains, timetable, availableSlots, maxConsecutivePeriods, maxTeacherPeriodsPerWeek, teacherAvailability, timeOfDaySettings = DEFAULT_TIME_OF_DAY_SETTINGS, deadline, }) => {
     checkGenerationDeadline(deadline);
     if (domains.length === 0) {
         return true;
@@ -17,6 +18,7 @@ export const backtrack = ({ domains, timetable, availableSlots, maxConsecutivePe
         remainingDomains,
         timetable,
         availableSlots,
+        timeOfDaySettings,
         maxConsecutivePeriods,
         maxTeacherPeriodsPerWeek,
         teacherAvailability,
@@ -33,6 +35,7 @@ export const backtrack = ({ domains, timetable, availableSlots, maxConsecutivePe
             availableSlots,
             maxConsecutivePeriods,
             maxTeacherPeriodsPerWeek,
+            timeOfDaySettings,
             teacherAvailability,
             deadline,
         })) {

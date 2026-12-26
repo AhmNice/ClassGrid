@@ -1,4 +1,5 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../lib/prisma.js";
+import { timetableExportDetailsSelect, } from "../../service/export/pdf/timetable/timetable-export.types.js";
 export class TimeTableRepo {
     db;
     constructor(db = prisma) {
@@ -16,6 +17,50 @@ export class TimeTableRepo {
     }
     async findById(id) {
         return await this.db.timetable.findUnique({ where: { id } });
+    }
+    async findByIdWithSession(id, schoolId) {
+        const timetable = await this.db.timetable.findUnique({
+            where: {
+                id,
+                term: {
+                    session: {
+                        schoolId,
+                    },
+                },
+            },
+            include: {
+                term: {
+                    include: {
+                        session: true,
+                    },
+                },
+            },
+        });
+        if (!timetable)
+            return null;
+        const { term, ...timetableFields } = timetable;
+        return {
+            ...timetableFields,
+            sessionId: term.sessionId,
+            sessionName: term.session.name,
+            session: {
+                termId: term.id,
+                termName: term.name,
+            },
+        };
+    }
+    async getExportDetails(id, schoolId) {
+        return this.db.timetable.findUnique({
+            where: {
+                id,
+                term: {
+                    session: {
+                        schoolId,
+                    },
+                },
+            },
+            select: timetableExportDetailsSelect,
+        });
     }
     async findMany(query) {
         const timetables = await this.db.timetable.findMany({
@@ -39,6 +84,106 @@ export class TimeTableRepo {
             ...timetable,
             entriesCount: _count.entries,
         }));
+    }
+    async getTodayUpcomingSource(schoolId, today, dayOfWeek) {
+        const school = await this.db.school.findUnique({
+            where: { id: schoolId },
+            select: {
+                workingDays: true,
+                classArms: {
+                    where: { isActive: true, classLevel: { isActive: true } },
+                    select: {
+                        id: true,
+                        name: true,
+                        classLevel: { select: { name: true } },
+                    },
+                    orderBy: [{ classLevel: { rank: "asc" } }, { name: "asc" }],
+                },
+                academicSessions: {
+                    where: {
+                        isCurrent: true,
+                        // startDate: { lte: today },
+                        // endDate: { gte: today },
+                    },
+                    take: 1,
+                    select: {
+                        terms: {
+                            // Prefer the current term while allowing a published timetable
+                            // to remain discoverable if that flag is missing or stale.
+                            orderBy: [{ isCurrent: "desc" }, { startDate: "desc" }],
+                            select: {
+                                timetables: {
+                                    where: { status: "PUBLISHED" },
+                                    take: 1,
+                                    select: {
+                                        entries: {
+                                            where: {
+                                                dayOfWeek,
+                                                period: { kind: "LESSON" },
+                                            },
+                                            select: {
+                                                id: true,
+                                                classArmId: true,
+                                                period: {
+                                                    select: {
+                                                        startTime: true,
+                                                        endTime: true,
+                                                        kind: true,
+                                                    },
+                                                },
+                                                assignment: {
+                                                    select: {
+                                                        subject: { select: { name: true } },
+                                                        teacher: {
+                                                            select: {
+                                                                title: true,
+                                                                firstName: true,
+                                                                lastName: true,
+                                                            },
+                                                        },
+                                                    },
+                                                },
+                                                room: { select: { name: true } },
+                                            },
+                                            orderBy: { period: { startTime: "asc" } },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        });
+        if (!school)
+            return null;
+        const published = school.academicSessions[0]?.terms.flatMap((term) => term.timetables)[0] ??
+            null;
+        return {
+            workingDays: school.workingDays,
+            classArms: school.classArms.map((arm) => ({
+                id: arm.id,
+                name: arm.name,
+                classLevelName: arm.classLevel.name,
+            })),
+            hasPublishedTimetable: published !== null,
+            entries: published?.entries.map((entry) => ({
+                id: entry.id,
+                classArmId: entry.classArmId,
+                startTime: entry.period.startTime,
+                endTime: entry.period.endTime,
+                kind: entry.period.kind,
+                subjectName: entry.assignment.subject.name,
+                teacherName: [
+                    entry.assignment.teacher.title,
+                    entry.assignment.teacher.firstName,
+                    entry.assignment.teacher.lastName,
+                ]
+                    .filter(Boolean)
+                    .join(" "),
+                roomName: entry.room?.name ?? null,
+            })) ?? [],
+        };
     }
     async findPublishedByTerm(termId) {
         return await this.db.timetable.findFirst({

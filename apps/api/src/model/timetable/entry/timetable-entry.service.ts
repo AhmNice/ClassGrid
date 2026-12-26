@@ -17,26 +17,36 @@ export interface ITimetableEntryService {
   createEntry(
     data: ITimetableEntryCreate,
     resolvedAssignment: { classArmId: string; teacherId: string },
+    schoolId: string,
   ): Promise<ITimetableEntryResponse>;
-  saveEntries(payload: SaveEntriesPayload): Promise<SaveEntriesResult>;
+  saveEntries(
+    payload: SaveEntriesPayload,
+    schoolId: string,
+  ): Promise<SaveEntriesResult>;
   updateEntry(
     entryId: string,
     data: ITimetableEntryUpdate,
   ): Promise<ITimetableEntryResponse>;
   deleteEntry(entryId: string): Promise<ITimetableEntryResponse>;
   assignRoom(entryId: string, roomId: string): Promise<ITimetableEntryResponse>;
-  getWeeklyEntries(timetableId: string): Promise<ITimetableEntryResponse[]>;
+  getWeeklyEntries(
+    timetableId: string,
+    schoolId: string,
+  ): Promise<ITimetableEntryResponse[]>;
   getClassWeeklyEntries(
     timetableId: string,
     classArmId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]>;
   getTeacherWeeklyEntries(
     timetableId: string,
     teacherId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]>;
   getRoomWeeklyEntries(
     timetableId: string,
     roomId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]>;
 }
 
@@ -158,13 +168,15 @@ export class TimetableEntryService implements ITimetableEntryService {
   async createEntry(
     data: ITimetableEntryCreate,
     resolvedAssignment: { classArmId: string; teacherId: string },
+    schoolId: string,
   ): Promise<ITimetableEntryResponse> {
     const cleanData = normalize(data) as ITimetableEntryCreate;
     if (
       !cleanData.timetableId ||
       !cleanData.periodId ||
       !cleanData.assignmentId ||
-      !cleanData.dayOfWeek
+      !cleanData.dayOfWeek ||
+      !schoolId
     ) {
       throw new ApiError(422, "Required timetable entry fields are missing");
     }
@@ -179,7 +191,7 @@ export class TimetableEntryService implements ITimetableEntryService {
     }
 
     const scheduledCount = (
-      await this.repo.getWeeklyEntries(cleanData.timetableId)
+      await this.repo.getWeeklyEntries(cleanData.timetableId, schoolId)
     ).filter((entry) => entry.assignmentId === cleanData.assignmentId).length;
     this.ensureWeeklyLimit(
       cleanData.assignmentId,
@@ -216,7 +228,10 @@ export class TimetableEntryService implements ITimetableEntryService {
    * Room, note and lock state are preserved for slots whose assignment did
    * not change. Locked lessons cannot be changed or removed.
    */
-  async saveEntries(payload: SaveEntriesPayload): Promise<SaveEntriesResult> {
+  async saveEntries(
+    payload: SaveEntriesPayload,
+    schoolId: string,
+  ): Promise<SaveEntriesResult> {
     const { mode, timetableId, added, removed } = normalize(payload);
 
     if (mode !== "save" && mode !== "draft") {
@@ -382,7 +397,7 @@ export class TimetableEntryService implements ITimetableEntryService {
             (additionsByAssignment.get(row.assignmentId) ?? 0) + 1,
           );
         }
-        const currentEntries = await tx.getWeeklyEntries(timetableId);
+        const currentEntries = await tx.getWeeklyEntries(timetableId, schoolId);
         for (const [assignmentId, additions] of additionsByAssignment) {
           const assignment = assignments.get(assignmentId);
           if (!assignment) continue;
@@ -559,32 +574,36 @@ export class TimetableEntryService implements ITimetableEntryService {
 
   async getWeeklyEntries(
     timetableId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]> {
     await this.ensureTimetable(timetableId);
-    return this.repo.getWeeklyEntries(timetableId);
+    return this.repo.getWeeklyEntries(timetableId, schoolId);
   }
 
   async getClassWeeklyEntries(
     timetableId: string,
     classArmId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]> {
     await this.ensureTimetable(timetableId);
-    return this.repo.getClassWeeklyEntries(timetableId, classArmId);
+    return this.repo.getClassWeeklyEntries(timetableId, classArmId, schoolId);
   }
 
   async getTeacherWeeklyEntries(
     timetableId: string,
     teacherId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]> {
     await this.ensureTimetable(timetableId);
-    return this.repo.getTeacherWeeklyEntries(timetableId, teacherId);
+    return this.repo.getTeacherWeeklyEntries(timetableId, teacherId, schoolId);
   }
 
   async getRoomWeeklyEntries(
     timetableId: string,
     roomId: string,
+    schoolId: string,
   ): Promise<ITimetableEntryResponse[]> {
     await this.ensureTimetable(timetableId);
-    return this.repo.getRoomWeeklyEntries(timetableId, roomId);
+    return this.repo.getRoomWeeklyEntries(timetableId, roomId, schoolId);
   }
 }

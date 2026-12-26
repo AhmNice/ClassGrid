@@ -1,7 +1,7 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { ApiError } from "@/utils/errorHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
-import { catalogueService } from "@/model/subject/catalogue/catalogue.container.js";
+import { asyncHandler } from "../../../lib/asyncHandler.js";
+import { ApiError } from "../../../utils/errorHandler.js";
+import { ApiResponse } from "../../../utils/api-response.js";
+import { catalogueService } from "./catalogue.container.js";
 class SubjectCatalogueController {
     catalogueService;
     constructor(catalogueService) {

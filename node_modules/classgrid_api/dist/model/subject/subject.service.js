@@ -1,5 +1,5 @@
-import { ApiError } from "@/utils/errorHandler.js";
-import { normalize } from "@/utils/cleaner.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { normalize } from "../../utils/cleaner.js";
 export class SubjectService {
     repo;
     trackRepo;
@@ -71,6 +71,7 @@ export class SubjectService {
             ...data,
             name: clean.name,
             code: clean.code,
+            restrictedTimeOfDay: data.restrictedTimeOfDay ?? "NONE",
         });
     }
     async importMany(data, schoolId) {

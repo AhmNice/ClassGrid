@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma.js";
+import { prisma } from "../../lib/prisma.js";
 export class TokenRepository {
     static saveSession(userId, sessionId, tx = prisma) {
         return tx.sessionToken.create({

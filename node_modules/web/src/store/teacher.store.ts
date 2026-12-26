@@ -11,6 +11,7 @@ interface storeState {
 }
 interface storeActions {
   createTeacher: (teacher: ITeacherCreate) => Promise<RequestResponse<ITeacher>>;
+  importTeachers: (teachers: ITeacherCreate[]) => Promise<RequestResponse<{ imported: number }>>;
   getTeachers: () => Promise<RequestResponse<ITeacher[]>>;
 }
 
@@ -24,6 +25,23 @@ const ENDPOINT = "/teachers";
 
 const FETCH_ERROR = "Could not load teachers. Try again.";
 const CREATE_ERROR = "Could not add the teacher. Try again.";
+const IMPORT_ERROR = "Could not import teachers. Try again.";
+
+const csvCell = (value: unknown) => {
+  const text = value == null ? "" : String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
+
+const toTeacherCsv = (teachers: ITeacherCreate[]) => {
+  const columns: (keyof ITeacherCreate)[] = [
+    "title", "firstName", "lastName", "email", "phone", "staffCode",
+    "maxPeriodsPerDay", "maxPeriodsPerWeek", "maxConsecutivePeriods", "isActive",
+  ];
+  return [
+    columns.join(","),
+    ...teachers.map((teacher) => columns.map((key) => csvCell(teacher[key])).join(",")),
+  ].join("\r\n");
+};
 
 /** A teacher as the API sends it: JSON has no Date type. */
 type RawTeacher = Omit<ITeacher, "createdAt" | "updatedAt"> & {
@@ -86,6 +104,36 @@ export const useTeacherStore = create<storeState & storeActions>((set) => ({
       showToast: true,
     });
 
+    return result;
+  },
+
+  importTeachers: async (teachers) => {
+    const result: RequestResponse<{ imported: number }> = {
+      success: false,
+      message: IMPORT_ERROR,
+    };
+    const form = new FormData();
+    form.append("file", new Blob(["\uFEFF", toTeacherCsv(teachers)], { type: "text/csv;charset=utf-8" }), "teachers.csv");
+
+    await handleRequest<{ imported: number }>({
+      request: () =>
+        api.post(`${ENDPOINT}/import`, form, {
+          headers: { "Content-Type": "multipart/form-data" },
+        }),
+      onSuccess: async (response) => {
+        result.success = true;
+        result.message = response.message ?? "Teachers imported";
+        result.data = response.data;
+        await useTeacherStore.getState().getTeachers();
+      },
+      onError: (error) => {
+        const { message, errors } = resolveError(error, IMPORT_ERROR);
+        result.message = errors?.length
+          ? `${message}: ${errors.map((item) => item.message).join("; ")}`
+          : message;
+      },
+      showToast: false,
+    });
     return result;
   },
 

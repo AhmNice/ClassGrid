@@ -1,6 +1,7 @@
-import { filterDomain } from "@/service/generator/helper/generator.helper.js";
-import { checkGenerationDeadline } from "@/service/generator/generator-error.js";
-export const forwardCheck = ({ domains, placedLesson, timetable, maxConsecutivePeriods, maxTeacherPeriodsPerWeek, teacherAvailability = [], deadline, }) => {
+import { DEFAULT_TIME_OF_DAY_SETTINGS, } from "../generator.types.js";
+import { filterDomain } from "../helper/generator.helper.js";
+import { checkGenerationDeadline } from "../generator-error.js";
+export const forwardCheck = ({ domains, placedLesson, timetable, timeOfDaySettings = DEFAULT_TIME_OF_DAY_SETTINGS, maxConsecutivePeriods, maxTeacherPeriodsPerWeek, teacherAvailability = [], deadline, }) => {
     checkGenerationDeadline(deadline);
     const updatedTimetable = [...timetable, placedLesson];
     const updatedDomains = domains.map((domain) => {
@@ -11,6 +12,7 @@ export const forwardCheck = ({ domains, placedLesson, timetable, maxConsecutiveP
             maxConsecutivePeriods,
             maxTeacherPeriodsPerWeek,
             teacherAvailability,
+            timeOfDaySettings,
             deadline,
         });
     });

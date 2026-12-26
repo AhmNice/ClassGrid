@@ -1,9 +1,9 @@
 import crypto from "crypto";
-import config from "@/config/config.js";
+import config from "../config/config.js";
 import jwt from "jsonwebtoken";
 import { ApiError, TokenExpiredApiError } from "./errorHandler.js";
-import { TokenRepository } from "@/model/token/token.repo.js";
-import { TokenService } from "@/model/token/token.service.js";
+import { TokenRepository } from "../model/token/token.repo.js";
+import { TokenService } from "../model/token/token.service.js";
 export class SessionService {
     static baseCookieOptions = {
         httpOnly: true,

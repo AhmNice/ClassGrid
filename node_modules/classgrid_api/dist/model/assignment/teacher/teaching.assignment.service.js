@@ -1,6 +1,6 @@
-import { normalize } from "@/utils/cleaner.js";
+import { normalize } from "../../../utils/cleaner.js";
 import { TimetableTeacherConflictError } from "./teachingAssignment.errors.js";
-import { ApiError } from "@/utils/errorHandler.js";
+import { ApiError } from "../../../utils/errorHandler.js";
 import { getSubjectCompatibilityIssue, isSubjectCompatibleWithClassArm, } from "../subject/subject.compatibility.js";
 export class TeachingAssignmentService {
     teachingAssignmentRepo;

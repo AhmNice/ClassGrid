@@ -1,7 +1,7 @@
-import { asyncHandler } from "@/lib/asyncHandler.js";
-import { normalizeListQuery } from "@/types/pagination.js";
-import { ApiError } from "@/utils/errorHandler.js";
-import { ApiResponse } from "@/utils/api-response.js";
+import { asyncHandler } from "../../lib/asyncHandler.js";
+import { normalizeListQuery } from "../../types/pagination.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { ApiResponse } from "../../utils/api-response.js";
 import { periodService } from "./period.container.js";
 class PeriodController {
     createManyPeriods = asyncHandler(async (req, res) => {

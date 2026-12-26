@@ -10,6 +10,18 @@ import type {
 } from "../../timetable-generation.repo.js";
 import { TimetableGenerationService } from "../../timetable-generation.service.js";
 
+jest.mock("@/utils/errorHandler.js", () => ({
+  ApiError: class ApiError extends Error {
+    constructor(
+      public statusCode: number,
+      message: string,
+      public errors: unknown[] = [],
+    ) {
+      super(message);
+    }
+  },
+}));
+
 describe("TimetableGenerationService", () => {
   let repo: jest.Mocked<ITimetableGenerationRepo>;
   let service: TimetableGenerationService;
@@ -19,13 +31,17 @@ describe("TimetableGenerationService", () => {
     periods: [makePeriod()],
     periodSchedules: [
       {
-        scheduleId: "schedule-1",
+        id: "schedule-1",
         applicableDays: ["MONDAY"],
         isActive: true,
       },
     ],
     assignments: [makeTeachingAssignment({ periodsPerWeek: 1 })],
     teacherAvailability: [],
+    timeOfDaySettings: {
+      morningStartTime: "08:00",
+      afternoonStartTime: "12:00",
+    },
     defaultMaxPeriodsPerDay: 2,
     maxConsecutivePeriods: 3,
     maxTeacherPeriodsPerWeek: 25,
@@ -126,9 +142,9 @@ describe("TimetableGenerationService", () => {
     const history = { items: [], total: 0, page: 1, limit: 20 };
     repo.listHistory.mockResolvedValue(history);
 
-    await expect(
-      service.listHistory("school-1", 1, 20),
-    ).resolves.toEqual(history);
+    await expect(service.listHistory("school-1", 1, 20)).resolves.toEqual(
+      history,
+    );
     expect(repo.listHistory).toHaveBeenCalledWith("school-1", 1, 20);
   });
 

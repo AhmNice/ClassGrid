@@ -34,6 +34,8 @@ const makeLesson = (
       duration: periodSequences.length === 2 ? 2 : 1,
       maxPeriodsPerDay: 8,
       periodsPerWeek: 20,
+      preferredTimeOfDay: null,
+      restrictedTimeOfDay: "NONE",
       ...overrides,
     },
     day: "MONDAY",

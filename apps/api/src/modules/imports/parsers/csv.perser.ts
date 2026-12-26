@@ -9,10 +9,15 @@ export const parseCsvBuffer = async <T = CsvRow>(
   fileBuffer: Buffer,
 ): Promise<T[]> => {
   const rows: T[] = [];
+  // Excel commonly prefixes UTF-8 CSV files with a BOM; it is not part of the
+  // first column name and must be removed before csv-parser reads the header.
+  const normalizedBuffer = fileBuffer.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf]))
+    ? fileBuffer.subarray(3)
+    : fileBuffer;
 
   try {
     await pipeline(
-      Readable.from([fileBuffer]),
+      Readable.from([normalizedBuffer]),
       csv({
         mapHeaders: ({ header }) => header.trim(),
         mapValues: ({ value }) =>

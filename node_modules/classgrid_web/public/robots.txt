@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Disallow: /overview
+Disallow: /sessions
+Disallow: /classes
+Disallow: /rooms
+Disallow: /teachers
+Disallow: /subjects
+Disallow: /periods
+Disallow: /assignments
+Disallow: /timetables
+Disallow: /timetable-editor
+Disallow: /profile
+Disallow: /settings
+Disallow: /generator
+Disallow: /auth/
+
+Sitemap: /sitemap.xml

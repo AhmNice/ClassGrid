@@ -22,7 +22,7 @@ databaseDescribe("track-aware teaching assignments", () => {
     beforeAll(async () => {
         if (!testDatabaseUrl)
             throw new Error("TEST_DATABASE_URL is required");
-        const { PrismaClient } = await import("@/generated/prisma/client.js");
+        const { PrismaClient } = await import("../../../../../generated/prisma/client.js");
         prisma = new PrismaClient({
             adapter: new PrismaPg({ connectionString: testDatabaseUrl }),
         });

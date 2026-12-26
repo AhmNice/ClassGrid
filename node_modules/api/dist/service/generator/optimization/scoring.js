@@ -31,3 +31,45 @@ export const calculateDistributionGain = (timetable, candidate) => {
     const newScore = hasLessonOnCandidateDay ? currentScore : currentScore + 1;
     return newScore - currentScore;
 };
+/**
+ * Calculates how concentrated an assignment's lessons are across period
+ * positions. Lower scores indicate a more balanced distribution.
+ */
+export const calculatePeriodDistributionScore = (timetable, assignmentId) => {
+    const periodCounts = new Map();
+    for (const placedLesson of timetable) {
+        if (placedLesson.lesson.assignmentId !== assignmentId)
+            continue;
+        for (const period of placedLesson.periods) {
+            const count = periodCounts.get(period.sequence) ?? 0;
+            periodCounts.set(period.sequence, count + 1);
+        }
+    }
+    return [...periodCounts.values()].reduce((total, count) => total + count ** 2, 0);
+};
+/**
+ * Returns the marginal improvement in period-position distribution
+ * when a candidate lesson is added.
+ *
+ * Higher values are better. A less negative value means less additional
+ * concentration. Double periods contribute to both occupied positions.
+ */
+export const calculatePeriodDistributionGain = (timetable, candidate) => {
+    const assignmentId = candidate.lesson.assignmentId;
+    const periodCounts = new Map();
+    for (const placedLesson of timetable) {
+        if (placedLesson.lesson.assignmentId !== assignmentId)
+            continue;
+        for (const period of placedLesson.periods) {
+            const count = periodCounts.get(period.sequence) ?? 0;
+            periodCounts.set(period.sequence, count + 1);
+        }
+    }
+    let penaltyIncrease = 0;
+    for (const period of candidate.periods) {
+        const count = periodCounts.get(period.sequence) ?? 0;
+        penaltyIncrease += 2 * count + 1;
+        periodCounts.set(period.sequence, count + 1);
+    }
+    return -penaltyIncrease;
+};

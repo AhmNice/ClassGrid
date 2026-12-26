@@ -33,6 +33,8 @@ const targetDomain: Extract<ILessonDomain, { lesson: { duration: 1 } }> = {
     duration: 1,
     maxPeriodsPerDay: 2,
     periodsPerWeek: 5,
+    preferredTimeOfDay: null,
+    restrictedTimeOfDay: "NONE",
   },
   slots: [monday, tuesday],
 };
@@ -47,6 +49,8 @@ const remainingDomain: ILessonDomain = {
     duration: 1,
     maxPeriodsPerDay: 2,
     periodsPerWeek: 5,
+    preferredTimeOfDay: null,
+    restrictedTimeOfDay: "NONE",
   },
   slots: [monday],
 };

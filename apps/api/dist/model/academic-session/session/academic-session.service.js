@@ -1,7 +1,7 @@
 import { academicSessionRepo, } from "./academic-session.repo.js";
-import { ApiError } from "@/utils/errorHandler.js";
-import { schoolRepo } from "@/model/school/school.repo.js";
-import { formatSchoolDate, formatSchoolDateRange, getSchoolToday, getTermProgress, getTotalSchoolWeeks, toUtcDay, } from "@/utils/dateHelper.js";
+import { ApiError } from "../../../utils/errorHandler.js";
+import { schoolRepo } from "../../school/school.repo.js";
+import { formatSchoolDate, formatSchoolDateRange, getSchoolToday, getTermProgress, getTotalSchoolWeeks, toUtcDay, } from "../../../utils/dateHelper.js";
 /* --------------------------------- helpers -------------------------------- */
 /** Strips any time part so dates are always plain calendar days (UTC). */
 const normalizeDay = (value) => (value ? toUtcDay(value) : value);

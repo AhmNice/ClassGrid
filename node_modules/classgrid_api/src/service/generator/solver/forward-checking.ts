@@ -3,6 +3,7 @@ import {
   ILessonDomain,
   IPlacedLesson,
   ITimeOfDaySettings,
+  DEFAULT_TIME_OF_DAY_SETTINGS,
 } from "@/service/generator/generator.types.js";
 import { filterDomain } from "@/service/generator/helper/generator.helper.js";
 import { checkGenerationDeadline } from "@/service/generator/generator-error.js";
@@ -11,7 +12,7 @@ export const forwardCheck = ({
   domains,
   placedLesson,
   timetable,
-  timeOfDaySettings,
+  timeOfDaySettings = DEFAULT_TIME_OF_DAY_SETTINGS,
   maxConsecutivePeriods,
   maxTeacherPeriodsPerWeek,
   teacherAvailability = [],
@@ -22,7 +23,7 @@ export const forwardCheck = ({
   timetable: IPlacedLesson[];
   maxConsecutivePeriods: number;
   maxTeacherPeriodsPerWeek: number;
-  timeOfDaySettings: ITimeOfDaySettings;
+  timeOfDaySettings?: ITimeOfDaySettings;
   teacherAvailability?: IGeneratorTeacherAvailability[];
   deadline?: number;
 }): ILessonDomain[] | null => {

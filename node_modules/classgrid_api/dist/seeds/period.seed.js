@@ -1,5 +1,5 @@
-import { DayOfWeek, PeriodKind, PeriodScheduleKind, Prisma, } from "@/generated/prisma/client.js";
-import { prisma } from "@/lib/prisma.js";
+import { DayOfWeek, PeriodKind, PeriodScheduleKind, Prisma, } from "../generated/prisma/client.js";
+import { prisma } from "../lib/prisma.js";
 import { fileURLToPath } from "node:url";
 const SCHOOL_START_MINUTES = 8 * 60;
 const BREAK_DURATION = 30;

@@ -25,6 +25,7 @@ describe("calculateDegree", () => {
       maxPeriodsPerDay: 2,
       periodsPerWeek: 5,
       preferredTimeOfDay: "ANYTIME",
+      restrictedTimeOfDay: "NONE",
     },
     slots: [],
   });
@@ -75,6 +76,7 @@ describe("orderValues", () => {
     maxPeriodsPerDay: 2,
     periodsPerWeek: 5,
     preferredTimeOfDay: "ANYTIME",
+    restrictedTimeOfDay: "NONE",
   });
 
   it("orders the slot that removes fewer remaining options first", () => {
@@ -440,6 +442,7 @@ describe("selectNextLesson", () => {
     maxPeriodsPerDay: 2,
     periodsPerWeek: 5,
     preferredTimeOfDay: "ANYTIME",
+    restrictedTimeOfDay: "NONE",
   });
 
   it("returns null when the domains array is empty", () => {

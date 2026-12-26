@@ -4,6 +4,7 @@ import {
   IPlacedLesson,
   ISlot,
   ITimeOfDaySettings,
+  DEFAULT_TIME_OF_DAY_SETTINGS,
 } from "@/service/generator/generator.types.js";
 import {
   createPlacedLesson,
@@ -102,7 +103,7 @@ interface OrderValuesInput<T extends ILessonDomain> {
   availableSlots: ISlot[];
   maxConsecutivePeriods: number;
   maxTeacherPeriodsPerWeek: number;
-  timeOfDaySettings: ITimeOfDaySettings;
+  timeOfDaySettings?: ITimeOfDaySettings;
   teacherAvailability: IGeneratorTeacherAvailability[];
   deadline?: number;
 }
@@ -119,7 +120,7 @@ export const orderValues = <T extends ILessonDomain>({
   maxConsecutivePeriods,
   maxTeacherPeriodsPerWeek,
   teacherAvailability,
-  timeOfDaySettings,
+  timeOfDaySettings = DEFAULT_TIME_OF_DAY_SETTINGS,
   deadline,
 }: OrderValuesInput<T>): OrderedCandidate<T>[] => {
   const scoredSlots: {

@@ -1,5 +1,5 @@
-import { ApiError } from "@/utils/errorHandler.js";
-import { prisma } from "@/lib/prisma.js";
+import { ApiError } from "../../utils/errorHandler.js";
+import { prisma } from "../../lib/prisma.js";
 import { teacherAvailabilityRepo, } from "./availability.repo.js";
 import { TeacherRepo } from "./teacher.repo.js";
 export class TeacherAvailabilityService {

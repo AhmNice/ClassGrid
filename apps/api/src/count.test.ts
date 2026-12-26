@@ -16,7 +16,9 @@ const createLesson = (
     classArmId: "jss1a",
     duration: sequences.length === 2 ? 2 : 1,
     maxPeriodsPerDay: 2,
-    maxPeriodsPerWeek: 4,
+    periodsPerWeek: 4,
+    preferredTimeOfDay: "MORNING",
+    restrictedTimeOfDay: "NONE",
   },
   day: "MONDAY",
   periods: sequences.map((sequence) => ({

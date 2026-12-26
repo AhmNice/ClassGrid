@@ -9,8 +9,101 @@ import {
   ITimetableListQuery,
   ITimetableUpdate,
 } from "./timetable.interface.js";
+import { generateMasterGridPdf } from "@/service/export/pdf/timetable/master-grid-export.service.js";
+import { generateTeacherGridPdf } from "@/service/export/pdf/timetable/teacher-grid-export.service.js";
+import { generateClassGridPdf } from "@/service/export/pdf/timetable/class-grid-export.service.js";
 
 class TimetableController {
+  readonly todayUpcomingLessons = asyncHandler(
+    async (req: Request, res: Response) => {
+      const schoolId = req.user?.schoolId;
+      if (!schoolId) throw new ApiError(401, "Not authenticated");
+
+      const result = await timetableService.getTodayUpcomingLessons(schoolId);
+      res
+        .status(200)
+        .json(new ApiResponse(200, result, "Today's upcoming lessons fetched"));
+    },
+  );
+
+  readonly exportMasterGrid = asyncHandler(
+    async (req: Request, res: Response) => {
+      const schoolId = req.user?.schoolId;
+
+      if (!schoolId) throw new ApiError(401, "Not authenticated");
+
+      const timetableId = String(req.params.timetableId);
+      const classStage = req.query.classStage as string | undefined;
+      const showTeacherName = req.query.showTeacherName === "true";
+      console.log({
+        timetableId,
+        schoolId,
+        classStage,
+        showTeacherName,
+      });
+      const pdf = await generateMasterGridPdf({
+        timetableId,
+        schoolId,
+        classStage,
+        showTeacherName,
+      });
+      res
+        .status(200)
+        .contentType("application/pdf")
+        .setHeader(
+          "Content-Disposition",
+          `attachment; filename="mastergrid-${timetableId}.pdf"`,
+        )
+        .send(pdf);
+    },
+  );
+
+  readonly exportTeacherGrid = asyncHandler(
+    async (req: Request, res: Response) => {
+      const schoolId = req.user?.schoolId;
+      if (!schoolId) throw new ApiError(401, "Not authenticated");
+
+      const timetableId = String(req.params.timetableId);
+      const teacherId = String(req.params.teacherId);
+      const pdf = await generateTeacherGridPdf({
+        timetableId,
+        teacherId,
+        schoolId,
+      });
+      res
+        .status(200)
+        .contentType("application/pdf")
+        .setHeader(
+          "Content-Disposition",
+          `attachment; filename="teacher-timetable-${teacherId}.pdf"`,
+        )
+        .send(pdf);
+    },
+  );
+
+  readonly exportClassGrid = asyncHandler(
+    async (req: Request, res: Response) => {
+      const schoolId = req.user?.schoolId;
+      if (!schoolId) throw new ApiError(401, "Not authenticated");
+
+      const timetableId = String(req.params.timetableId);
+      const classArmId = String(req.params.classArmId);
+      const pdf = await generateClassGridPdf({
+        timetableId,
+        classArmId,
+        schoolId,
+      });
+      res
+        .status(200)
+        .contentType("application/pdf")
+        .setHeader(
+          "Content-Disposition",
+          `attachment; filename="class-timetable-${classArmId}.pdf"`,
+        )
+        .send(pdf);
+    },
+  );
+
   readonly generate = asyncHandler(async (req: Request, res: Response) => {
     const schoolId = req.user?.schoolId;
     const userId = req.user?.userId;
