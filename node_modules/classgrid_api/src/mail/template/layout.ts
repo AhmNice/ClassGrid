@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
 import juice from "juice";
 
-// CommonJS build. email.css must sit next to the compiled file.
-const css = readFileSync(path.join(__dirname, "email.css"), "utf8");
+// Resolve relative to this ESM module, not the generated Prisma client.
+const css = readFileSync(new URL("./email.css", import.meta.url), "utf8");
 
 export const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

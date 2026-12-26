@@ -148,6 +148,7 @@ model User {
 
   // session
   sessionTokens SessionToken[]
+  passwordResetTokens PasswordResetToken[]
 
   @@index([schoolId])
 }
@@ -642,4 +643,17 @@ model SubjectCatalogue {
 
   @@unique([name, stage])
   @@index([stage, isActive])
+}
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String   @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }

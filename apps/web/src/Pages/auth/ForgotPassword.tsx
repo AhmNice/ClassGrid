@@ -4,12 +4,12 @@ import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { EmailInput, FormError, SubmitButton } from "../../components/auth/AuthForm";
 import AuthLayout from "../../components/auth/AuthLayout";
+import { requestPasswordReset } from "../../lib/passwordResetApi";
 import {
   AUTH_ROUTES,
   FOCUS_RING,
   cx,
   showServerFailure,
-  wait,
   type ActionResult,
 } from "../../utils/authUi";
 
@@ -22,12 +22,6 @@ interface ForgotPasswordProps {
   /** Replace with your real "send reset link" call. */
   onSubmit?: (email: string) => Promise<ActionResult>;
 }
-
-// For previewing the design only: always succeeds.
-const mockSendLink = async (): Promise<ActionResult> => {
-  await wait(600);
-  return { success: true };
-};
 
 const FALLBACK_ERROR = "Could not send the reset link. Try again.";
 
@@ -44,7 +38,7 @@ const BackToSignIn = () => (
   </Link>
 );
 
-const ForgotPassword = ({ schoolName, onSubmit = mockSendLink }: ForgotPasswordProps) => {
+const ForgotPassword = ({ schoolName, onSubmit = requestPasswordReset }: ForgotPasswordProps) => {
   // Set once the link has been requested.
   const [sentTo, setSentTo] = useState<string | null>(null);
 

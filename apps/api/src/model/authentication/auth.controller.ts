@@ -47,6 +47,25 @@ class AuthController {
       res.status(200).json(new ApiResponse(200, null, "Password updated"));
     },
   );
+  readonly requestPasswordReset = asyncHandler(
+    async (req: Request, res: Response) => {
+      await this.authService.requestPasswordReset(req.body.email);
+      res
+        .status(200)
+        .json(
+          new ApiResponse(
+            200,
+            null,
+            "If your email matches an account, a reset link has been sent",
+          ),
+        );
+    },
+  );
+  readonly resetPassword = asyncHandler(async (req: Request, res: Response) => {
+    const { token, newPassword } = req.body;
+    await this.authService.resetPassword(token, newPassword);
+    res.status(200).json(new ApiResponse(200, null, "Password updated"));
+  });
   readonly listTimetableOfficers = asyncHandler(
     async (req: Request, res: Response) => {
       const users = await this.authService.listTimetableOfficers(req);

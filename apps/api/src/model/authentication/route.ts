@@ -8,6 +8,8 @@ import {
   createTimetableOfficerReqSchema,
   loginReqSchema,
   updateProfileReqSchema,
+  requestPasswordResetReqSchema,
+  resetPasswordReqSchema,
 } from "./auth.schema.js";
 import { protect } from "@/middleware/protection.js";
 
@@ -21,6 +23,16 @@ AuthRouter.post(
 );
 
 AuthRouter.post("/login", validate(loginReqSchema), authController.loginUser);
+AuthRouter.post(
+  "/forgot-password",
+  validate(requestPasswordResetReqSchema),
+  authController.requestPasswordReset,
+);
+AuthRouter.post(
+  "/reset-password",
+  validate(resetPasswordReqSchema),
+  authController.resetPassword,
+);
 AuthRouter.post("/logout", authController.logoutUser);
 AuthRouter.use(protect);
 AuthRouter.get("/me", authController.currentUser);

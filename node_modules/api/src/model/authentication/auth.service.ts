@@ -9,6 +9,9 @@ import { ApiError } from "@/utils/errorHandler.js";
 import { Prisma } from "@/generated/prisma/client.js";
 import { SafeUser } from "./auth.interface.js";
 import { SessionService } from "@/utils/session.js";
+import { emailService } from "@/mail/mail.service.js";
+import { PasswordResetTokenService } from "@/model/token/password-reset-token.service.js";
+import { TokenService } from "@/model/token/token.service.js";
 
 export interface IAuthService {
   createUser(userData: ICreateUser): Promise<SafeUser>;
@@ -23,6 +26,8 @@ export interface IAuthService {
     currentPassword: string,
     newPassword: string,
   ): Promise<void>;
+  requestPasswordReset(email: string): Promise<void>;
+  resetPassword(token: string, newPassword: string): Promise<void>;
   listTimetableOfficers(req: Request): Promise<SafeUser[]>;
   createTimetableOfficer(
     req: Request,
@@ -179,6 +184,43 @@ export class AuthService implements IAuthService {
       user.id,
       await this.hashPassword(newPassword),
     );
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    const user = await this.authRepository.findUserByEmail(
+      this.normalizeEmail(email),
+    );
+
+    // Keep the public response the same whether the address is registered.
+    if (!user || !user.isActive) return;
+
+    const { token } = await PasswordResetTokenService.create(user.id);
+    const origin = (config.CORS_ORIGIN ?? "http://localhost:5173").replace(
+      /\/+$/,
+      "",
+    );
+    const resetUrl = `${origin}/auth/reset-password?token=${encodeURIComponent(token)}`;
+
+    try {
+      const res = await emailService.sendPasswordResetEmail(
+        user.email,
+        resetUrl,
+      );
+      console.log(res);
+    } catch (error) {
+      await PasswordResetTokenService.delete(token);
+      throw error;
+    }
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    const resetToken = await PasswordResetTokenService.verify(token);
+    await this.authRepository.updatePassword(
+      resetToken.userId,
+      await this.hashPassword(newPassword),
+    );
+    await PasswordResetTokenService.deleteAllForUser(resetToken.userId);
+    await TokenService.deleteAllUserTokens(resetToken.userId);
   }
 
   async listTimetableOfficers(req: Request): Promise<SafeUser[]> {

@@ -3,12 +3,12 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { FormError, PasswordInput, SubmitButton } from "../../components/auth/AuthForm";
 import AuthLayout from "../../components/auth/AuthLayout";
+import { resetPassword } from "../../lib/passwordResetApi";
 import {
   AUTH_ROUTES,
   FOCUS_RING,
   cx,
   showServerFailure,
-  wait,
   type ActionResult,
 } from "../../utils/authUi";
 
@@ -27,12 +27,6 @@ interface ResetPasswordProps {
   onSubmit?: (values: { token: string; password: string }) => Promise<ActionResult>;
 }
 
-// For previewing the design only: always succeeds.
-const mockReset = async (): Promise<ActionResult> => {
-  await wait(600);
-  return { success: true };
-};
-
 const FALLBACK_ERROR = "Could not update your password. Try again.";
 
 const linkClass = cx("rounded-sm text-primary hover:underline", FOCUS_RING);
@@ -42,7 +36,7 @@ const ResetPassword = ({
   title = "Set a new password",
   description = "Choose a password you haven’t used before.",
   submitLabel = "Update password",
-  onSubmit = mockReset,
+  onSubmit = ({ token, password }) => resetPassword(token, password),
 }: ResetPasswordProps) => {
   const navigate = useNavigate();
   const [params] = useSearchParams();

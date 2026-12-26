@@ -24,6 +24,13 @@ export function PageMeta({
     setMeta('meta[name="description"]', "content", description);
     setMeta('meta[property="og:title"]', "content", `${title} | ClassGrid`);
     setMeta('meta[property="og:description"]', "content", description);
+    setMeta('meta[property="og:image"]', "content", `${window.location.origin}/logo_dark.jpg`);
+    setMeta('meta[property="og:image:alt"]', "content", "ClassGrid school timetable planning");
+    setMeta('meta[name="twitter:card"]', "content", "summary_large_image");
+    setMeta('meta[name="twitter:title"]', "content", `${title} | ClassGrid`);
+    setMeta('meta[name="twitter:description"]', "content", description);
+    setMeta('meta[name="twitter:image"]', "content", `${window.location.origin}/logo_dark.jpg`);
+    setMeta('meta[name="keywords"]', "content", "school timetable, timetable planning, school scheduling, timetable generator, ClassGrid");
     let canonical = document.head.querySelector<HTMLLinkElement>(
       'link[rel="canonical"]',
     );

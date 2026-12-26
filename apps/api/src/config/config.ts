@@ -23,6 +23,7 @@ interface Config {
 
   LOG_LEVEL: "debug" | "info" | "warn" | "error";
   OTP_HMAC_SECRET: string;
+  SENDER_EMAIL: string;
 }
 
 const config: Config = {
@@ -47,6 +48,7 @@ const config: Config = {
   RESEND_API_KEY: env.RESEND_API_KEY,
   OTP_HMAC_SECRET: env.OTP_HMAC_SECRET,
   LOG_LEVEL: env.LOG_LEVEL,
+  SENDER_EMAIL: env.SENDER_EMAIL,
 };
 if (config.ACCESS_TOKEN_SECRET === config.REFRESH_TOKEN_SECRET) {
   throw new Error("Access and refresh secrets must differ");
