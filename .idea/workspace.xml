@@ -31,53 +31,44 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ebf660b6-ce16-4d5e-a7b7-a5c95155069c" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/apps/api/prisma/migrations/20261226143434_introduce_password_reset_token_table/migration.sql" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/api/src/config/mail/nodemailer.config.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/api/src/config/mail/resend.config.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/api/src/mail/mail.service.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/prisma/schema.prisma" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/src/config/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/config/config.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/api/src/config/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/config/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/mail/template/layout.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/mail/template/layout.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/mail/template/sendEmail.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.controller.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.schema.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/authentication/auth.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/api/src/model/authentication/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/authentication/route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/ForgotPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/auth/ForgotPassword.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/auth/ResetPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/auth/ResetPassword.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/components/public/PublicShared.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/public/PublicShared.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/web/src/utils/subjectCsv.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/utils/subjectCsv.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/.package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/.package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/api/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/api/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/prisma/schema.prisma" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/config/redis.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/config/redis.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/mail/mail.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/mail/mail.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/mail/template/templates.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/mail/template/templates.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetabel-entry.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/model/timetable/entry/timetabel-entry.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/routes/index.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/routes/index.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/service/export/pdf/timetable/teacher-grid-export.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/service/export/pdf/timetable/teacher-grid-export.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/src/service/export/pdf/timetable/timetable-export.mapper.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/src/service/export/pdf/timetable/timetable-export.mapper.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/Pages/public/PublicPages.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/Pages/public/PublicPages.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/dashboard/UpcomingLessonsTable.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/dashboard/UpcomingLessonsTable.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/public/public-site.css" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/public/public-site.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/components/sidebar/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/components/sidebar/Sidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/web/src/root/session.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/web/src/root/session.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/api/src/config/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/config/config.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/api/src/config/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/config/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/api/src/mail/template/layout.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/mail/template/layout.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/api/src/mail/template/sendEmail.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/api/src/model/authentication/auth.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/model/authentication/auth.controller.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/api/src/model/authentication/auth.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/model/authentication/auth.schema.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/api/src/model/authentication/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/model/authentication/auth.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/api/src/model/authentication/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/model/authentication/route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/prisma/schema.prisma" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/api/src/mail/mail.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/mail/mail.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/api/src/mail/template/templates.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/mail/template/templates.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/api/src/model/timetable/entry/timetabel-entry.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/model/timetable/entry/timetabel-entry.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/api/src/routes/index.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/routes/index.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/api/src/service/export/pdf/timetable/teacher-grid-export.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/service/export/pdf/timetable/teacher-grid-export.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/api/src/service/export/pdf/timetable/timetable-export.mapper.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/api/src/service/export/pdf/timetable/timetable-export.mapper.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/config/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/config/config.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/config/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/config/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/mail/template/layout.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/mail/template/layout.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/mail/template/sendEmail.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.controller.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.schema.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/auth.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/authentication/route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ForgotPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ForgotPassword.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ResetPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/auth/ResetPassword.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/web/src/Pages/auth/ForgotPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/web/src/Pages/auth/ForgotPassword.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/node_modules/web/src/Pages/auth/ResetPassword.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/web/src/Pages/auth/ResetPassword.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/config/redis.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/config/redis.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/mail/mail.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/mail/mail.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/mail/template/templates.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/mail/template/templates.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetabel-entry.repo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/model/timetable/entry/timetabel-entry.repo.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/routes/index.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/routes/index.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/service/export/pdf/timetable/teacher-grid-export.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/service/export/pdf/timetable/teacher-grid-export.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_api/src/service/export/pdf/timetable/timetable-export.mapper.ts" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_api/src/service/export/pdf/timetable/timetable-export.mapper.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/public/PublicPages.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/Pages/public/PublicPages.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/dashboard/UpcomingLessonsTable.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/dashboard/UpcomingLessonsTable.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/public/public-site.css" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/public/public-site.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/sidebar/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/components/sidebar/Sidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/classgrid_web/src/root/session.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/classgrid_web/src/root/session.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/node_modules/web/src/Pages/public/PublicPages.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/node_modules/web/src/Pages/public/PublicPages.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -116,61 +107,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0878057178517426" />
-      <entry key="MS500" value="2.158830360185815" />
-      <entry key="S2" value="4.260663267802525" />
-      <entry key="S5" value="5.883243987260427" />
-      <entry key="S10" value="6.783892490822385" />
-      <entry key="S30" value="7.9097836242675115" />
-      <entry key="S60" value="10.806325544030095" />
-      <entry key="M2" value="17.13674037101774" />
-      <entry key="M5" value="28.328663118761465" />
-      <entry key="M10" value="39.87652481932536" />
-      <entry key="M15" value="49.7242183094029" />
-      <entry key="M30" value="74.6874366388461" />
-      <entry key="H1" value="115.6034685050011" />
-      <entry key="H2" value="192.6530099322911" />
-      <entry key="H4" value="330.4258653014133" />
-      <entry key="D1" value="1452.882558808192" />
-      <entry key="W1" value="5582.735137960011" />
+      <entry key="MS100" value="2.950427675165772E-152" />
+      <entry key="MS500" value="7.40296980137472E-31" />
+      <entry key="S2" value="4.919055338332623E-8" />
+      <entry key="S5" value="0.002024370586531657" />
+      <entry key="S10" value="0.08076900873943228" />
+      <entry key="S30" value="1.1200955296908015" />
+      <entry key="S60" value="2.3026613661323334" />
+      <entry key="M2" value="3.365124305462723" />
+      <entry key="M5" value="4.258247013108041" />
+      <entry key="M10" value="4.612478534558918" />
+      <entry key="M15" value="4.7377860832618905" />
+      <entry key="M30" value="4.866916160662237" />
+      <entry key="H1" value="4.933307927117441" />
+      <entry key="H2" value="5.151267461490488" />
+      <entry key="H4" value="15.31803953153171" />
+      <entry key="D1" value="835.2468397345256" />
+      <entry key="W1" value="5198.451209030337" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="6.763537246991046E-186" />
-      <entry key="S5" value="1.2898391669914962E-74" />
-      <entry key="S10" value="1.6048000484163243E-37" />
-      <entry key="S30" value="8.624748467592227E-13" />
-      <entry key="S60" value="1.3133429480899745E-6" />
-      <entry key="M2" value="0.0016207005117863315" />
-      <entry key="M5" value="0.11658674730389633" />
-      <entry key="M10" value="0.5583038437463914" />
-      <entry key="M15" value="1.3236777798946806" />
-      <entry key="M30" value="5.949946402777036" />
-      <entry key="H1" value="16.997786037002182" />
-      <entry key="H2" value="34.09754053550861" />
-      <entry key="H4" value="58.990514803189576" />
-      <entry key="D1" value="176.5949292865202" />
-      <entry key="W1" value="633.622817436749" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000001418643527" />
+      <entry key="S5" value="1.001841571745879" />
+      <entry key="S10" value="1.0470232277330136" />
+      <entry key="S30" value="1.5124810831153215" />
+      <entry key="S60" value="1.9948910155355968" />
+      <entry key="M2" value="2.404263164661999" />
+      <entry key="M5" value="2.734301186687832" />
+      <entry key="M10" value="2.862079816380079" />
+      <entry key="M15" value="2.906885606052464" />
+      <entry key="M30" value="2.952848447576671" />
+      <entry key="H1" value="2.9762838866430537" />
+      <entry key="H2" value="3.0139833155419042" />
+      <entry key="H4" value="4.640983968723612" />
+      <entry key="D1" value="102.63841601171359" />
+      <entry key="W1" value="590.9214197922662" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.0136056584860502" />
-      <entry key="MS500" value="2.127238694186841" />
-      <entry key="S2" value="4.244870200130355" />
-      <entry key="S5" value="5.874354444311056" />
-      <entry key="S10" value="6.778718403203853" />
-      <entry key="S30" value="7.907748725486027" />
-      <entry key="S60" value="10.804902920524137" />
-      <entry key="M2" value="17.1370504687703" />
-      <entry key="M5" value="28.44177063060257" />
-      <entry key="M10" value="40.42873353263868" />
-      <entry key="M15" value="51.040462445441605" />
-      <entry key="M30" value="80.62651179320258" />
-      <entry key="H1" value="132.58799521679282" />
-      <entry key="H2" value="226.73714830493384" />
-      <entry key="H4" value="389.40338734896534" />
-      <entry key="D1" value="1629.4692128394981" />
-      <entry key="W1" value="6216.353968124406" />
+      <entry key="MS100" value="3.135991009239986E-15" />
+      <entry key="MS500" value="0.0012568254368176474" />
+      <entry key="S2" value="0.18828641727746723" />
+      <entry key="S5" value="0.5160386775620198" />
+      <entry key="S10" value="0.8335983098990397" />
+      <entry key="S30" value="2.4743893608707332" />
+      <entry key="S60" value="4.185946276611769" />
+      <entry key="M2" value="5.6987195811283735" />
+      <entry key="M5" value="6.959232579565704" />
+      <entry key="M10" value="7.45689492339351" />
+      <entry key="M15" value="7.632658589982315" />
+      <entry key="M30" value="7.813635614606854" />
+      <entry key="H1" value="7.906495945830564" />
+      <entry key="H2" value="8.16368337480946" />
+      <entry key="H4" value="19.957877104858976" />
+      <entry key="D1" value="937.880503920101" />
+      <entry key="W1" value="5789.368918753437" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -334,7 +325,9 @@
       <workItem from="1798189836681" duration="1630000" />
       <workItem from="1798196260917" duration="2917000" />
       <workItem from="1798277952677" duration="19086000" />
-      <workItem from="1798298202930" duration="1405000" />
+      <workItem from="1798298202930" duration="3769000" />
+      <workItem from="1798375939023" duration="12905000" />
+      <workItem from="1798453325558" duration="9000" />
     </task>
     <task id="LOCAL-00001" summary="Feat: Implement timetable generation and editing workflow&#10;&#10;- Add timetable constraint-based generation and conflict detection&#10;- Add teacher availability management&#10;- Add timetable entry CRUD operations and editor UI&#10;- Improve timetable viewing, saving, and offline draft handling&#10;- Add generator helpers, scoring, solver logic, and tests&#10;- Update timetable and school configuration APIs">
       <option name="closed" value="true" />

@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+﻿import { useState, type FormEvent, type ReactNode } from "react";
+import api from "../../lib/axios";
 import { ArrowRight, ClipboardCheck } from "lucide-react";
 import {
   CtaBand,
@@ -153,15 +154,25 @@ export function AboutPage() {
 }
 
 export function ContactPage() {
-  const [attempted, setAttempted] = useState(false);
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "sent" | "error"
+  >("idle");
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!event.currentTarget.checkValidity()) {
-      event.currentTarget.reportValidity();
-      setAttempted(false);
+    const form = event.currentTarget;
+    if (!form.checkValidity()) {
+      form.reportValidity();
       return;
     }
-    setAttempted(true);
+    setStatus("sending");
+    const payload = Object.fromEntries(new FormData(form).entries());
+    try {
+      await api.post("/contact", payload);
+      setStatus("sent");
+      form.reset();
+    } catch {
+      setStatus("error");
+    }
   }
   return (
     <>
@@ -174,21 +185,21 @@ export function ContactPage() {
         <PageIntro
           eyebrow="CONTACT"
           title="Start a conversation about your timetable."
-          description="Tell us what you’d like to learn about ClassGrid. The form is ready for an enquiry, but online message delivery is not connected yet."
+          description="Tell us what you would like to learn about ClassGrid. Send an enquiry or request a product demonstration."
         />
         <div className="public-contact-grid">
           <aside>
             <span className="public-kicker">GET IN TOUCH</span>
             <h2>Ask a question or request a demo.</h2>
             <p>
-              Share a little about your school and what you’re looking to
-              understand. The current site has no contact submission service, so
-              your message will not be sent from this form.
+              Share a little about your school and what you are looking to
+              understand. We will get back to you using the email address you
+              provide.
             </p>
             <div className="public-contact-status">
               <span>FORM STATUS</span>
-              <strong>Submission integration required</strong>
-              <small>No message is sent or stored.</small>
+              <strong>Online enquiries are open</strong>
+              <small>Messages are sent directly to the ClassGrid team.</small>
             </div>
           </aside>
           <form className="public-form" onSubmit={handleSubmit} noValidate>
@@ -219,20 +230,28 @@ export function ContactPage() {
               Message
               <textarea name="message" rows={5} required minLength={10} />
             </label>
-            {attempted && (
+            {status === "sent" && (
+              <p className="public-form-success" role="status">
+                Thanks for reaching out. Your message has been sent to the
+                ClassGrid team.
+              </p>
+            )}
+            {status === "error" && (
               <p className="public-form-error" role="alert">
-                The form passed validation, but your message was not sent.
-                Online form delivery is not configured; contact the ClassGrid
-                team through your usual channel.
+                We couldn’t send your message. Please try again in a moment.
               </p>
             )}
             <div className="public-form-wide">
-              <button className="public-button" type="submit">
-                Prepare enquiry <ArrowRight size={17} />
+              <button
+                className="public-button"
+                type="submit"
+                disabled={status === "sending"}
+              >
+                {status === "sending" ? "Sending…" : "Send enquiry"}{" "}
+                <ArrowRight size={17} />
               </button>
               <p className="public-form-help">
-                Submitting checks the form only. It does not send your
-                information.
+                Your enquiry will be emailed to the ClassGrid team.
               </p>
             </div>
           </form>
@@ -407,3 +426,4 @@ function LegalSection({
     </section>
   );
 }
+

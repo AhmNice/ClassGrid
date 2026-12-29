@@ -43,6 +43,7 @@ const envSchema = z.object({
     .min(32, "RESEND_API_KEY must be at least 32 characters long"),
   OTP_HMAC_SECRET: z.string().min(32),
   SENDER_EMAIL: z.string().email("SENDER_EMAIL must be a valid email address"),
+  ADMIN_EMAIL: z.string().email("ADMIN_EMAIL must be a valid email address"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

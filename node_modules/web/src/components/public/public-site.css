@@ -830,6 +830,15 @@
   color: #792b23;
   font-size: 12px;
 }
+.public-form-success {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px;
+  border-left: 3px solid #317453;
+  background: #edf7f1;
+  color: #24583d;
+  font-size: 12px;
+}
 .public-form-help {
   margin: 7px 0 0;
   color: #6c7a8a;
@@ -1115,4 +1124,70 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+
+.public-lesson {
+  min-height: 80px;
+  padding: 9px 9px 8px;
+  border-left: 3px solid #4d78a8;
+  background: #edf3fa;
+}
+.public-lesson strong,
+.public-lesson span,
+.public-lesson small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.public-lesson strong {
+  color: #24476d;
+  font-size: 10px;
+  line-height: 1.35;
+}
+.public-lesson span {
+  margin-top: 7px;
+  color: #52677c;
+  font-size: 9px;
+}
+.public-lesson small {
+  margin-top: 4px;
+  color: #718196;
+  font-size: 8px;
+}
+
+/* Light tones (tone-0 is the default above) */
+.public-lesson.tone-1 { border-color: #9b794f; background: #f5f1eb; }
+.public-lesson.tone-2 { border-color: #5e8c73; background: #edf4ef; }
+.public-lesson.tone-3 { border-color: #77879c; background: #eff2f5; }
+.public-lesson.tone-4 { border-color: #7c5cb8; background: #f1edf9; }
+.public-lesson.tone-5 { border-color: #b5546f; background: #f9ecf0; }
+.public-lesson.tone-6 { border-color: #2f8f8a; background: #e7f4f3; }
+.public-lesson.tone-7 { border-color: #b8860b; background: #fbf3dc; }
+.public-lesson.tone-8 { border-color: #b4483c; background: #fbebe9; }
+.public-lesson.tone-9 { border-color: #7d8a2e; background: #f3f5e3; }
+.public-lesson.tone-10 { border-color: #2b8bb0; background: #e6f4fa; }
+.public-lesson.tone-11 { border-color: #9a4d9e; background: #f6ebf7; }
+
+/* Deeper shades of the same 12 colours */
+.public-lesson.tone-12 { border-color: #4d78a8; background: #d3e2f3; }
+.public-lesson.tone-13 { border-color: #9b794f; background: #e9dfd0; }
+.public-lesson.tone-14 { border-color: #5e8c73; background: #d5e7db; }
+.public-lesson.tone-15 { border-color: #77879c; background: #dce2e9; }
+.public-lesson.tone-16 { border-color: #7c5cb8; background: #ded5f1; }
+.public-lesson.tone-17 { border-color: #b5546f; background: #f2d5de; }
+.public-lesson.tone-18 { border-color: #2f8f8a; background: #cbe8e6; }
+.public-lesson.tone-19 { border-color: #b8860b; background: #f6e5b4; }
+.public-lesson.tone-20 { border-color: #b4483c; background: #f5d2ce; }
+.public-lesson.tone-21 { border-color: #7d8a2e; background: #e5e9c0; }
+.public-lesson.tone-22 { border-color: #2b8bb0; background: #c9e7f3; }
+.public-lesson.tone-23 { border-color: #9a4d9e; background: #ebd3ed; }
+
+/* Darker small text on the deeper shades */
+.public-lesson:is(
+  .tone-12, .tone-13, .tone-14, .tone-15, .tone-16, .tone-17,
+  .tone-18, .tone-19, .tone-20, .tone-21, .tone-22, .tone-23
+) :is(span, small) {
+  color: #3f4d61;
 }

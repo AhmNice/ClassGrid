@@ -18,11 +18,13 @@ import timetableEntryRouter from "@/model/timetable/entry/timetable-entry.route.
 import timetableConfigRouter from "@/model/timetable-config/timetable-config.route.js";
 import academicTrackRouter from "@/model/academic-track/academic-track.route.js";
 import subjectCatalogueRouter from "@/model/subject/catalogue/catalogue.route.js";
+import contactRouter from "@/model/contact/contact.route.js";
 
 const router = express.Router();
 router.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
+router.use("/contact", contactRouter);
 router.use("/auth", AuthRouter);
 router.use("/academic-sessions", academicSessionRouter);
 router.use("/academic-sessions/:sessionId/terms", termRouter);

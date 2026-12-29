@@ -1,17 +1,30 @@
 import config from "@/config/config.js";
 import { nodemailerTransporter } from "@/config/mail/nodemailer.config.js";
 import { resendClient } from "@/config/mail/resend.config.js";
-import { otpEmail, resetPasswordEmail } from "@/mail/template/templates.js";
+import {
+  contactEnquiryEmail,
+  otpEmail,
+  resetPasswordEmail,
+} from "@/mail/template/templates.js";
 
 export interface MailArgs {
   to: string;
   subject: string;
   html: string;
+  text?: string;
+  replyTo?: string;
 }
 
 interface MailService {
   sendPasswordResetEmail(to: string, resetLink: string): Promise<string>;
   sendOtpEmail(to: string, otp: string): Promise<string>;
+  sendContactEnquiry(data: {
+    name: string;
+    email: string;
+    school: string;
+    subject: string;
+    message: string;
+  }): Promise<string>;
 }
 class EmailService implements MailService {
   private readonly senderEmail = `Ghost <${config.SENDER_EMAIL}>`;
@@ -32,8 +45,21 @@ class EmailService implements MailService {
       });
   }
 
-  private async send({ to, subject, html }: MailArgs): Promise<string> {
-    const message = { from: this.senderEmail, to, subject, html };
+  private async send({
+    to,
+    subject,
+    html,
+    text,
+    replyTo,
+  }: MailArgs): Promise<string> {
+    const message = {
+      from: this.senderEmail,
+      to,
+      subject,
+      html,
+      ...(text ? { text } : {}),
+      ...(replyTo ? { replyTo } : {}),
+    };
 
     try {
       if (this.resendClient) {
@@ -65,6 +91,22 @@ class EmailService implements MailService {
         resetUrl: resetLink,
         expiresInMinutes: 60,
       }).html,
+    });
+  }
+  sendContactEnquiry(data: {
+    name: string;
+    email: string;
+    school: string;
+    subject: string;
+    message: string;
+  }): Promise<string> {
+    const email = contactEnquiryEmail(data);
+    return this.send({
+      to: config.ADMIN_EMAIL,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      replyTo: data.email,
     });
   }
 }

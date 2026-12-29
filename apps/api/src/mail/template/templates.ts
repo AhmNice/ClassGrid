@@ -48,6 +48,29 @@ export const otpEmail = (data: {
   };
 };
 
+export const contactEnquiryEmail = (data: {
+  name: string;
+  email: string;
+  school: string;
+  subject: string;
+  message: string;
+}): EmailContent => {
+  const safeMessage = escapeHtml(data.message).replace(/\n/g, "<br>");
+  return {
+    subject: `Contact enquiry: ${data.subject}`,
+    html: layout(
+      "New contact enquiry",
+      `Enquiry from ${escapeHtml(data.name)}`,
+      `<p><strong>Name:</strong> ${escapeHtml(data.name)}</p>
+       <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
+       <p><strong>School:</strong> ${escapeHtml(data.school)}</p>
+       <p><strong>Enquiry type:</strong> ${escapeHtml(data.subject)}</p>
+       <p><strong>Message:</strong><br>${safeMessage}</p>`,
+    ),
+    text: `Name: ${data.name}\nEmail: ${data.email}\nSchool: ${data.school}\nEnquiry type: ${data.subject}\n\n${data.message}`,
+  };
+};
+
 export const passwordChangedEmail = (data: {
   name: string;
   changedAt: Date;

@@ -41,6 +41,7 @@ export const generateTeacherGridPdf = async (
   }
 
   const data = mapTimetableExport({ timetable, entries, periodSchedules });
+  console.log(entries);
   const doc = createTimetablePdf(data, resolveTimetablePdfLayout(data, "AUTO"));
   renderMasterGrid({
     doc,

@@ -309,7 +309,9 @@ export class TimetableEntryRepo implements ITimetableEntryRepo {
     return this.db.timetableEntry.findMany({
       where: {
         timetableId,
-        teacherId,
+        // Resolve ownership through the assignment. TimetableEntry.teacherId
+        // is a denormalized copy and can be stale after assignment changes.
+        assignment: { teacherId },
         timetable: { term: { session: { schoolId } } },
       },
       select: timetableEntrySelect,

@@ -9,6 +9,7 @@ import { useThemeStore } from "../../store/theme.store";
 import SidebarSection from "./SidebarSection";
 import SidebarWorkspace from "./SidebarWorkspace";
 import { cx, FOCUS_RING, getExactMatchPaths } from "./utils";
+import { useNavigate } from "react-router-dom";
 
 const Sidebar = () => {
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
@@ -16,6 +17,7 @@ const Sidebar = () => {
   const { isSidebarOpen, toggleSidebar, isMobile, closeSidebar } = useSidebar();
   const workspace = useSidebarWorkspace();
 
+  const navigate = useNavigate();
   const expanded = isSidebarOpen;
   const showOverlay = isMobile && isSidebarOpen;
   const hiddenOnMobile = isMobile && !isSidebarOpen;
@@ -61,12 +63,16 @@ const Sidebar = () => {
       )}
 
       <aside
-        aria-label={roleLabel ? `${roleLabel} navigation` : "Primary navigation"}
+        aria-label={
+          roleLabel ? `${roleLabel} navigation` : "Primary navigation"
+        }
         className={cx(
           "fixed left-0 top-0 z-50 flex h-dvh flex-col border-r border-border-subtle bg-surface px-3 py-4 lg:sticky",
           "transition-[width,transform,visibility] duration-200 ease-out motion-reduce:transition-none",
           expanded ? "w-64" : "w-[4.25rem]",
-          hiddenOnMobile ? "invisible -translate-x-full" : "visible translate-x-0",
+          hiddenOnMobile
+            ? "invisible -translate-x-full"
+            : "visible translate-x-0",
           showOverlay && "shadow-popover",
         )}
       >
@@ -76,7 +82,10 @@ const Sidebar = () => {
             expanded ? "justify-between gap-2 px-1" : "flex-col gap-3",
           )}
         >
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div
+            onClick={() => navigate("/overview")}
+            className="flex cursor-pointer min-w-0 items-center gap-2.5"
+          >
             <img
               src={getClassGridLogo(theme, expanded ? "horizontal" : "icon")}
               alt="ClassGrid"

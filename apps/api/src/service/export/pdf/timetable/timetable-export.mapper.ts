@@ -130,9 +130,12 @@ const mapClasses = (
   const entriesByClass = new Map<string, ITimetableEntryResponse[]>();
 
   for (const entry of entries) {
-    const classEntries = entriesByClass.get(entry.classArmId) ?? [];
+    // Use the assignment's canonical class arm. The entry's classArmId is a
+    // denormalized copy and can be stale after an assignment is changed.
+    const classArmId = entry.assignment.classArm.id;
+    const classEntries = entriesByClass.get(classArmId) ?? [];
     classEntries.push(entry);
-    entriesByClass.set(entry.classArmId, classEntries);
+    entriesByClass.set(classArmId, classEntries);
   }
 
   return Array.from(entriesByClass.values())
